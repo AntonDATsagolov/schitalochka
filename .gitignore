@@ -1,0 +1,6 @@
+.yandex_key
+.claude/
+voice-samples/
+voice-samples.html
+*.part
+.DS_Store

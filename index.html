@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="author" content="DAtech">
+<title>Считалочка</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif;color:#3b3560}
+body{background:linear-gradient(180deg,#7fc9ff 0%,#c9ecff 55%,#eafaff 100%)}
+button{font-family:inherit;border:none;cursor:pointer;color:inherit}
+.grass{position:fixed;left:-20%;right:-20%;bottom:-10vmin;height:22vmin;background:radial-gradient(ellipse at 50% 0,#a6e67f,#6cc24a);border-radius:50% 50% 0 0;z-index:0}
+.cloudbg{position:fixed;font-size:14vmin;opacity:.85;z-index:0;animation:drift linear infinite;pointer-events:none}
+@keyframes drift{from{transform:translateX(-25vmin)}to{transform:translateX(125vw)}}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:1}
+.screen.active{display:flex;animation:fadein .4s}
+@keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+/* start */
+#start{justify-content:center;gap:4vmin}
+.title{display:flex;gap:2vmin;font-size:15vmin;font-weight:900}
+.title span{display:inline-block;animation:hop 1.6s ease-in-out infinite;text-shadow:0 1vmin 0 rgba(0,0,0,.12)}
+.title span:nth-child(2){animation-delay:.2s}.title span:nth-child(3){animation-delay:.4s}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3vmin)}}
+.bigowl{font-size:26vmin;animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2vmin) rotate(3deg)}}
+.play{width:26vmin;height:26vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ff08a,#2fb04a);color:#fff;font-size:12vmin;box-shadow:0 1.6vmin 0 #1f8a37,0 0 0 2vmin rgba(255,255,255,.5);animation:pulse 1.4s ease-in-out infinite;padding-left:2vmin}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+/* map */
+.maphead{display:flex;align-items:center;gap:3vmin;margin-top:3vmin;font-size:9vmin}
+.maphead .owl{font-size:12vmin;cursor:pointer}
+#levels{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:min-content;gap:8vmin 6vmin;align-content:start;padding:5vmin 4vmin 16vmin;overflow-y:auto;width:100%;justify-items:center;-webkit-overflow-scrolling:touch}
+.album{display:flex;flex-wrap:wrap;gap:.5vmin;max-width:70vw;font-size:6vmin;min-height:7vmin;align-items:center}
+.album span{animation:popin .4s backwards}
+.lvl{position:relative;width:16vmin;height:16vmin;border-radius:50%;font-size:8vmin;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8);box-shadow:0 1.2vmin 0 #e0a93a,0 0 0 1vmin rgba(255,255,255,.6);transition:transform .15s}
+.lvl:active{transform:scale(.92)}
+.lvl.locked{filter:grayscale(1) opacity(.55);box-shadow:0 1.2vmin 0 #999}
+.lvl.locked::after{content:"🔒";position:absolute;right:-1vmin;bottom:-1vmin;font-size:5vmin;filter:none}
+.lvl.next{animation:pulse 1.2s infinite}
+.lvl .num{position:absolute;left:-1vmin;top:-1vmin;width:6vmin;height:6vmin;border-radius:50%;background:#6c63ff;color:#fff;font-size:3.5vmin;line-height:6vmin;font-weight:900}
+.lvl .st{position:absolute;bottom:-5.5vmin;left:0;right:0;font-size:4vmin;letter-spacing:-.5vmin;color:#ccc;text-shadow:0 .3vmin 0 rgba(0,0,0,.15)}
+.lvl .st b{color:#ffc400;font-weight:normal}
+
+/* game */
+.topbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:2vmin 3vmin;height:15vmin;flex:none}
+.iconbtn{width:11vmin;height:11vmin;border-radius:3vmin;background:#fff;font-size:6vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.15)}
+#progress{display:flex;gap:1.5vmin}
+#progress i{width:5vmin;height:5vmin;border-radius:50%;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:4vmin;transition:.3s}
+#progress i.done{background:#ffd23f;transform:scale(1.15)}
+#progress i.now{box-shadow:0 0 0 .6vmin #6c63ff}
+.owlbtn{position:relative;margin-right:4vmin;font-size:10vmin;background:none;line-height:1}
+.owlbtn.talk{animation:talk .35s ease-in-out infinite alternate}
+.owlbtn::after{content:"🔊";position:absolute;right:-4vmin;top:-1vmin;font-size:4vmin;opacity:.5}
+.owlbtn.talk::after{opacity:1}
+@keyframes talk{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.08)}}
+#stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;position:relative;min-height:0}
+#answers{flex:none;height:28vmin;display:flex;gap:5vmin;align-items:flex-start;justify-content:center;padding-top:1vmin;position:relative;z-index:2}
+.ans{width:21vmin;height:21vmin;border-radius:5vmin;background:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:popin .4s backwards;transition:transform .12s}
+.ans span{font-size:12vmin;line-height:1}
+.ans.c0{color:#ff4f8b;box-shadow:0 1.4vmin 0 #ff9cbe}.ans.c1{color:#2d8cff;box-shadow:0 1.4vmin 0 #9cc8ff}.ans.c2{color:#ff8a00;box-shadow:0 1.4vmin 0 #ffc98a}
+.ans:active{transform:translateY(1vmin)}
+.ans .mini{display:flex;flex-wrap:wrap;width:13vmin;justify-content:center;gap:.6vmin;margin-top:.8vmin}
+.ans .mini i{width:1.8vmin;height:1.8vmin;border-radius:50%;background:currentColor;opacity:.55}
+.ans.right{background:#7be37f;color:#fff;animation:win .6s}
+.ans.check{background:radial-gradient(circle at 35% 30%,#7ff08a,#2fb04a);color:#fff;font-size:12vmin;box-shadow:0 1.4vmin 0 #1f8a37;width:24vmin}
+.shake{animation:shake .45s!important}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2vmin)}40%{transform:translateX(2vmin)}60%{transform:translateX(-1.5vmin)}80%{transform:translateX(1.5vmin)}}
+@keyframes popin{from{transform:scale(0)}70%{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes win{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-5deg)}100%{transform:scale(1)}}
+
+/* objects */
+.items{display:grid;gap:2vmin 3vmin;justify-content:center}
+.obj{position:relative;font-size:13vmin;line-height:1;cursor:pointer;animation:popin .45s backwards;transition:transform .2s,filter .2s}
+.obj.counted{transform:scale(.85);filter:saturate(.6)}
+.badge{position:absolute;left:50%;top:-1vmin;transform:translateX(-50%);width:6vmin;height:6vmin;border-radius:50%;background:#6c63ff;color:#fff;font-size:4vmin;line-height:6vmin;text-align:center;font-weight:900;animation:popin .3s;font-family:inherit}
+.hl{animation:win .6s}
+
+/* hands */
+.hands{display:flex;gap:4vmin;align-items:flex-end}
+.hand{width:30vmin;height:36vmin;overflow:visible}
+.hand .f{fill:#ffd3a8;stroke:#e39b62;stroke-width:3;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.42);transition:transform .35s cubic-bezier(.4,1.6,.6,1),fill .2s}
+.hand .f.up{transform:none}
+.hand .f.hl{fill:#ffe45c}
+.hand .palm{fill:#ffd3a8;stroke:#e39b62;stroke-width:3}
+.hand .hit{fill:transparent;cursor:pointer}
+.hand .cheek{fill:#ffb08a;opacity:.5}
+
+/* sticks */
+.sticks{display:flex;gap:5vmin;align-items:flex-end;flex-wrap:wrap;justify-content:center;min-height:26vmin}
+.sgroup{display:flex;gap:1.8vmin}
+.stick{position:relative;width:3vmin;height:24vmin;border-radius:1.5vmin;background:linear-gradient(90deg,rgba(255,255,255,.45),transparent 40%,rgba(0,0,0,.12)),var(--c);box-shadow:0 .6vmin 0 rgba(0,0,0,.15);cursor:pointer;animation:stickin .4s backwards;transition:filter .2s,transform .2s}
+.stick.counted{filter:brightness(.8)}
+.stick .badge{top:-7vmin}
+@keyframes stickin{from{transform:translateY(-20vmin) rotate(30deg);opacity:0}to{transform:none;opacity:1}}
+.box{font-size:16vmin;cursor:pointer;animation:bob 2.4s infinite;position:relative}
+.box::after{content:"👆";position:absolute;right:-6vmin;bottom:0;font-size:7vmin;animation:hop 1s infinite}
+.target{font-size:16vmin;font-weight:900;color:#ff4f8b;background:#fff;border-radius:5vmin;padding:0 5vmin;box-shadow:0 1.2vmin 0 #ff9cbe;line-height:1.3;animation:popin .5s}
+.row{display:flex;gap:6vmin;align-items:center;justify-content:center}
+
+/* dots / frames */
+.dice{display:grid;grid-template-columns:repeat(3,9vmin);grid-template-rows:repeat(3,9vmin);gap:2vmin;background:#fff;padding:3vmin;border-radius:5vmin;box-shadow:0 1.2vmin 0 rgba(0,0,0,.12)}
+.frame{display:grid;grid-template-columns:repeat(5,10vmin);grid-template-rows:repeat(2,10vmin);gap:1.2vmin;background:#4a5fd8;padding:1.6vmin;border-radius:3vmin;box-shadow:0 1.2vmin 0 #2f3ea0}
+.frame .cell{background:#fff;border-radius:1.6vmin;display:flex;align-items:center;justify-content:center}
+.dot{width:7vmin;height:7vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fb3,#ff2f6e);animation:popin .35s backwards}
+.dot.b{background:radial-gradient(circle at 35% 30%,#8fc4ff,#2d6fff)}
+.dot.o{background:none;border:.8vmin dashed #b9b4d8}
+.flashwrap{position:relative}
+.cover{position:absolute;inset:-3vmin;display:flex;align-items:center;justify-content:center;font-size:30vmin;opacity:0;transform:scale(.3);transition:.45s cubic-bezier(.4,1.6,.6,1);pointer-events:none}
+.cover.on{opacity:1;transform:none}
+
+/* house */
+.house{display:flex;flex-direction:column;align-items:center;animation:popin .5s}
+.roof{width:62vmin;height:16vmin;background:linear-gradient(#ff6b6b,#e84545);clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;font-size:11vmin;font-weight:900;color:#fff;padding-bottom:.5vmin}
+.hbody{width:54vmin;background:#fff5d6;border:1vmin solid #e0b45a;border-top:none;border-radius:0 0 3vmin 3vmin;padding:2vmin;display:flex;flex-direction:column;gap:2vmin;align-items:center}
+.strip{display:flex;gap:1vmin;flex-wrap:wrap;justify-content:center;min-height:5vmin}
+.strip .dot{width:4.5vmin;height:4.5vmin}
+.strip .dot.o{border-width:.6vmin}
+.rooms{display:flex;gap:2vmin;width:100%}
+.room{flex:1;height:22vmin;background:#bfe6ff;border:.8vmin solid #8cc6ef;border-radius:2vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vmin}
+.room big{font-size:10vmin;font-weight:900;line-height:1}
+.room .dd{display:flex;flex-wrap:wrap;gap:.8vmin;justify-content:center;max-width:22vmin}
+.room .dot{width:3.8vmin;height:3.8vmin}
+.room.q big{color:#6c63ff;animation:hop 1.2s infinite}
+
+/* abacus */
+.abacus svg{height:46vmin;width:auto;display:block}
+.abacus .frame2{fill:#a0612e}
+.abacus .inner{fill:#fff7e8}
+.abacus .rod{stroke:#7b4a22;stroke-width:5}
+.abacus .beam{fill:#7b4a22}
+.abacus .bead{transition:transform .35s cubic-bezier(.4,1.5,.6,1);cursor:pointer}
+.abacus .bead ellipse{stroke:rgba(0,0,0,.25);stroke-width:2}
+.abacus .bead.hl ellipse{fill:#ffe45c}
+.abacus .bead .shine{fill:rgba(255,255,255,.45);stroke:none}
+
+/* basket & birds */
+.scene{position:relative;display:flex;flex-direction:column;align-items:center;gap:2vmin}
+.fall{display:flex;gap:2vmin;height:13vmin;align-items:center}
+.fall .obj{font-size:11vmin;transition:transform .75s cubic-bezier(.5,0,.8,.6),opacity .75s}
+.basket{font-size:22vmin;line-height:1;filter:drop-shadow(0 1vmin 0 rgba(0,0,0,.15))}
+.basket.wob{animation:win .5s}
+.reveal{display:flex;gap:2vmin;min-height:0}
+.reveal .frame{grid-template-columns:repeat(5,6.5vmin);grid-template-rows:repeat(2,6.5vmin);gap:.8vmin;padding:1vmin}
+.reveal .dot{width:4.6vmin;height:4.6vmin}
+.tree{position:relative;width:80vmin;height:26vmin;display:flex;align-items:flex-end;justify-content:center}
+.branch{position:absolute;left:0;right:0;bottom:2vmin;height:3vmin;background:#8b5a2b;border-radius:2vmin}
+.branch::before{content:"🌿";position:absolute;right:-4vmin;top:-6vmin;font-size:9vmin}
+.birds{display:flex;gap:1.5vmin;position:relative;z-index:1;margin-bottom:4.5vmin}
+.bird{font-size:10vmin;line-height:1;position:relative;animation:popin .4s backwards}
+.bird.fly{z-index:5;animation:fly 1.6s ease-in forwards}
+@keyframes fly{0%{transform:none}20%{transform:translateY(-6vmin) rotate(-10deg)}100%{transform:translate(-70vmin,-60vmin) rotate(-20deg) scale(.6);opacity:0}}
+.bird{transition:opacity .4s}
+.tree.hid .bird:not(.fly){opacity:0}
+.tree .cover{inset:-6vmin -4vmin 2vmin;font-size:42vmin;z-index:3}
+
+.gear{position:absolute;right:3vmin;top:3vmin;opacity:.7}
+.vpanel{background:#fff;border-radius:4vmin;padding:4vmin;width:min(92vw,640px);max-height:88vh;overflow:auto;font-size:16px;user-select:auto}
+.vpanel h3{margin:0 0 12px;font-size:20px}
+.vpanel .vl{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.vpanel .vl button{text-align:left;padding:12px 14px;border-radius:12px;background:#f2f1ff;font-size:16px}
+.vpanel .vl button.sel{background:#6c63ff;color:#fff}
+.vpanel .ctl{display:flex;align-items:center;gap:10px;margin:10px 0}
+.vpanel .ctl b{width:110px}
+.vpanel .ctl button{width:44px;height:44px;border-radius:12px;background:#eef;font-size:22px}
+.vpanel .ctl span{min-width:48px;text-align:center}
+.vpanel .ptabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.vpanel .ptabs button{padding:8px 12px;border-radius:12px;background:#eef;font-size:15px}
+.vpanel .ptabs button.sel{background:#6c63ff;color:#fff}
+.vpanel .tip{font-size:14px;color:#666;line-height:1.45;background:#fff8e0;padding:10px 12px;border-radius:12px}
+.vpanel .close{display:block;margin:16px auto 0;padding:12px 40px;border-radius:14px;background:#2fb04a;color:#fff;font-size:18px}
+/* equations */
+.eq{display:flex;align-items:flex-start;gap:3vmin}
+.eq .term{display:flex;flex-direction:column;align-items:center;gap:2vmin}
+.eq .card{font-size:14vmin;font-weight:900;background:#fff;border-radius:4vmin;min-width:17vmin;text-align:center;padding:0 3vmin;line-height:1.25;box-shadow:0 1vmin 0 rgba(0,0,0,.12);animation:popin .4s backwards}
+.eq .t0 .card{color:#ff4f8b}.eq .t1 .card{color:#2d8cff}
+.eq .op{font-size:13vmin;font-weight:900;color:#6c63ff;line-height:1.3}
+.eq .q{color:#6c63ff;animation:hop 1.2s infinite}
+.eq .pics{display:grid;grid-template-columns:repeat(5,6vmin);gap:.8vmin;justify-content:center}
+.eq .pics span{font-size:5.4vmin;line-height:1;position:relative;transition:opacity .5s,transform .5s;animation:popin .4s backwards}
+.eq .pics span.gone{opacity:.3;transform:scale(.8)}
+.eq .pics span.gone::after{content:"✖";position:absolute;inset:0;color:#e0304a;font-size:6vmin;display:flex;align-items:center;justify-content:center}
+.eq .bund{display:flex;gap:1.2vmin}
+.eq .bund .bundle i{height:14vmin;width:1.1vmin}
+/* number line */
+.jumpcard{font-size:10vmin;font-weight:900;color:#fff;background:#6c63ff;border-radius:4vmin;padding:0 4vmin;line-height:1.3;box-shadow:0 1vmin 0 #4a43c0;animation:popin .4s}
+.jumpcard.sub{background:#ff8a00;box-shadow:0 1vmin 0 #c66a00}
+.nline{position:relative;width:88vmin;height:28vmin;flex:none}
+.nline .axis{position:absolute;left:3vmin;right:3vmin;bottom:9vmin;height:1vmin;background:#6c63ff;border-radius:1vmin}
+.nline .tick{position:absolute;bottom:1vmin;width:7vmin;margin-left:-3.5vmin;text-align:center;font-weight:900;font-size:5vmin;transition:transform .2s,color .2s}
+.nline .tick::before{content:"";position:absolute;left:50%;top:-3.5vmin;width:.8vmin;height:3vmin;background:#6c63ff;margin-left:-.4vmin;border-radius:.4vmin}
+.nline .tick.on{color:#ff4f8b;transform:scale(1.35)}
+.nline .tick.start{color:#2fb04a}
+.nline .bunny{position:absolute;bottom:10vmin;font-size:11vmin;margin-left:-5.5vmin;line-height:1;transition:left .42s ease-in-out}
+.nline .bunny.jump{animation:jump .42s ease-in-out}
+@keyframes jump{50%{transform:translateY(-10vmin) rotate(-8deg)}}
+/* bundles of ten */
+.bundle{position:relative;display:flex;gap:.2vmin;padding:0 .3vmin;animation:stickin .45s backwards;cursor:pointer}
+.bundle i{display:block;width:1.5vmin;height:22vmin;border-radius:.8vmin;background:linear-gradient(90deg,rgba(255,255,255,.4),transparent 50%,rgba(0,0,0,.12)),var(--c)}
+.bundle::after{content:"";position:absolute;left:-1vmin;right:-1vmin;top:42%;height:3.4vmin;background:#ff4f8b;border-radius:1vmin;box-shadow:0 .5vmin 0 #c02a5f}
+.tens{display:flex;gap:3vmin;align-items:flex-end;justify-content:center;flex-wrap:wrap;min-height:24vmin;max-width:96vw}
+.tens .ones{display:flex;gap:1.4vmin}
+.tens .stick{height:22vmin;width:2.6vmin}
+.src{display:flex;gap:4vmin;align-items:center}
+.srcbtn{position:relative;background:#fff;border-radius:4vmin;padding:2vmin 3vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.15);height:20vmin;display:flex;align-items:center;justify-content:center;animation:bob 2.4s infinite}
+.srcbtn .bundle i,.srcbtn .stick{height:14vmin}
+.srcbtn .bundle i{width:1vmin}
+.srcbtn .stick{width:2.2vmin;animation:none}
+.srcbtn::after{content:"👆";position:absolute;right:-3vmin;bottom:-2vmin;font-size:6vmin;animation:hop 1s infinite}
+.tie{animation:win .6s}
+/* rocket */
+.rocketbox{display:flex;align-items:flex-end;gap:1.5vmin}
+.fuel{width:4vmin;height:26vmin;border-radius:2vmin;background:rgba(255,255,255,.7);border:.6vmin solid #fff;overflow:hidden;display:flex;align-items:flex-end}
+.fuel i{display:block;width:100%;background:linear-gradient(#ffd23f,#ff6b00);transition:height .8s}
+.rocket{font-size:16vmin;line-height:1;transition:transform 2.2s cubic-bezier(.6,0,.9,.6)}
+.rocket.shake{animation:shake .3s infinite}
+.rocket.launch{transform:translateY(-130vh)}
+/* sticker */
+.sticker{font-size:20vmin;line-height:1;animation:stickerin 1s cubic-bezier(.4,1.6,.6,1) backwards;filter:drop-shadow(0 1vmin 0 rgba(0,0,0,.15))}
+@keyframes stickerin{from{transform:scale(0) rotate(-200deg)}to{transform:none}}
+/* languages, credit */
+.langs{display:flex;gap:3vmin;z-index:2}
+.langs button{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.75);border-radius:3vmin;padding:1.2vmin 2.4vmin;font-size:6vmin;line-height:1.1;box-shadow:0 .8vmin 0 rgba(0,0,0,.12);transition:transform .15s}
+.langs button b{font-size:2.8vmin;color:#6c63ff}
+.langs button.sel{background:#fff;box-shadow:0 0 0 .8vmin #6c63ff,0 .8vmin 0 rgba(0,0,0,.12);transform:scale(1.08)}
+.langs.small{position:absolute;left:3vmin;top:3vmin;gap:1.5vmin}
+.langs.small button{font-size:4vmin;padding:.6vmin 1.4vmin;border-radius:2vmin}
+.langs.small button b{font-size:2vmin}
+.credit{position:fixed;bottom:2vmin;left:0;right:0;text-align:center;font-size:3.2vmin;font-weight:700;color:#2f6a22;letter-spacing:.2vmin;z-index:2;pointer-events:none}
+.credit.small{font-size:2.4vmin;bottom:1.2vmin;opacity:.8}
+#start{padding-bottom:9vmin}
+.maphead{padding:0 24vmin}
+/* overlay, fx */
+#overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(40,30,90,.45)}
+#overlay.on{display:flex;animation:fadein .3s}
+.card{background:#fff;border-radius:7vmin;padding:5vmin 8vmin;display:flex;flex-direction:column;align-items:center;gap:4vmin;box-shadow:0 2vmin 0 rgba(0,0,0,.15);animation:popin .5s}
+.bigstars{display:flex;gap:2vmin;font-size:18vmin;line-height:1}
+.bigstars span{color:#ddd;animation:popin .5s backwards}
+.bigstars span.on{color:#ffc400;text-shadow:0 1vmin 0 #e09a00}
+.card .row button{width:17vmin;height:17vmin;border-radius:5vmin;background:#eef;font-size:9vmin;box-shadow:0 1.2vmin 0 #ccd}
+.card .row button.go{background:radial-gradient(circle at 35% 30%,#7ff08a,#2fb04a);color:#fff;box-shadow:0 1.2vmin 0 #1f8a37;width:22vmin}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.conf{position:absolute;top:-5vmin;width:2vmin;height:3vmin;border-radius:.4vmin;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.burst{position:absolute;font-size:7vmin;animation:burst .9s ease-out forwards}
+@keyframes burst{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);opacity:0}}
+</style>
+</head>
+<body>
+<div class="grass"></div>
+<div class="cloudbg" style="top:6vh;animation-duration:70s;animation-delay:-20s">☁️</div>
+<div class="cloudbg" style="top:22vh;animation-duration:95s;animation-delay:-60s;font-size:10vmin">☁️</div>
+<div class="cloudbg" style="top:12vh;animation-duration:80s;animation-delay:-45s;font-size:8vmin">☁️</div>
+
+<section id="start" class="screen active">
+  <div class="title"><span style="color:#ff4f8b">1</span><span style="color:#2d8cff">2</span><span style="color:#ff8a00">3</span></div>
+  <div class="bigowl">🦉</div>
+  <div class="langs" id="langs"></div>
+  <button class="play" id="playBtn">▶</button>
+  <div class="credit" data-by></div>
+</section>
+
+<section id="map" class="screen">
+  <div class="maphead"><span class="owl" id="mapOwl">🦉</span><div class="album" id="album"></div></div>
+  <div class="langs small" id="langs2"></div>
+  <div class="credit small" data-by></div>
+  <button class="iconbtn gear" id="gearBtn">⚙️</button>
+  <div id="levels"></div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" id="homeBtn">🏠</button>
+    <div id="progress"></div>
+    <button class="owlbtn" id="owl">🦉</button>
+  </div>
+  <div id="stage"></div>
+  <div id="answers"></div>
+</section>
+
+<div id="overlay"></div>
+<div id="fx"></div>
+
+<script src="audio/phrases.js"></script>
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+let lastN=null;
+function newN(lo,hi){let n,t=0;do{n=rand(lo,hi)}while(n===lastN&&hi>lo&&++t<20);lastN=n;return n}
+
+/* ---------- languages ---------- */
+const RN=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
+(function(){const d=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'];for(let n=20;n<100;n++)RN.push(d[Math.floor(n/10)]+(n%10?' '+RN[n%10]:''))})();
+const KN=['нөл','бір','екі','үш','төрт','бес','алты','жеті','сегіз','тоғыз','он'];
+(function(){const d=['','он','жиырма','отыз','қырық','елу','алпыс','жетпіс','сексен','тоқсан'];for(let n=11;n<100;n++)KN.push(d[Math.floor(n/10)]+(n%10?' '+KN[n%10]:''))})();
+const EN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+(function(){const d=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];for(let n=20;n<100;n++)EN.push(d[Math.floor(n/10)]+(n%10?'-'+EN[n%10]:''))})();
+function numW(n,g){if(g==='f'){if(n===1)return'одна';if(n===2)return'две'}if(g==='n'&&n===1)return'одно';return RN[n]}
+function plural(n,f){const m=n%100,d=n%10;if(m>10&&m<20)return f[2];if(d===1)return f[0];if(d>1&&d<5)return f[1];return f[2]}
+const cnt=(n,it)=>numW(n,it.g)+' '+plural(n,it.f);
+const STICKERS=['🐶','🐱','🦊','🐼','🐨','🦁','🐯','🐮','🐷','🐸','🐵','🦄','🐙','🦋','🐢','🐬','🐧','🦒','🐘','🦓','🦔','🐳','🦕','🐲'];
+const ITEMS=['🍎','🍓','🐞','🐟','⭐','🎈','🐥','🍄','🌸','🚗','🦋','🐸'];
+const FOOD=['🍎','🍊','🍋','🍅','🥚','🥒'];
+const RU_ITEMS=[{g:'n',f:['яблоко','яблока','яблок']},{g:'f',f:['ягодка','ягодки','ягодок']},{g:'m',f:['жучок','жучка','жучков']},{g:'f',f:['рыбка','рыбки','рыбок']},
+ {g:'f',f:['звёздочка','звёздочки','звёздочек']},{g:'m',f:['шарик','шарика','шариков']},{g:'m',f:['цыплёнок','цыплёнка','цыплят']},{g:'m',f:['грибок','грибка','грибков']},
+ {g:'m',f:['цветочек','цветочка','цветочков']},{g:'f',f:['машинка','машинки','машинок']},{g:'f',f:['бабочка','бабочки','бабочек']},{g:'f',f:['лягушка','лягушки','лягушек']}];
+const RU_FOOD=[{g:'n',f:['яблоко','яблока','яблок']},{g:'m',f:['апельсин','апельсина','апельсинов']},{g:'m',f:['лимон','лимона','лимонов']},
+ {g:'m',f:['помидор','помидора','помидоров']},{g:'n',f:['яйцо','яйца','яиц']},{g:'m',f:['огурец','огурца','огурцов']}];
+const SF=['палочку','палочки','палочек'],BIRD=['птичка','птички','птичек'];
+
+const RU={code:'ru',tts:'ru-RU',label:'RU',flag:'🇷🇺',by:'Разработано DAtech',num:n=>RN[n],
+ greet:'Привет! Я сова. Давай играть с числами! Нажми на светящийся кружок.',
+ mapHelp:'Выбирай игру! Нажми на светящийся кружок.',
+ locked:'Этот уровень пока закрыт. Сначала пройди предыдущий.',
+ fin3:'Ура! Три звезды! Ты большая молодец!',fin:'Ура! Уровень пройден! Молодец!',sticker:'Тебе новая наклейка!',
+ sample1:'Привет! Я сова. Давай считать: один, два, три!',sample2:'Молодец! Это пять.',
+ praise:['Молодец!','Умница!','Отлично!','Здорово!','Супер!','Правильно!','Ты настоящая математик!'],
+ oops:['Попробуй ещё разок!','Почти! Давай ещё раз.','Подумай ещё немножко.'],
+ intros:['Привет! Давай учиться считать.','Посмотри на ладошку. Каждый поднятый пальчик — это один.','Это счётные палочки.','Теперь ты показываешь число на пальчиках.',
+  'Игра на внимание! Точки появятся и быстро спрячутся за облачко. Запомни, сколько их было.','Это домик числа. На крыше живёт число. А в двух комнатах живут его части.',
+  'Теперь считаем до десяти!','Одна целая ладошка — это пять. А две ладошки — десять!',
+  'Теперь ты выкладываешь палочки сама. Нажимай на коробку, чтобы взять палочку. Нажми на палочку, чтобы убрать её.','Большие домики! Числа до десяти.',
+  'Это счёты. Нижние бусинки — по одной. Верхняя бусинка — это сразу пять, как целая ладошка! Считаем только бусинки, которые прижались к планке посередине.',
+  'Будем считать в уме! Смотри внимательно, что мы положим в корзинку.','Теперь ты показываешь числа на счётах. Нажимай на бусинки. Верхняя бусинка — пять, нижние — по одной.',
+  'Посмотри на птичек! Некоторые улетят, а ты посчитай в уме, сколько осталось.','Самая трудная игра! В верхнем ряду пять клеточек, и в нижнем ещё пять. Запомни, сколько точек!',
+  'Это числовая дорожка. Зайчик прыгает по числам. Вперёд — значит больше.','Учимся складывать! Плюс — значит добавить. Посчитай все картинки вместе.',
+  'Теперь зайчик прыгает назад. Назад — значит меньше.','Учимся вычитать! Минус — значит убрать. Зачёркнутые картинки убежали.','Подружимся с десяткой! В рамке десять клеточек.',
+  'Десять палочек мы связали ленточкой. Такая связка называется десяток.','Собираем большие числа! Нажми на связку, чтобы взять десяток. Нажми на палочку, чтобы взять одну.',
+  'Складываем десятки! Одна связка — это десять.','Заправим ракету! Решай примеры в уме. Каждый правильный ответ — это топливо для ракеты.'],
+ thisIs:n=>`Это ${RN[n]}. `,
+ countAsk:i=>`Сколько здесь ${RU_ITEMS[i].f[2]}? Потрогай каждую картинку и посчитай.`,
+ countOk:(n,i)=>cap(cnt(n,RU_ITEMS[i]))+'!',countWrong:'Давай посчитаем вместе. Нажимай на каждую картинку.',
+ fiveMore:n=>n>5&&n<10?`${cap(RN[n])}! Пять и ещё ${RN[n-5]}.`:cap(RN[n])+'!',
+ fingersWrong:'Давай посчитаем пальчики вместе.',palm:'Тут целая ладошка. Это пять.',fingersAsk:'Сколько пальчиков поднято?',
+ yesIs:n=>`Да! Это ${RN[n]}!`,fingersNow:(c,n)=>`Сейчас поднято ${RN[c]}. А нужно ${RN[n]}.`,
+ fingersMakeAsk:n=>`Покажи на ладошке число ${RN[n]}. Нажимай на пальчики. А потом нажми на зелёную галочку.`,
+ sticksOk:n=>cap(numW(n,'f'))+' '+plural(n,['палочка','палочки','палочек'])+'!',
+ sticksWrong:'Давай посчитаем вместе. Нажимай на каждую палочку.',sticksAsk:'Сколько палочек? Потрогай каждую и посчитай.',
+ sticksMakeOk:n=>`Правильно! ${cap(n===1?'одну':numW(n,'f'))} ${plural(n,SF)}!`,
+ sticksMakeWrong:(c,n)=>c<n?`Сейчас ${RN[c]}. Нужно ${RN[n]}. Добавь ещё.`:`Сейчас ${RN[c]}. Это много! Нужно ${RN[n]}. Убери лишние.`,
+ sticksMakeAsk:n=>`Положи ${numW(n,'f')} ${plural(n,SF)}. Потом нажми на галочку.`,
+ look:'Смотри!',flashAsk:'Сколько было точек?',flashAgain:'Смотри ещё раз!',
+ houseOk:(N,a,b)=>`${cap(RN[N])} — это ${RN[a]} и ${RN[b]}!`,houseAsk:(N,a)=>`${cap(RN[N])} — это ${RN[a]} и сколько ещё?`,
+ houseWrong:N=>`Посмотри на кружочки. Всего их ${RN[N]}. Сколько пустых?`,
+ abWrong:'Давай посчитаем бусинки вместе.',abTop5:'Верхняя бусинка — это пять.',abTopNo:'Верхняя бусинка не прижата. Её не считаем.',abAsk:'Какое число на счётах?',
+ abMakeOk:n=>n>5?`Да! Пять и ${RN[n-5]} — это ${RN[n]}!`:`Да! Это ${RN[n]}!`,
+ abMakeWrong:(c,n,top)=>`Сейчас на счётах ${RN[c]}. А нужно ${RN[n]}.`+(top?' Подсказка: опусти верхнюю бусинку, она — пять.':''),
+ abMakeAsk:n=>`Покажи на счётах число ${RN[n]}.`,
+ putIn:(a,i)=>`Кладём в корзинку ${cnt(a,RU_FOOD[i])}.`,andMore:(b,i)=>`И ещё ${cnt(b,RU_FOOD[i])}!`,
+ basketAsk:i=>`Сколько теперь ${RU_FOOD[i].f[2]} в корзинке?`,andIs:(a,b)=>`${cap(RN[a])} и ${RN[b]} — это ${RN[a+b]}!`,
+ basketWrong:'Давай заглянем в корзинку!',basketHint:'Красные мы положили сначала, а синие добавили. Посчитай все.',
+ birdsSit:n=>`На ветке сидят ${numW(n,'f')} ${plural(n,BIRD)}.`,birdsHide:'Птички спрятались за облачко.',
+ flew:k=>`${cap(numW(k,'f'))} ${k===1?'улетела':'улетели'}!`,birdsAsk:'Сколько птичек осталось за облачком?',
+ birdsPrompt:(n,k)=>`Было ${numW(n,'f')}. ${cap(numW(k,'f'))} ${k===1?'улетела':'улетели'}. Сколько осталось за облачком?`,
+ birdsOk:(n,k)=>{const r=n-k;return `Было ${numW(n,'f')}, ${k===1?'улетела':'улетели'} ${numW(k,'f')}, ${r===1?'осталась одна':'осталось '+numW(r,'f')}!`},
+ birdsWrong:(n,k)=>`Было ${numW(n,'f')}. ${cap(numW(k,'f'))} ${k===1?'улетела':'улетели'}. Загибай пальчики и считай!`,
+ nlAsk:(a,b,sub)=>`Зайчик сидит на числе ${RN[a]}. Он прыгнет ${sub?'назад':'вперёд'} на ${RN[b]}. Где он окажется?`,
+ nlWrong:'Давай прыгнем вместе с зайчиком!',
+ eqOk:(a,b,p)=>`${cap(RN[a])} ${p?'плюс':'минус'} ${RN[b]} будет ${RN[p?a+b:a-b]}!`,
+ eqAsk:(a,b,p)=>`${cap(RN[a])} ${p?'плюс':'минус'} ${RN[b]}. Сколько будет?`,
+ eqWrong:(m,p)=>m?'Давай посмотрим на картинки.':p?'Посчитай все картинки вместе.':'Посчитай картинки, которые не зачёркнуты.',
+ rocketFly:'Ракета летит!',
+ tenAsk:n=>`Здесь ${RN[n]}. Сколько не хватает до десяти?`,tenOk:n=>`${cap(RN[n])} и ${RN[10-n]} будет десять!`,tenWrong:'Посчитай пустые клеточки.',
+ teenAsk:'Сколько всего палочек?',teenOk:n=>n===20?'Два десятка будет двадцать!':`Десяток и ${RN[n-10]} будет ${RN[n]}!`,teenWrong:'Давай посчитаем. В связке десять.',
+ tensIs:(n,ex)=>{const t=Math.floor(n/10),o=n%10;return `${cap(RN[n])} — это ${t===1?'один десяток':RN[t]+' '+plural(t,['десяток','десятка','десятков'])}${o?' и '+RN[o]:''}${ex?'!':'.'}`},
+ nowNeed:(c,n)=>`Сейчас ${RN[c]}. А нужно ${RN[n]}.`,tensAsk:n=>`Собери число ${RN[n]}. Связка — это десять.`,
+ tie:'Десять палочек — это десяток!',tensAddWrong:'Считай связки десятками.'
+};
+
+const KK_ITEMS=['алма','құлпынай','қоңыз','балық','жұлдыз','шар','балапан','саңырауқұлақ','гүл','машина','көбелек','бақа'];
+const KK_FOOD=['алма','апельсин','лимон','қызанақ','жұмыртқа','қияр'];
+const KC=n=>cap(KN[n]);
+const KK={code:'kk',tts:'kk-KZ',label:'KZ',flag:'🇰🇿',by:'DAtech әзірлеген',num:n=>KN[n],
+ greet:'Сәлем! Мен үкімін. Сандармен ойнайық! Жарқыраған дөңгелекті бас.',
+ mapHelp:'Ойын таңда! Жарқыраған дөңгелекті бас.',
+ locked:'Бұл деңгей әлі жабық. Алдымен алдыңғысын өт.',
+ fin3:'Ура! Үш жұлдыз! Сен нағыз жұлдызсың!',fin:'Ура! Деңгей өтілді! Жарайсың!',sticker:'Саған жаңа жапсырма!',
+ sample1:'Сәлем! Мен үкімін. Бірге санайық: бір, екі, үш!',sample2:'Жарайсың! Бұл бес.',
+ praise:['Жарайсың!','Керемет!','Тамаша!','Өте жақсы!','Дұрыс!','Ақылдым!','Сен нағыз математиксің!'],
+ oops:['Тағы бір рет байқап көр!','Сәл қалды! Тағы бір рет.','Тағы аздап ойлан.'],
+ intros:['Сәлем! Санауды үйренейік.','Алақанға қара. Әр көтерілген саусақ — бұл бір.','Бұл санауға арналған таяқшалар.','Енді санды саусақтарыңмен өзің көрсетесің.',
+  'Зейін ойыны! Нүктелер пайда болып, бұлттың артына тез жасырынады. Олардың нешеу болғанын есіңе сақта.','Бұл санның үйі. Шатырда сан тұрады. Ал екі бөлмеде оның бөліктері тұрады.',
+  'Енді онға дейін санаймыз!','Бір толық алақан — бұл бес. Ал екі алақан — он!',
+  'Енді таяқшаларды өзің саласың. Таяқша алу үшін қорапты бас. Таяқшаны алып тастау үшін оны бас.','Үлкен үйлер! Онға дейінгі сандар.',
+  'Бұл есепшот. Төменгі моншақтар — бір-бірден. Жоғарғы моншақ — бірден бес, толық алақан сияқты! Ортадағы тақтаға тиіп тұрған моншақтарды ғана санаймыз.',
+  'Ойша санаймыз! Себетке не салатынымызды мұқият қара.','Енді сандарды есепшотта өзің көрсетесің. Моншақтарды бас. Жоғарғы моншақ — бес, төменгілері — бір-бірден.',
+  'Құстарға қара! Кейбіреуі ұшып кетеді, ал сен қаншасы қалғанын ойша сана.','Ең қиын ойын! Жоғарғы қатарда бес шаршы, төменгісінде тағы бес. Нүктелердің нешеу екенін есіңе сақта!',
+  'Бұл сандар жолы. Қоян сандардың үстімен секіреді. Алға — көбірек деген сөз.','Қосуды үйренеміз! Қосу — үстіне қосу деген сөз. Барлық суреттерді бірге сана.',
+  'Енді қоян артқа секіреді. Артқа — азырақ деген сөз.','Алуды үйренеміз! Алу — алып тастау деген сөз. Сызылған суреттер қашып кетті.','Онмен достасайық! Жақтауда он шаршы бар.',
+  'Он таяқшаны лентамен байладық. Мұндай байлам ондық деп аталады.','Үлкен сандарды құрастырамыз! Ондық алу үшін байламды бас. Біреуін алу үшін таяқшаны бас.',
+  'Ондықтарды қосамыз! Бір байлам — бұл он.','Зымыранға жанармай құяйық! Мысалдарды ойша шеш. Әр дұрыс жауап — зымыранға жанармай.'],
+ thisIs:n=>`Бұл ${KN[n]}. `,
+ countAsk:i=>`Мұнда неше ${KK_ITEMS[i]} бар? Әр суретті басып, сана.`,
+ countOk:(n,i)=>`${KC(n)} ${KK_ITEMS[i]}!`,countWrong:'Бірге санайық. Әр суретті бас.',
+ fiveMore:n=>n>5&&n<10?`${KC(n)}! Бес және тағы ${KN[n-5]}.`:KC(n)+'!',
+ fingersWrong:'Саусақтарды бірге санайық.',palm:'Мұнда толық алақан. Бұл бес.',fingersAsk:'Неше саусақ көтерілген?',
+ yesIs:n=>`Иә! Бұл ${KN[n]}!`,fingersNow:(c,n)=>`Қазір ${KN[c]} саусақ көтерілген. Ал керегі ${KN[n]}.`,
+ fingersMakeAsk:n=>`Алақаныңмен ${KN[n]} санын көрсет. Саусақтарды бас. Содан кейін жасыл белгіні бас.`,
+ sticksOk:n=>`${KC(n)} таяқша!`,sticksWrong:'Бірге санайық. Әр таяқшаны бас.',sticksAsk:'Неше таяқша бар? Әрқайсысын басып, сана.',
+ sticksMakeOk:n=>`Дұрыс! ${KC(n)} таяқша!`,
+ sticksMakeWrong:(c,n)=>c<n?`Қазір ${KN[c]}. Керегі ${KN[n]}. Тағы қос.`:`Қазір ${KN[c]}. Бұл көп! Керегі ${KN[n]}. Артығын алып таста.`,
+ sticksMakeAsk:n=>`${KC(n)} таяқша қой. Содан кейін белгіні бас.`,
+ look:'Қара!',flashAsk:'Неше нүкте болды?',flashAgain:'Тағы бір рет қара!',
+ houseOk:(N,a,b)=>`${KC(N)} — бұл ${KN[a]} және ${KN[b]}!`,houseAsk:(N,a)=>`${KC(N)} — бұл ${KN[a]} және тағы нешеу?`,
+ houseWrong:N=>`Дөңгелектерге қара. Барлығы ${KN[N]}. Нешеуі бос?`,
+ abWrong:'Моншақтарды бірге санайық.',abTop5:'Жоғарғы моншақ — бұл бес.',abTopNo:'Жоғарғы моншақ түспеген. Оны санамаймыз.',abAsk:'Есепшотта қандай сан?',
+ abMakeOk:n=>n>5?`Иә! Бес және ${KN[n-5]} — бұл ${KN[n]}!`:`Иә! Бұл ${KN[n]}!`,
+ abMakeWrong:(c,n,top)=>`Қазір есепшотта ${KN[c]}. Ал керегі ${KN[n]}.`+(top?' Кеңес: жоғарғы моншақты түсір, ол — бес.':''),
+ abMakeAsk:n=>`Есепшотта ${KN[n]} санын көрсет.`,
+ putIn:(a,i)=>`Себетке ${KN[a]} ${KK_FOOD[i]} саламыз.`,andMore:(b,i)=>`Тағы ${KN[b]} ${KK_FOOD[i]}!`,
+ basketAsk:i=>`Енді себетте неше ${KK_FOOD[i]} бар?`,andIs:(a,b)=>`${KC(a)} және ${KN[b]} — бұл ${KN[a+b]}!`,
+ basketWrong:'Себетке қарайық!',basketHint:'Қызылдарын алдымен салдық, ал көктерін кейін қостық. Барлығын сана.',
+ birdsSit:n=>`Бұтақта ${KN[n]} құс отыр.`,birdsHide:'Құстар бұлттың артына жасырынды.',
+ flew:k=>`${KC(k)} құс ұшып кетті!`,birdsAsk:'Бұлттың артында неше құс қалды?',
+ birdsPrompt:(n,k)=>`${KC(n)} құс болды. ${KC(k)} құс ұшып кетті. Бұлттың артында нешеу қалды?`,
+ birdsOk:(n,k)=>`${KC(n)} құс болды, ${KN[k]} ұшып кетті, ${KN[n-k]} қалды!`,
+ birdsWrong:(n,k)=>`${KC(n)} құс болды. ${KC(k)} құс ұшып кетті. Саусақтарыңды бүгіп, сана!`,
+ nlAsk:(a,b,sub)=>`Қоян ${KN[a]} санында отыр. Ол ${sub?'артқа':'алға'} ${KN[b]} рет секіреді. Ол қай санға жетеді?`,
+ nlWrong:'Қоянмен бірге секірейік!',
+ eqOk:(a,b,p)=>`${KC(a)} ${p?'қосу':'алу'} ${KN[b]} тең ${KN[p?a+b:a-b]}!`,
+ eqAsk:(a,b,p)=>`${KC(a)} ${p?'қосу':'алу'} ${KN[b]}. Нешеу болады?`,
+ eqWrong:(m,p)=>m?'Суреттерге қарайық.':p?'Барлық суреттерді бірге сана.':'Сызылмаған суреттерді сана.',
+ rocketFly:'Зымыран ұшты!',
+ tenAsk:n=>`Мұнда ${KN[n]}. Онға дейін нешеу жетпейді?`,tenOk:n=>`${KC(n)} және ${KN[10-n]} — он болады!`,tenWrong:'Бос шаршыларды сана.',
+ teenAsk:'Барлығы неше таяқша?',teenOk:n=>n===20?'Екі ондық — бұл жиырма!':`Бір ондық және ${KN[n-10]} — бұл ${KN[n]}!`,teenWrong:'Санайық. Байламда он таяқша бар.',
+ tensIs:(n,ex)=>{const t=Math.floor(n/10),o=n%10;return `${KC(n)} — бұл ${KN[t]} ондық${o?' және '+KN[o]:''}${ex?'!':'.'}`},
+ nowNeed:(c,n)=>`Қазір ${KN[c]}. Ал керегі ${KN[n]}.`,tensAsk:n=>`${KC(n)} санын құрастыр. Байлам — бұл он.`,
+ tie:'Он таяқша — бұл бір ондық!',tensAddWrong:'Байламдарды ондап сана.'
+};
+
+const EN_ITEMS=[['apple','apples'],['strawberry','strawberries'],['ladybug','ladybugs'],['fish','fish'],['star','stars'],['balloon','balloons'],
+ ['chick','chicks'],['mushroom','mushrooms'],['flower','flowers'],['car','cars'],['butterfly','butterflies'],['frog','frogs']];
+const EN_FOOD=[['apple','apples'],['orange','oranges'],['lemon','lemons'],['tomato','tomatoes'],['egg','eggs'],['cucumber','cucumbers']];
+const EC=n=>cap(EN[n]),en1=(n,w)=>n===1?w[0]:w[1];
+const ENG={code:'en',tts:'en-US',label:'EN',flag:'🇬🇧',by:'Developed by DAtech',num:n=>EN[n],
+ greet:'Hi! I am Owl. Let\'s play with numbers! Tap the shining circle.',
+ mapHelp:'Choose a game! Tap the shining circle.',
+ locked:'This level is still closed. Finish the one before it first.',
+ fin3:'Hooray! Three stars! You are a superstar!',fin:'Hooray! Level complete! Well done!',sticker:'You got a new sticker!',
+ sample1:'Hi! I am Owl. Let\'s count: one, two, three!',sample2:'Well done! That is five.',
+ praise:['Well done!','Great job!','Excellent!','Awesome!','Super!','That\'s right!','You are a real mathematician!'],
+ oops:['Try again!','Almost! One more time.','Think a little more.'],
+ intros:['Hi! Let\'s learn to count.','Look at the hand. Each finger that is up means one.','These are counting sticks.','Now you show the number on your fingers.',
+  'A game for sharp eyes! The dots will appear and quickly hide behind a cloud. Remember how many there were.','This is a number house. A number lives on the roof. Its two parts live in the two rooms.',
+  'Now let\'s count to ten!','One whole hand is five. And two hands make ten!',
+  'Now you put out the sticks yourself. Tap the box to take a stick. Tap a stick to put it back.','Big houses! Numbers up to ten.',
+  'This is an abacus. Each bottom bead is one. The top bead is five, like a whole hand! We only count the beads that touch the bar in the middle.',
+  'Let\'s count in our heads! Watch carefully what we put in the basket.','Now you show the numbers on the abacus. Tap the beads. The top bead is five, each bottom bead is one.',
+  'Look at the birds! Some of them will fly away. Count in your head how many are left.','The hardest game! The top row has five boxes, and the bottom row has five more. Remember how many dots you see!',
+  'This is a number path. The bunny hops along the numbers. Forward means more.','Let\'s learn to add! Plus means put together. Count all the pictures together.',
+  'Now the bunny hops back. Back means less.','Let\'s learn to take away! Minus means take away. The crossed out pictures ran away.','Let\'s make friends with ten! The frame has ten boxes.',
+  'We tied ten sticks with a ribbon. A bundle like this is called a ten.','Let\'s build big numbers! Tap the bundle to take a ten. Tap the stick to take one.',
+  'Let\'s add tens! One bundle is ten.','Let\'s fuel the rocket! Solve the problems in your head. Each right answer is fuel for the rocket.'],
+ thisIs:n=>`That is ${EN[n]}. `,
+ countAsk:i=>`How many ${EN_ITEMS[i][1]} are there? Tap each picture and count.`,
+ countOk:(n,i)=>`${EC(n)} ${en1(n,EN_ITEMS[i])}!`,countWrong:'Let\'s count together. Tap each picture.',
+ fiveMore:n=>n>5&&n<10?`${EC(n)}! Five and ${EN[n-5]} more.`:EC(n)+'!',
+ fingersWrong:'Let\'s count the fingers together.',palm:'Here is a whole hand. That is five.',fingersAsk:'How many fingers are up?',
+ yesIs:n=>`Yes! That is ${EN[n]}!`,fingersNow:(c,n)=>`Now ${EN[c]} ${c===1?'is':'are'} up. But we need ${EN[n]}.`,
+ fingersMakeAsk:n=>`Show the number ${EN[n]} on your hand. Tap the fingers. Then tap the green check mark.`,
+ sticksOk:n=>`${EC(n)} ${n===1?'stick':'sticks'}!`,sticksWrong:'Let\'s count together. Tap each stick.',sticksAsk:'How many sticks? Tap each one and count.',
+ sticksMakeOk:n=>`Right! ${EC(n)} sticks!`,
+ sticksMakeWrong:(c,n)=>c<n?`Now there are ${EN[c]}. We need ${EN[n]}. Add more.`:`Now there are ${EN[c]}. That is too many! We need ${EN[n]}. Take some away.`,
+ sticksMakeAsk:n=>`Put out ${EN[n]} sticks. Then tap the check mark.`,
+ look:'Look!',flashAsk:'How many dots were there?',flashAgain:'Look again!',
+ houseOk:(N,a,b)=>`${EC(N)} is ${EN[a]} and ${EN[b]}!`,houseAsk:(N,a)=>`${EC(N)} is ${EN[a]} and how many more?`,
+ houseWrong:N=>`Look at the circles. There are ${EN[N]} in all. How many are empty?`,
+ abWrong:'Let\'s count the beads together.',abTop5:'The top bead is five.',abTopNo:'The top bead is not down. We do not count it.',abAsk:'What number is on the abacus?',
+ abMakeOk:n=>n>5?`Yes! Five and ${EN[n-5]} make ${EN[n]}!`:`Yes! That is ${EN[n]}!`,
+ abMakeWrong:(c,n,top)=>`Now the abacus shows ${EN[c]}. But we need ${EN[n]}.`+(top?' Hint: move the top bead down, it is five.':''),
+ abMakeAsk:n=>`Show the number ${EN[n]} on the abacus.`,
+ putIn:(a,i)=>`We put ${EN[a]} ${en1(a,EN_FOOD[i])} in the basket.`,andMore:(b,i)=>`And ${EN[b]} more!`,
+ basketAsk:i=>`How many ${EN_FOOD[i][1]} are in the basket now?`,andIs:(a,b)=>`${EC(a)} and ${EN[b]} make ${EN[a+b]}!`,
+ basketWrong:'Let\'s look into the basket!',basketHint:'The red ones went in first, and the blue ones were added. Count them all.',
+ birdsSit:n=>`${EC(n)} birds are sitting on a branch.`,birdsHide:'The birds hid behind the cloud.',
+ flew:k=>`${EC(k)} flew away!`,birdsAsk:'How many birds are left behind the cloud?',
+ birdsPrompt:(n,k)=>`There were ${EN[n]}. ${EC(k)} flew away. How many are left behind the cloud?`,
+ birdsOk:(n,k)=>`There were ${EN[n]}, ${EN[k]} flew away, ${EN[n-k]} ${n-k===1?'is':'are'} left!`,
+ birdsWrong:(n,k)=>`There were ${EN[n]}. ${EC(k)} flew away. Count on your fingers!`,
+ nlAsk:(a,b,sub)=>`The bunny is on number ${EN[a]}. It will hop ${EN[b]} ${sub?'back':'forward'}. Where will it land?`,
+ nlWrong:'Let\'s hop with the bunny!',
+ eqOk:(a,b,p)=>`${EC(a)} ${p?'plus':'minus'} ${EN[b]} is ${EN[p?a+b:a-b]}!`,
+ eqAsk:(a,b,p)=>`${EC(a)} ${p?'plus':'minus'} ${EN[b]}. How much is that?`,
+ eqWrong:(m,p)=>m?'Let\'s look at the pictures.':p?'Count all the pictures together.':'Count the pictures that are not crossed out.',
+ rocketFly:'The rocket is flying!',
+ tenAsk:n=>`Here are ${EN[n]}. How many more make ten?`,tenOk:n=>`${EC(n)} and ${EN[10-n]} make ten!`,tenWrong:'Count the empty boxes.',
+ teenAsk:'How many sticks in all?',teenOk:n=>n===20?'Two tens make twenty!':`One ten and ${EN[n-10]} make ${EN[n]}!`,teenWrong:'Let\'s count. A bundle has ten.',
+ tensIs:(n,ex)=>{const t=Math.floor(n/10),o=n%10;return `${EC(n)} is ${EN[t]} ${t===1?'ten':'tens'}${o?' and '+EN[o]:''}${ex?'!':'.'}`},
+ nowNeed:(c,n)=>`Now there are ${EN[c]}. We need ${EN[n]}.`,tensAsk:n=>`Build the number ${EN[n]}. A bundle is ten.`,
+ tie:'Ten sticks make one ten!',tensAddWrong:'Count the bundles by tens.'
+};
+const PACKS={ru:RU,kk:KK,en:ENG};
+let lang='ru';try{lang=localStorage.getItem('schitalochka_lang')||'ru'}catch(e){}
+if(!PACKS[lang])lang='ru';
+let S=PACKS[lang];
+const NUM=new Proxy({},{get:(t,p)=>S.num(+p)});
+const COLORS=['#ff5c8a','#ffb020','#3fc56b','#3d8bff','#a45cff','#ff7a3d','#19c3c3'];
+
+/* ---------- sound ---------- */
+let ac;
+function tone(f,d,type='sine',vol=.18,delay=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const sfx={
+  pop:()=>tone(520+Math.random()*320,.12,'triangle',.2),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.16,i*.09)),
+  no:()=>{tone(260,.22,'sine',.14);tone(200,.3,'sine',.12,.13)},
+  star:i=>tone(700+i*200,.35,'triangle',.18),
+  whoosh:()=>{for(let i=0;i<6;i++)tone(900-i*90,.08,'sine',.06,i*.03)}
+};
+
+/* ---------- speech ---------- */
+let voice=null,sayId=0;
+const VKEY='schitalochka_voice';
+let vset={name:'',rate:.82,pitch:1};
+try{Object.assign(vset,JSON.parse(localStorage.getItem(VKEY)||'{}'))}catch(e){}
+function saveV(){try{localStorage.setItem(VKEY,JSON.stringify(vset))}catch(e){}}
+if(vset.rec===false&&vset.rec_ru===undefined)vset.rec_ru=false;
+if(vset.rate_ru===undefined&&vset.rate)vset.rate_ru=vset.rate;
+if(vset.pitch_ru===undefined&&vset.pitch)vset.pitch_ru=vset.pitch;
+/* voice settings are kept separately for each language */
+const recOn=()=>vset['rec_'+S.code]!==false;
+const recRate=()=>vset['recRate_'+S.code]||1;
+const devRate=()=>vset['rate_'+S.code]||.85;
+const devPitch=()=>vset['pitch_'+S.code]||1;
+function ruVoices(){return 'speechSynthesis' in window?speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(S.code)):[]}
+function voiceScore(v){const n=v.name;let s=0;
+  if(/premium|премиум/i.test(n))s+=50;if(/enhanced|улучш/i.test(n))s+=40;if(/neural|natural|online/i.test(n))s+=35;
+  if(/google/i.test(n))s+=30;if(/milena|милена|katya|катя|svetlana|dariya|alena|алена/i.test(n))s+=10;
+  if(/yuri|юрий|pavel|dmitry/i.test(n))s-=5;if(v.localService===false)s+=5;return s}
+function pickVoice(){const vs=ruVoices();voice=vs.find(v=>v.name===vset[S.code+'Name'])||vs.sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+/* recorded voice: audio/phrases.js maps phrase key -> mp3 file */
+const player=new Audio();player.preload='auto';
+function pkey(t){const end=(t.match(/[!?]$/)||[''])[0];return t.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim()+end}
+function audioFor(t){if(t[0]==='\u0000')return null;const A=window.VOICE;const f=A&&A[S.code+'|'+pkey(t)];return f?'audio/'+f:null}
+/* split into short phrases and speak them with small pauses: sounds calmer and more natural */
+function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?]+[.!?]*/g).map(t=>t.trim()).filter(Boolean)}
+function say(text,cb){
+  const id=++sayId,owl=$('#owl');
+  let done=false;
+  const fin=()=>{if(done)return;done=true;if(id===sayId){owl.classList.remove('talk');cb&&cb()}};
+  player.onended=player.onerror=null;player.pause();
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  const parts=phrases(text);let i=0;
+  owl.classList.add('talk');
+  (function next(){
+    if(id!==sayId)return;
+    if(i>=parts.length){fin();return}
+    const t=parts[i++];
+    const src=recOn()&&audioFor(t);
+    if(src){
+      let ended=false;
+      const go=ok=>{if(ended)return;ended=true;clearTimeout(guard);if(id!==sayId)return;if(ok===false){i--;parts[i]='\u0000'+t;next()}else setTimeout(next,/[?!]$/.test(t)?200:120)};
+      const guard=setTimeout(go,(2500+t.length*150)/recRate());
+      player.onended=()=>go();player.onerror=()=>go(false);
+      player.src=src;player.preservesPitch=player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=recRate();const pr=player.play();if(pr&&pr.catch)pr.catch(()=>go(false));
+      return;
+    }
+    const tt=t.replace('\u0000','');
+    // no recording and no device voice for this language: stay silent rather than mispronounce it with a foreign voice
+    if(!('speechSynthesis' in window)||!voice){setTimeout(next,600+tt.length*70);return}
+    const u=new SpeechSynthesisUtterance(tt);
+    u.lang=S.tts;if(voice)u.voice=voice;u.rate=devRate();u.pitch=devPitch();u.volume=1;
+    let ended=false;
+    const go=()=>{if(ended)return;ended=true;clearTimeout(guard);setTimeout(next,/[?!]$/.test(t)?320:240)};
+    u.onend=go;u.onerror=go;
+    const guard=setTimeout(go,1500+tt.length*140/devRate());
+    setTimeout(()=>{if(id===sayId)speechSynthesis.speak(u)},i===1?60:0);
+  })();
+}
+function chain(steps,done){let i=0;const s0=sess;(function next(){if(s0!==sess)return;if(i>=steps.length){done&&done();return}const st=steps[i++];if(st.el){st.el.classList.add('hl');setTimeout(()=>st.el.classList.remove('hl'),800)}say(st.t,next)})()}
+
+let sess=0;
+function later(fn,ms){const s=sess;setTimeout(()=>{if(s===sess)fn()},ms)}
+
+/* ---------- fx ---------- */
+function confetti(n=60){for(let i=0;i<n;i++){const c=el('div','conf');c.style.left=Math.random()*100+'vw';c.style.background=pick(COLORS);c.style.setProperty('--dx',(Math.random()*30-15)+'vmin');c.style.setProperty('--r',(Math.random()*900)+'deg');c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.5+'s';$('#fx').append(c);setTimeout(()=>c.remove(),4000)}}
+function burst(x,y){for(let i=0;i<10;i++){const b=el('div','burst',pick(['⭐','✨','🌟']));const a=i/10*Math.PI*2;b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--dx',Math.cos(a)*22+'vmin');b.style.setProperty('--dy',Math.sin(a)*22+'vmin');$('#fx').append(b);setTimeout(()=>b.remove(),1000)}}
+
+/* ---------- storage ---------- */
+const KEY='schitalochka_stars';
+let stars=[];try{stars=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+function saveStars(){try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
+const ALL=/[?&]all/.test(location.search);
+
+/* ---------- levels ---------- */
+const LEVELS=[
+ {icon:'🍎',type:'count',max:5},
+ {icon:'✋',type:'fingersShow',max:5},
+ {icon:'🥢',type:'sticks',max:5},
+ {icon:'🖐️',type:'fingersMake',max:5},
+ {icon:'⚡',type:'flash',max:5},
+ {icon:'🏠',type:'house',min:2,max:5,strip:true},
+ {icon:'🐞',type:'count',max:10},
+ {icon:'🙌',type:'fingersShow',max:10},
+ {icon:'📦',type:'sticksMake',max:10},
+ {icon:'🏡',type:'house',min:6,max:10,strip:false},
+ {icon:'🧮',type:'abacusShow',max:9},
+ {icon:'🧺',type:'addMind',max:10},
+ {icon:'🎯',type:'abacusMake',max:9},
+ {icon:'🐦',type:'subMind',max:10},
+ {icon:'🧠',type:'flash',max:10,frame:true},
+ {icon:'🐰',type:'numline'},
+ {icon:'➕',type:'eq',op:'+'},
+ {icon:'🐇',type:'numline',sub:true},
+ {icon:'➖',type:'eq',op:'-'},
+ {icon:'🔟',type:'ten'},
+ {icon:'🎀',type:'teen'},
+ {icon:'🏗️',type:'tensMake'},
+ {icon:'💯',type:'tensAdd'},
+ {icon:'🚀',type:'rocket'}
+];
+const ROUNDS=5;
+
+/* ---------- navigation ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+function goMap(greet){
+  sess++;sayId++;player.onended=player.onerror=null;player.pause();if(window.speechSynthesis)speechSynthesis.cancel();
+  $('#overlay').classList.remove('on');
+  renderMap();show('map');
+  if(greet)say(S.mapHelp);
+}
+function unlocked(i){return ALL||i===0||(stars[i-1]||0)>0}
+function renderMap(){
+  const box=$('#levels');box.innerHTML='';
+  let nextShown=false;
+  LEVELS.forEach((L,i)=>{
+    const row=Math.floor(i/5),col=row%2?4-i%5:i%5;
+    const b=el('button','lvl',`<span class="num">${i+1}</span>${L.icon}<span class="st">${[0,1,2].map(k=>k<(stars[i]||0)?'<b>★</b>':'★').join('')}</span>`);
+    b.style.gridRow=row+1;b.style.gridColumn=col+1;
+    b.style.transform=`translateY(${Math.sin(i*1.3)*2}vmin)`;
+    if(!unlocked(i))b.classList.add('locked');
+    else if(!stars[i]&&!nextShown){b.classList.add('next');nextShown=true}
+    b.onclick=()=>{sfx.pop();if(!unlocked(i)){say(S.locked);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}startLevel(i)};
+    box.append(b);
+  });
+  const al=$('#album');al.innerHTML='';
+  LEVELS.forEach((L,i)=>{if(stars[i]>0){const s=el('span',null,STICKERS[i%STICKERS.length]);s.style.animationDelay=i*.04+'s';al.append(s)}});
+  const nx=box.querySelector('.next');if(nx)setTimeout(()=>nx.scrollIntoView({block:'center',behavior:'smooth'}),100);
+}
+
+/* ---------- game core ---------- */
+let li=0,L,round,mistakes,cur={},busy=false;
+const stage=()=>$('#stage'),answers=()=>$('#answers');
+
+function startLevel(i){sess++;li=i;L=LEVELS[i];round=0;mistakes=0;$('#overlay').classList.remove('on');show('game');nextRound()}
+function renderProgress(){const p=$('#progress');p.innerHTML='';for(let i=0;i<ROUNDS;i++){const d=el('i',i<round?'done':i===round?'now':'',i<round?'⭐':'');p.append(d)}}
+function nextRound(){busy=false;renderProgress();stage().innerHTML='';answers().innerHTML='';cur={};TYPES[L.type](round===0)}
+function ask(prompt,intro,cb){cur.prompt=prompt;say((intro?S.intros[li]+' ':'')+prompt,cb)}
+
+function dotsMini(n){let s='<div class="mini">';for(let i=0;i<n;i++)s+='<i></i>';return s+'</div>'}
+function choices(ans,lo,hi,mini=true,step=1){
+  const box=answers();box.innerHTML='';
+  const pool=[];for(let i=lo;i<=hi;i+=step)if(i!==ans)pool.push(i);
+  shuffle(pool).sort((a,b)=>Math.abs(a-ans)-Math.abs(b-ans));
+  const near=pool.slice(0,3);shuffle(near);
+  const opts=shuffle([ans,...near.slice(0,2)]);
+  opts.forEach((n,k)=>{
+    const b=el('button','ans c'+k,`<span>${n}</span>${mini&&n<=10?dotsMini(n):''}`);
+    b.style.animationDelay=k*.1+'s';
+    b.onclick=()=>pickAns(n,b);box.append(b);
+  });
+}
+function pickAns(n,b){
+  if(busy)return;sfx.pop();
+  if(n===cur.answer){b.classList.add('right');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);win()}
+  else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);lose(S.thisIs(n))}
+}
+function checkBtn(test){
+  const b=el('button','ans check','✓');
+  b.onclick=()=>{if(busy)return;sfx.pop();if(test()){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);win()}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);lose('')}};
+  answers().append(b);
+}
+function win(){
+  busy=true;sfx.ok();confetti(25);
+  cur.onWin&&cur.onWin();
+  round++;renderProgress();
+  const msg=(cur.okMsg?cur.okMsg():cap(NUM[cur.answer])+'!')+' '+pick(S.praise);
+  say(msg,()=>later(()=>{if(round>=ROUNDS)finish();else nextRound()},500));
+}
+function lose(prefix){
+  mistakes++;sfx.no();
+  const msg=prefix+(cur.wrongMsg?cur.wrongMsg():pick(S.oops));
+  say(msg,()=>{cur.hint&&cur.hint()});
+}
+function finish(){
+  const st=mistakes<=1?3:mistakes<=3?2:1;
+  const ov=$('#overlay');
+  const firstTime=!(stars[li]>0);
+  stars[li]=Math.max(stars[li]||0,st);saveStars();
+  ov.innerHTML=`<div class="card"><div class="sticker">${STICKERS[li%STICKERS.length]}</div><div class="bigstars">${[0,1,2].map(i=>`<span class="${i<st?'on':''}" style="animation-delay:${.2+i*.45}s">★</span>`).join('')}</div>
+  <div class="row"><button id="ovHome">🏠</button><button id="ovAgain">🔁</button><button class="go" id="ovNext">▶</button></div></div>`;
+  ov.classList.add('on');confetti(140);
+  for(let i=0;i<st;i++)later(()=>sfx.star(i),200+i*450);
+  say((st===3?S.fin3:S.fin)+(firstTime?' '+S.sticker:''));
+  $('#ovHome').onclick=()=>{sfx.pop();goMap(false)};
+  $('#ovAgain').onclick=()=>{sfx.pop();startLevel(li)};
+  $('#ovNext').onclick=()=>{sfx.pop();if(li+1<LEVELS.length)startLevel(li+1);else goMap(false)};
+}
+
+/* countable things: tap each to count aloud */
+function countable(nodes){
+  let c=0;
+  nodes.forEach(o=>o.onclick=()=>{if(o.classList.contains('counted'))return;c++;o.classList.add('counted');o.append(el('b','badge',c));sfx.pop();say(NUM[c]||String(c))});
+  return()=>{c=0;nodes.forEach(o=>{o.classList.remove('counted');const b=o.querySelector('.badge');b&&b.remove()})};
+}
+
+/* ---------- builders ---------- */
+function handSVG(mirror){
+  const fs=[[44,34,30,106],[77,16,30,124],[110,28,30,112],[143,56,28,84]];
+  let fingers=fs.map(([x,y,w,h])=>`<rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}"/>`).join('');
+  fingers+=`<g transform="rotate(-40 50 192)"><rect class="f thumb" x="34" y="100" width="32" height="92" rx="16"/></g>`;
+  const hits=fs.map(([x,,w])=>`<rect class="hit" x="${x-2}" y="0" width="${w+4}" height="150"/>`).join('')+`<rect class="hit" x="28" y="80" width="44" height="112" transform="rotate(-40 50 192)"/>`;
+  return `<svg class="hand" viewBox="0 0 200 240"><g ${mirror?'transform="translate(200 0) scale(-1 1)"':''}>${fingers}<rect class="palm" x="36" y="112" width="136" height="118" rx="48"/><ellipse class="cheek" cx="104" cy="190" rx="26" ry="14"/>${hits}</g></svg>`;
+}
+function hands(nh,raised,onTap){
+  const wrap=el('div','hands');const fingers=[];
+  for(let h=0;h<nh;h++){
+    const box=el('div');box.innerHTML=handSVG(nh===2&&h===0);wrap.append(box);
+    const fs=[...box.querySelectorAll('.f')],hits=[...box.querySelectorAll('.hit')];
+    fs.forEach((f,i)=>{fingers.push(f);if(onTap)hits[i].addEventListener('click',()=>{f.classList.toggle('up');sfx.pop();onTap()})});
+  }
+  later(()=>fingers.forEach((f,i)=>f.classList.toggle('up',i<raised)),150);
+  return{node:wrap,fingers,count:()=>fingers.filter(f=>f.classList.contains('up')).length};
+}
+function stickEl(i){const s=el('div','stick');s.style.setProperty('--c',COLORS[i%COLORS.length]);s.style.animationDelay=(i*.07)+'s';return s}
+function sticksRow(n){
+  const wrap=el('div','sticks'),list=[];
+  for(let g=0;g<Math.ceil(n/5);g++){const grp=el('div','sgroup');for(let i=g*5;i<Math.min(n,g*5+5);i++){const s=stickEl(i);grp.append(s);list.push(s)}wrap.append(grp)}
+  return{node:wrap,list};
+}
+const DICE={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function dotsPattern(n,frame){
+  if(!frame&&DICE[n]){const d=el('div','dice');for(let i=0;i<9;i++){const c=el('div');c.style.display='flex';c.style.alignItems='center';c.style.justifyContent='center';if(DICE[n].includes(i))c.append(el('div','dot'));d.append(c)}return d}
+  const f=el('div','frame');for(let i=0;i<10;i++){const c=el('div','cell');if(i<n){const d=el('div','dot');d.style.animationDelay=i*.04+'s';c.append(d)}f.append(c)}return f;
+}
+function bundleEl(i){const b=el('div','bundle');for(let k=0;k<10;k++){const s=el('i');s.style.setProperty('--c',COLORS[(i+k)%COLORS.length]);b.append(s)}b.style.animationDelay=(i*.08)+'s';return b}
+function eqEl(a,op,b,opt={}){
+  const w=el('div','eq');
+  const term=(n,k,withPics)=>{const t=el('div','term t'+k);const c=el('div','card',n);c.style.animationDelay=k*.25+'s';t.append(c);
+    let pics=null;
+    if(opt.tens){pics=el('div','bund');for(let i=0;i<n/10;i++)pics.append(bundleEl(i+k*5))}
+    else if(withPics){pics=el('div','pics');for(let i=0;i<n;i++){const s=el('span',null,opt.item.e);s.style.animationDelay=(.3+k*.3+i*.05)+'s';pics.append(s)}}
+    if(pics){t.append(pics);if(opt.hidden)pics.style.visibility='hidden'}
+    return t};
+  const t0=term(a,0,true),t1=term(b,1,op==='+');
+  const q=el('div','term');q.append(el('div','card q','?'));
+  w.append(t0,el('div','op',op),t1,el('div','op','='),q);
+  return{node:w,q:q.firstChild,
+    show:()=>w.querySelectorAll('.pics,.bund').forEach(p=>p.style.visibility='visible'),
+    cross:()=>{const ps=[...t0.querySelectorAll('.pics span')];ps.slice(ps.length-b).forEach((s,i)=>later(()=>{s.classList.add('gone');sfx.pop()},i*250))},
+    bundles:()=>[...w.querySelectorAll('.bundle')]};
+}
+function frame2(a,b){const f=el('div','frame');for(let i=0;i<10;i++){const c=el('div','cell');if(i<a+b)c.append(el('div',i<a?'dot':'dot b'));f.append(c)}return f}
+
+function abacus(v,onChange){
+  const w=el('div','abacus');
+  w.innerHTML=`<svg viewBox="0 0 200 320">
+   <defs><radialGradient id="gr" cx="35%" cy="30%"><stop offset="0" stop-color="#ff9aa8"/><stop offset="1" stop-color="#e0304a"/></radialGradient>
+   <radialGradient id="gy" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient></defs>
+   <rect class="frame2" x="6" y="4" width="188" height="312" rx="16"/>
+   <rect class="inner" x="22" y="20" width="156" height="280" rx="8"/>
+   <line class="rod" x1="100" y1="20" x2="100" y2="300"/>
+   <rect class="beam" x="22" y="104" width="156" height="10"/>
+   <circle cx="100" cy="109" r="4" fill="#fff"/>
+  </svg>`;
+  const svg=w.querySelector('svg'),NS='http://www.w3.org/2000/svg';
+  function bead(fill){const g=document.createElementNS(NS,'g');g.setAttribute('class','bead');g.innerHTML=`<ellipse cx="100" cy="0" rx="62" ry="19" fill="${fill}"/><ellipse class="shine" cx="80" cy="-7" rx="22" ry="5"/>`;svg.append(g);return g}
+  const top=bead('url(#gr)');const low=[0,1,2,3].map(()=>bead('url(#gy)'));
+  let up=v>=5,c=v%5;
+  function draw(){
+    top.style.transform=`translateY(${up?84:42}px)`;
+    low.forEach((b,k)=>b.style.transform=`translateY(${k<c?134+k*40:160+k*40}px)`);
+  }
+  draw();
+  if(onChange){
+    top.addEventListener('click',()=>{up=!up;draw();sfx.pop();onChange(get())});
+    low.forEach((b,k)=>b.addEventListener('click',()=>{c=k<c?k:k+1;draw();sfx.pop();onChange(get())}));
+  }
+  const get=()=>(up?5:0)+c;
+  return{node:w,get,top,low,c:()=>c,up:()=>up};
+}
+
+/* ---------- game types ---------- */
+const TYPES={
+ numline(intro){
+  const sub=!!L.sub;let a,b;
+  do{if(sub){a=rand(3,10);b=rand(1,Math.min(4,a))}else{a=rand(0,7);b=rand(1,Math.min(4,10-a))}}while((sub?a-b:a+b)===lastN);
+  const ans=sub?a-b:a+b;lastN=ans;
+  const nl=el('div','nline');nl.append(el('div','axis'));const ticks=[];
+  for(let i=0;i<=10;i++){const t=el('div','tick',i);t.style.left=`calc(3vmin + ${i*8.2}vmin)`;nl.append(t);ticks.push(t)}
+  const bun=el('div','bunny','🐰');nl.append(bun);
+  let pos=a;const place=i=>{pos=i;bun.style.left=`calc(3vmin + ${i*8.2}vmin)`;ticks.forEach((t,k)=>{t.classList.toggle('on',k===i);t.classList.toggle('start',k===a&&i!==a)})};
+  place(a);
+  stage().append(el('div','jumpcard'+(sub?' sub':''),(sub?'−':'+')+b),nl);
+  function hop(voice,done){let k=0;place(a);(function st(){if(k>=b){done&&done();return}k++;bun.classList.remove('jump');void bun.offsetWidth;bun.classList.add('jump');place(pos+(sub?-1:1));sfx.pop();if(voice)say(NUM[pos],()=>later(st,120));else later(st,480)})()}
+  cur={answer:ans,okMsg:()=>S.eqOk(a,b,!sub),onWin:()=>hop(false),wrongMsg:()=>S.nlWrong,hint:()=>hop(true)};
+  choices(ans,0,10);
+  ask(S.nlAsk(a,b,sub),intro);
+ },
+ eq(intro,mixed){
+  const plus=mixed?Math.random()<.5:L.op==='+';let a,b,ans;
+  do{if(plus){a=rand(1,8);b=rand(1,Math.min(5,10-a))}else{a=rand(2,10);b=rand(1,Math.min(5,a-1))}ans=plus?a+b:a-b}while(ans===lastN);
+  lastN=ans;const it=pick(ITEMS);
+  const E=eqEl(a,plus?'+':'−',b,{item:it,hidden:!!mixed});stage().append(E.node);
+  if(!plus&&!mixed)later(()=>E.cross(),1400);
+  cur={answer:ans,okMsg:()=>S.eqOk(a,b,plus),
+   onWin:()=>{E.q.textContent=ans;E.q.classList.remove('q');E.show();if(!plus&&mixed)E.cross()},
+   wrongMsg:()=>S.eqWrong(!!mixed,plus),hint:()=>{if(mixed){E.show();if(!plus)E.cross()}}};
+  choices(ans,0,10);
+  ask(S.eqAsk(a,b,plus),intro);
+ },
+ rocket(intro){
+  TYPES.eq(intro,true);
+  const box=el('div','rocketbox'),fuel=el('div','fuel'),bar=el('i'),r=el('div','rocket','🚀');
+  bar.style.height=(round*20)+'%';fuel.append(bar);box.append(fuel,r);const row=el('div','row');row.append(...stage().children,box);stage().append(row);
+  const w=cur.onWin;
+  cur.onWin=()=>{w();bar.style.height=((round+1)*20)+'%';if(round+1>=ROUNDS){r.classList.add('shake');later(()=>{r.classList.remove('shake');r.classList.add('launch');sfx.whoosh();confetti(60)},900)}};
+  if(round+1>=ROUNDS){const ok=cur.okMsg;cur.okMsg=()=>ok()+' '+S.rocketFly}
+ },
+ ten(intro){
+  const n=newN(1,9);const f=dotsPattern(n,true);stage().append(f);
+  const cells=[...f.querySelectorAll('.cell')];
+  cur={answer:10-n,okMsg:()=>S.tenOk(n),
+   onWin:()=>cells.slice(n).forEach((c,i)=>{c.innerHTML='';const d=el('div','dot b');d.style.animationDelay=i*.06+'s';c.append(d)}),
+   wrongMsg:()=>S.tenWrong,hint:()=>cells.slice(n).forEach(c=>{if(!c.firstChild)c.append(el('div','dot o'))})};
+  choices(10-n,1,9);
+  ask(S.tenAsk(n),intro);
+ },
+ teen(intro){
+  const n=newN(11,20),t=Math.floor(n/10),o=n%10;
+  const w=el('div','tens');const bs=[];for(let i=0;i<t;i++){const b=bundleEl(i*3);w.append(b);bs.push(b)}
+  const ones=el('div','ones');const os=[];for(let i=0;i<o;i++){const s=stickEl(i+2);s.style.animationDelay=(.3+i*.07)+'s';ones.append(s);os.push(s)}w.append(ones);
+  stage().append(w);
+  cur={answer:n,okMsg:()=>S.teenOk(n),wrongMsg:()=>S.teenWrong,
+   hint:()=>chain([...bs.map((b,i)=>({el:b,t:NUM[10*(i+1)]})),...os.map((s,i)=>({el:s,t:NUM[10*t+i+1]}))])};
+  choices(n,10,20);
+  ask(S.teenAsk,intro);
+ },
+ tensMake(intro){
+  const n=newN(21,59);let T=0,O=0;
+  const card=el('div','target',n);
+  const bBtn=el('div','srcbtn'),sBtn=el('div','srcbtn');bBtn.append(bundleEl(0));sBtn.append(stickEl(3));
+  const top=el('div','src');top.append(card,bBtn,sBtn);
+  const w=el('div','tens');stage().append(top,w);
+  function draw(anim){w.innerHTML='';for(let i=0;i<T;i++){const b=bundleEl(i*3);b.style.animation=anim==='b'&&i===T-1?'':'none';b.onclick=()=>{if(busy)return;T--;sfx.pop();draw();say(NUM[10*T+O])};w.append(b)}
+    const ones=el('div','ones');for(let i=0;i<O;i++){const s=stickEl(i+2);s.style.animation=anim==='s'&&i===O-1?'stickin .4s':'none';s.onclick=()=>{if(busy)return;O--;sfx.pop();draw();say(NUM[10*T+O])};ones.append(s)}w.append(ones)}
+  bBtn.onclick=()=>{if(busy||T>=9)return;T++;sfx.pop();draw('b');say(NUM[10*T+O])};
+  sBtn.onclick=()=>{if(busy)return;O++;sfx.pop();
+    if(O===10){O=0;T++;draw('b');const lb=w.lastChild&&w.lastChild.previousSibling;lb&&lb.classList.add('tie');say(S.tie)}
+    else{draw('s');say(NUM[10*T+O])}};
+  cur={answer:n,okMsg:()=>S.tensIs(n,true),wrongMsg:()=>S.nowNeed(10*T+O,n),hint:()=>say(S.tensIs(n,false))};
+  checkBtn(()=>10*T+O===n);
+  ask(S.tensAsk(n),intro);
+ },
+ tensAdd(intro){
+  let a,b;do{a=rand(1,5)*10;b=rand(1,Math.min(4,9-a/10))*10}while(a+b===lastN);lastN=a+b;
+  const E=eqEl(a,'+',b,{tens:true});stage().append(E.node);
+  cur={answer:a+b,okMsg:()=>S.eqOk(a,b,true),onWin:()=>{E.q.textContent=a+b;E.q.classList.remove('q')},
+   wrongMsg:()=>S.tensAddWrong,hint:()=>chain(E.bundles().map((bd,i)=>({el:bd,t:NUM[10*(i+1)]})))};
+  choices(a+b,10,90,false,10);
+  ask(S.eqAsk(a,b,true),intro);
+ },
+ count(intro){
+  const ii=rand(0,ITEMS.length-1),n=newN(1,L.max);
+  const box=el('div','items');box.style.gridTemplateColumns=`repeat(${Math.min(n,5)},auto)`;
+  const nodes=[];for(let i=0;i<n;i++){const o=el('div','obj',ITEMS[ii]);o.style.animationDelay=i*.08+'s';box.append(o);nodes.push(o)}
+  stage().append(box);const reset=countable(nodes);
+  cur={answer:n,okMsg:()=>S.countOk(n,ii),wrongMsg:()=>S.countWrong,hint:reset};
+  choices(n,1,L.max);
+  ask(S.countAsk(ii),intro);
+ },
+ fingersShow(intro){
+  const n=newN(L.max>5?4:1,L.max);
+  const h=hands(L.max>5?2:1,n);stage().append(h.node);
+  cur={answer:n,okMsg:()=>S.fiveMore(n),wrongMsg:()=>S.fingersWrong,
+   hint:()=>{
+    const up=h.fingers.filter(f=>f.classList.contains('up'));
+    if(n>5)chain([{el:h.fingers[0].ownerSVGElement,t:S.palm},...up.slice(5).map((f,i)=>({el:f,t:NUM[6+i]}))]);
+    else chain(up.map((f,i)=>({el:f,t:NUM[i+1]})));
+   }};
+  choices(n,1,L.max);
+  ask(S.fingersAsk,intro);
+ },
+ fingersMake(intro){
+  const n=newN(1,L.max);
+  const t=el('div','target',n);
+  const h=hands(1,0,()=>{say(NUM[h.count()])});
+  const row=el('div','row');row.append(t,h.node);stage().append(row);
+  cur={answer:n,okMsg:()=>S.yesIs(n),wrongMsg:()=>S.fingersNow(h.count(),n)};
+  checkBtn(()=>h.count()===n);
+  ask(S.fingersMakeAsk(n),intro);
+ },
+ sticks(intro){
+  const n=newN(1,L.max);const s=sticksRow(n);stage().append(s.node);
+  const reset=countable(s.list);
+  cur={answer:n,okMsg:()=>S.sticksOk(n),wrongMsg:()=>S.sticksWrong,hint:reset};
+  choices(n,1,L.max);
+  ask(S.sticksAsk,intro);
+ },
+ sticksMake(intro){
+  const n=newN(2,L.max);
+  const t=el('div','target',n),boxE=el('div','box','📦');
+  const top=el('div','row');top.append(t,boxE);
+  const table=el('div','sticks');let count=0;
+  function rebuild(){table.innerHTML='';const r=sticksRow(count);r.list.forEach(s=>{s.style.animation='none';s.onclick=()=>{count--;sfx.pop();rebuild();say(NUM[count])}});table.append(...r.node.childNodes)}
+  boxE.onclick=()=>{if(count>=10||busy)return;count++;sfx.pop();rebuild();const last=table.querySelectorAll('.stick');const l=last[last.length-1];l.style.animation='stickin .4s';say(NUM[count])};
+  stage().append(top,table);
+  cur={answer:n,okMsg:()=>S.sticksMakeOk(n),wrongMsg:()=>S.sticksMakeWrong(count,n)};
+  checkBtn(()=>count===n);
+  ask(S.sticksMakeAsk(n),intro);
+ },
+ flash(intro){
+  const n=newN(L.max>5?3:1,L.max);
+  const wrap=el('div','flashwrap'),pat=dotsPattern(n,L.frame),cov=el('div','cover','☁️');
+  wrap.append(pat,cov);pat.style.visibility='hidden';stage().append(wrap);
+  const showFor=ms=>{pat.style.visibility='visible';cov.classList.remove('on');later(()=>{cov.classList.add('on');sfx.whoosh();later(()=>pat.style.visibility='hidden',350)},ms)};
+  cur={answer:n,okMsg:()=>cap(NUM[n])+'!',onWin:()=>{pat.style.visibility='visible';cov.classList.remove('on')},
+   wrongMsg:()=>S.flashAgain,hint:()=>{showFor(1800);later(()=>say(S.flashAsk),1900)},prompt:S.flashAsk};
+  say((intro?S.intros[li]+' ':'')+S.look,()=>{showFor(intro?2600:1900);later(()=>{choices(n,1,L.max,false);ask(S.flashAsk)},2000+(intro?700:0))});
+ },
+ house(intro){
+  const N=newN(L.min,L.max),a=rand(1,N-1),b=N-a;
+  const h=el('div','house');
+  h.innerHTML=`<div class="roof">${N}</div><div class="hbody"><div class="strip"></div><div class="rooms"><div class="room l"><big>${a}</big><div class="dd">${'<div class="dot"></div>'.repeat(a)}</div></div><div class="room r q"><big>?</big><div class="dd"></div></div></div></div>`;
+  stage().append(h);
+  const strip=h.querySelector('.strip'),rr=h.querySelector('.room.r');
+  const fillStrip=()=>{strip.innerHTML='';for(let i=0;i<N;i++){const d=el('div',i<a?'dot':'dot o');d.style.animationDelay=i*.06+'s';strip.append(d)}};
+  if(L.strip)fillStrip();
+  cur={answer:b,okMsg:()=>S.houseOk(N,a,b),
+   onWin:()=>{rr.classList.remove('q');rr.innerHTML=`<big>${b}</big><div class="dd">${'<div class="dot b"></div>'.repeat(b)}</div>`;strip.innerHTML='';for(let i=0;i<N;i++)strip.append(el('div',i<a?'dot':'dot b'))},
+   wrongMsg:()=>S.houseWrong(N),hint:fillStrip};
+  choices(b,1,Math.max(N-1,3));
+  ask(S.houseAsk(N,a),intro);
+ },
+ abacusShow(intro){
+  const v=newN(1,9);const ab=abacus(v);stage().append(ab.node);
+  cur={answer:v,okMsg:()=>S.fiveMore(v),wrongMsg:()=>S.abWrong,
+   hint:()=>{
+    const steps=[];let k=0;
+    if(v>=5){steps.push({el:ab.top,t:S.abTop5});k=5}else steps.push({el:ab.top,t:S.abTopNo});
+    for(let i=0;i<v%5;i++)steps.push({el:ab.low[i],t:NUM[++k]});
+    chain(steps);
+   }};
+  choices(v,1,9);
+  ask(S.abAsk,intro);
+ },
+ abacusMake(intro){
+  const n=newN(1,9);
+  const t=el('div','target',n);const ab=abacus(0,val=>say(NUM[val]));
+  const row=el('div','row');row.append(t,ab.node);stage().append(row);
+  cur={answer:n,okMsg:()=>S.abMakeOk(n),wrongMsg:()=>S.abMakeWrong(ab.get(),n,n>=5&&!ab.up())};
+  checkBtn(()=>ab.get()===n);
+  ask(S.abMakeAsk(n),intro);
+ },
+ addMind(intro){
+  const fi=rand(0,FOOD.length-1),a=rand(1,L.max-2),b=rand(1,Math.min(4,L.max-a)),n=a+b;lastN=n;
+  const sc=el('div','scene'),fall=el('div','fall'),bask=el('div','basket','🧺'),rev=el('div','reveal');
+  sc.append(fall,bask);stage().append(sc,rev);
+  function drop(k){fall.innerHTML='';const objs=[];for(let i=0;i<k;i++){const o=el('div','obj',FOOD[fi]);o.style.animationDelay=i*.08+'s';fall.append(o);objs.push(o)}return objs}
+  function sink(objs,done){
+    const br=bask.getBoundingClientRect();
+    objs.forEach((o,i)=>later(()=>{const r=o.getBoundingClientRect();o.style.animation='none';o.style.transform=`translate(${br.left+br.width/2-r.left-r.width/2}px,${br.top+br.height*.45-r.top-r.height/2}px) scale(.4)`;o.style.opacity='0';sfx.pop()},i*180));
+    later(()=>{bask.classList.add('wob');later(()=>bask.classList.remove('wob'),500);done()},objs.length*180+800);
+  }
+  cur={answer:n,prompt:`${S.putIn(a,fi)} ${S.andMore(b,fi)} ${S.basketAsk(fi)}`,okMsg:()=>S.andIs(a,b),
+   onWin:()=>{rev.innerHTML='';rev.append(frame2(a,b))},wrongMsg:()=>S.basketWrong,
+   hint:()=>{rev.innerHTML='';rev.append(frame2(a,b));later(()=>say(S.basketHint),300)}};
+  const o1=drop(a);
+  say((intro?S.intros[li]+' ':'')+S.putIn(a,fi),()=>sink(o1,()=>{
+    const o2=drop(b);
+    say(S.andMore(b,fi),()=>sink(o2,()=>{choices(n,2,L.max);say(S.basketAsk(fi))}));
+  }));
+ },
+ subMind(intro){
+  const n=rand(3,Math.min(L.max,8)),k=rand(1,n-1),r=n-k;lastN=r;
+  const tree=el('div','tree'),br=el('div','branch'),birds=el('div','birds'),cov=el('div','cover','☁️');
+  const list=[];for(let i=0;i<n;i++){const b=el('div','bird','🐦');b.style.animationDelay=i*.1+'s';birds.append(b);list.push(b)}
+  tree.append(br,birds,cov);stage().append(tree);
+  cur={answer:r,prompt:S.birdsPrompt(n,k),okMsg:()=>S.birdsOk(n,k),
+   onWin:()=>{cov.classList.remove('on');tree.classList.remove('hid')},wrongMsg:()=>S.birdsWrong(n,k),hint:()=>{}};
+  say((intro?S.intros[li]+' ':'')+S.birdsSit(n),()=>{
+   cov.classList.add('on');later(()=>tree.classList.add('hid'),250);sfx.whoosh();
+   say(S.birdsHide,()=>{
+    list.slice(n-k).forEach((b,i)=>later(()=>{b.classList.add('fly');sfx.whoosh()},i*350));
+    later(()=>say(S.flew(k),()=>{choices(r,1,n);say(S.birdsAsk)}),300);
+   });
+  });
+ }
+};
+
+/* ---------- every phrase the owl can say, in every language (used to record the voice files) ---------- */
+function allPhrases(){
+ const res=[],keep=S;
+ for(const code of Object.keys(PACKS)){
+  S=PACKS[code];const out=[],add=(...t)=>out.push(...t);
+  add(S.greet,S.mapHelp,S.locked,S.fin3,S.fin,S.sticker,S.sample1,S.sample2,...S.praise,...S.oops,...S.intros,
+   S.countWrong,S.fingersWrong,S.palm,S.fingersAsk,S.sticksWrong,S.sticksAsk,S.look,S.flashAsk,S.flashAgain,
+   S.abWrong,S.abTop5,S.abTopNo,S.abAsk,S.basketWrong,S.basketHint,S.birdsHide,S.birdsAsk,S.nlWrong,S.rocketFly,
+   S.tenWrong,S.teenAsk,S.teenWrong,S.tie,S.tensAddWrong);
+  [true,false].forEach(m=>[true,false].forEach(p=>add(S.eqWrong(m,p))));
+  for(let n=0;n<=99;n++)add(S.num(n),cap(S.num(n))+'!',S.thisIs(n));
+  ITEMS.forEach((e,i)=>{add(S.countAsk(i));for(let n=1;n<=10;n++)add(S.countOk(n,i))});
+  for(let n=1;n<=10;n++)add(S.fiveMore(n),S.yesIs(n),S.sticksOk(n));
+  for(let n=1;n<=5;n++){add(S.fingersMakeAsk(n));for(let c=0;c<=5;c++)add(S.fingersNow(c,n))}
+  for(let n=2;n<=10;n++){add(S.sticksMakeOk(n),S.sticksMakeAsk(n));for(let c=0;c<=10;c++)if(c!==n)add(S.sticksMakeWrong(c,n))}
+  for(let N=2;N<=10;N++){add(S.houseWrong(N));for(let a=1;a<N;a++)add(S.houseOk(N,a,N-a),S.houseAsk(N,a))}
+  for(let n=1;n<=9;n++){add(S.abMakeOk(n),S.abMakeAsk(n),S.tenAsk(n),S.tenOk(n));for(let c=0;c<=9;c++)add(S.abMakeWrong(c,n,n>=5))}
+  FOOD.forEach((e,i)=>{for(let a=1;a<=9;a++)add(S.putIn(a,i));for(let b=1;b<=4;b++)add(S.andMore(b,i));add(S.basketAsk(i))});
+  for(let a=1;a<=9;a++)for(let b=1;b<=Math.min(4,10-a);b++)add(S.andIs(a,b));
+  for(let n=3;n<=8;n++){add(S.birdsSit(n));for(let k=1;k<n;k++)add(S.birdsOk(n,k),S.birdsWrong(n,k),S.birdsPrompt(n,k))}
+  for(let k=1;k<=7;k++)add(S.flew(k));
+  for(let a=0;a<=10;a++)for(let b=1;b<=4;b++)add(S.nlAsk(a,b,false),S.nlAsk(a,b,true));
+  for(let a=0;a<=10;a++)for(let b=0;b<=10;b++){if(a+b<=10)add(S.eqOk(a,b,true),S.eqAsk(a,b,true));if(b<=a)add(S.eqOk(a,b,false),S.eqAsk(a,b,false))}
+  for(let a=10;a<=90;a+=10)for(let b=10;a+b<=100;b+=10)add(S.eqOk(a,b,true),S.eqAsk(a,b,true));
+  for(let n=11;n<=20;n++)add(S.teenOk(n));
+  for(let n=10;n<=99;n++)add(S.tensIs(n,true),S.tensIs(n,false),S.tensAsk(n),S.nowNeed(n,n),S.nowNeed(0,n));
+  for(let c=0;c<=9;c++)add(S.nowNeed(c,21));
+  const seen=new Set();
+  out.flatMap(phrases).forEach(t=>{const k=pkey(t);if(!seen.has(k)){seen.add(k);res.push({lang:code,k,t})}});
+ }
+ S=keep;return res;
+}
+
+/* ---------- language switch ---------- */
+function renderLangs(){
+  ['#langs','#langs2'].forEach(id=>{const box=$(id);if(!box)return;box.innerHTML='';
+    Object.values(PACKS).forEach(P=>{const b=el('button',P===S?'sel':'',`${P.flag}<b>${P.label}</b>`);
+      b.onclick=()=>{sfx.pop();setLang(P.code)};box.append(b)})});
+  document.querySelectorAll('[data-by]').forEach(e=>e.textContent=S.by);
+  document.documentElement.lang=S.code;
+}
+function setLang(code,quiet){lang=code;S=PACKS[code];try{localStorage.setItem('schitalochka_lang',code)}catch(e){}pickVoice();renderLangs();if(!quiet)say(S.greet)}
+renderLangs();
+
+/* ---------- wiring ---------- */
+$('#playBtn').onclick=()=>{sfx.ok();pickVoice();goMap(false);say(S.greet)};
+$('#homeBtn').onclick=()=>{sfx.pop();goMap(false)};
+$('#owl').onclick=()=>{if(cur.prompt)say(cur.prompt)};
+function voicePanel(){
+  const ov=$('#overlay');
+  const NAMES={ru:'русский',kk:'казахский',en:'английский'},REC={ru:'«Светлана»',kk:'«Айгуль»',en:'«Ava»'};
+  const ctl=(key,val,lbl)=>`<div class="ctl"><b>${lbl}</b><button data-k="${key}" data-d="-0.05">−</button><span>${Math.round(val*100)}%</span><button data-k="${key}" data-d="0.05">+</button></div>`;
+  const render=()=>{
+    const vs=ruVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)),rec=recOn();
+    ov.innerHTML=`<div class="vpanel"><h3>Голос совы (для родителей)</h3>
+    <div class="ptabs">${Object.values(PACKS).map(P=>`<button data-l="${P.code}" class="${P===S?'sel':''}">${P.flag} ${NAMES[P.code]}</button>`).join('')}</div>
+    <div class="vl"><button data-rec="1" class="${rec?'sel':''}">🎙 Записанный голос ${REC[S.code]} (звучит одинаково на всех устройствах)</button>
+    ${vs.length?vs.map((v,i)=>`<button data-i="${i}" class="${!rec&&voice&&v.name===voice.name?'sel':''}">Голос устройства: ${v.name}${v.localService===false?' · онлайн':''}</button>`).join(''):`<i>На этом устройстве нет голосов на языке «${NAMES[S.code]}», поэтому только записанный голос.</i>`}</div>
+    ${rec?ctl('recRate_'+S.code,recRate(),'Скорость'):ctl('rate_'+S.code,devRate(),'Скорость')+ctl('pitch_'+S.code,devPitch(),'Высота')}
+    <div class="tip">${rec?'У записанного голоса можно менять скорость: 100% — как записано, меньше — медленнее и спокойнее. Высота у записи не меняется: голос стал бы «мультяшным».':'Скорость и высота меняют голос устройства. Он звучит по-разному на разных телефонах и компьютерах, поэтому для ребёнка лучше записанный голос.'} Настройки запоминаются отдельно для каждого языка.</div>
+    <button class="close">Готово</button></div>`;
+    ov.classList.add('on');
+    ov.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l,true);render();say(S.sample1)});
+    ov.querySelectorAll('.vl button').forEach(b=>b.onclick=()=>{if(b.dataset.rec){vset['rec_'+S.code]=true}else{voice=vs[+b.dataset.i];vset[S.code+'Name']=voice.name;vset['rec_'+S.code]=false}saveV();render();say(S.sample1)});
+    ov.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,cur=k.startsWith('recRate')?recRate():k.startsWith('rate')?devRate():devPitch();
+      const lo=k.startsWith('recRate')?.7:.5,hi=k.startsWith('recRate')?1.3:1.4;vset[k]=Math.min(hi,Math.max(lo,+(cur+ +b.dataset.d).toFixed(2)));saveV();render();say(S.sample2)});
+    ov.querySelector('.close').onclick=()=>{ov.classList.remove('on');ov.innerHTML=''};
+  };
+  render();
+}
+$('#gearBtn').onclick=()=>{sfx.pop();voicePanel()};
+$('#mapOwl').onclick=()=>say(S.mapHelp);
+</script>
+</body>
+</html>
