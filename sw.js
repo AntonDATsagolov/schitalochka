@@ -3,8 +3,8 @@
      from the saved copy when offline. So updates arrive on their own.
    - Voice recordings: file names never change for the same phrase, so a saved copy
      is always right. The page asks to save all recordings of the chosen language. */
-const SHELL = 'shell-v1', VOICE = 'voice';
-const SHELL_FILES = ['./', 'index.html', 'audio/phrases.js', 'manifest.webmanifest',
+const SHELL = 'shell-v2', VOICE = 'voice';
+const SHELL_FILES = ['./', 'index.html', 'audio/phrases.js', 'pet3d.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-32.png'];
 
 self.addEventListener('install', e => {

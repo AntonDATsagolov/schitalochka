@@ -29,7 +29,7 @@ def rel(p):
 
 
 async def main():
-    sem, done, failed = asyncio.Semaphore(8), [0], []
+    sem, done, failed = asyncio.Semaphore(3), [0], []
 
     async def one(p):
         path = audio / rel(p)

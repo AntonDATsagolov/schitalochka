@@ -14,7 +14,7 @@ const ctx = {
   navigator: {},
   addEventListener() {}, matchMedia: () => ({ matches: false }),
   Audio: function () { return stubEl(); },
-  setTimeout, clearTimeout, console,
+  setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, console,
 };
 ctx.window = ctx;
 vm.createContext(ctx);

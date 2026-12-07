@@ -40,7 +40,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 /* map */
 .maphead{display:flex;align-items:center;gap:3vmin;margin-top:3vmin;font-size:9vmin}
 .maphead .owl{font-size:12vmin;cursor:pointer}
-#levels{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:min-content;gap:8vmin 6vmin;align-content:start;padding:5vmin 4vmin 16vmin;overflow-y:auto;width:100%;justify-items:center;-webkit-overflow-scrolling:touch}
+#levels{flex:1;position:relative;overflow:hidden;width:100%;touch-action:none;cursor:grab}
 .album{display:flex;flex-wrap:wrap;gap:.5vmin;max-width:70vw;font-size:6vmin;min-height:7vmin;align-items:center}
 .album span{animation:popin .4s backwards}
 .lvl{position:relative;width:16vmin;height:16vmin;border-radius:50%;font-size:8vmin;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8);box-shadow:0 1.2vmin 0 #e0a93a,0 0 0 1vmin rgba(255,255,255,.6);transition:transform .15s}
@@ -190,6 +190,160 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .hintarrow.center{left:calc(50% - 8vmin)}.hintarrow.right{right:3vw}.hintarrow.left{left:6vw}
 @keyframes pointdown{from{transform:translateY(-3vmin)}to{transform:translateY(0)}}
 @keyframes pointup{from{transform:translateY(3vmin) rotate(180deg)}to{transform:rotate(180deg)}}
+/* number keypad: the answer has to be typed, so tapping until it is right does not work */
+#answers.pad{height:auto;min-height:28vmin;gap:2vmin;align-items:center;padding-bottom:2vmin}
+.paddisp{width:17vmin;height:22vmin;border-radius:4vmin;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13vmin;font-weight:900;color:#6c63ff;box-shadow:0 1.2vmin 0 rgba(0,0,0,.12)}
+.paddisp.empty{color:#cfcbe8}
+.paddisp.right{background:#7be37f;color:#fff;animation:win .6s}
+.padkeys{display:grid;grid-template-columns:repeat(5,10vmin);gap:1.4vmin}
+.pk{height:10vmin;border-radius:3vmin;background:#fff;font-size:6.5vmin;font-weight:900;color:#3b3560;box-shadow:0 .9vmin 0 #d6d2f0;transition:transform .1s,opacity .3s}
+.pk:active{transform:translateY(.8vmin);box-shadow:none}
+.padside{display:flex;flex-direction:column;gap:1.4vmin}
+.pk.del{width:12vmin;background:#ffe1e8;color:#e0304a;box-shadow:0 .9vmin 0 #f5b3c3}
+.pk.ok{width:12vmin;background:radial-gradient(circle at 35% 30%,#7ff08a,#2fb04a);color:#fff;box-shadow:0 .9vmin 0 #1f8a37}
+#answers.pad:not(.ready) .pk{opacity:.45}
+@media (orientation:portrait){
+ #answers.pad{flex-direction:column;gap:2.5vw;padding-bottom:4vw}
+ .paddisp{width:30vw;height:17vw;font-size:12vw;border-radius:4vw}
+ .padkeys{grid-template-columns:repeat(5,15vw);gap:2vw}
+ .pk{height:15vw;font-size:8vw;border-radius:4vw}
+ .padside{flex-direction:row;gap:3vw}
+ .pk.del,.pk.ok{width:32vw}
+}
+.hintbox{display:flex;gap:2vmin;min-height:4vmin;align-items:center}
+.hintbox .frame{grid-template-columns:repeat(5,5.6vmin);grid-template-rows:repeat(2,5.6vmin);gap:.7vmin;padding:1vmin;border-radius:2vmin;box-shadow:0 .8vmin 0 #2f3ea0}
+.hintbox .frame .cell{border-radius:1vmin}
+.hintbox .dot{width:4.2vmin;height:4.2vmin}
+.dot.x{background:radial-gradient(circle at 35% 30%,#ffe3ea,#f7b6c8);position:relative}
+.dot.x::after{content:"✖";position:absolute;inset:0;color:#d11a45;font-size:3.6vmin;font-weight:900;display:flex;align-items:center;justify-content:center}
+.hintbox .abacus{width:24vmin}
+.bigcard{font-size:16vmin;font-weight:900;color:#6c63ff;background:#fff;border-radius:5vmin;min-width:24vmin;text-align:center;line-height:1.3;box-shadow:0 1.2vmin 0 rgba(0,0,0,.12);animation:popin .35s}
+.bigcard.minus{color:#ff8a00}.bigcard.plus{color:#2d8cff}
+/* the growing owl */
+.char{position:relative;display:inline-block;line-height:1}
+.char .cx{position:absolute;right:-.25em;top:-.2em;font-size:.48em;filter:drop-shadow(0 .05em 0 rgba(0,0,0,.2))}
+.char .cs{position:absolute;left:50%;bottom:-.32em;transform:translateX(-50%);font-size:.24em;white-space:nowrap;background:#fff;border-radius:1em;padding:0 .35em;box-shadow:0 .05em .1em rgba(0,0,0,.2)}
+.charbox{display:flex;flex-direction:column;align-items:center;gap:1vmin;cursor:pointer;font-size:12vmin}
+.charbox .lv{display:flex;align-items:center;gap:1vmin;font-size:2.6vmin;font-weight:900;color:#6c63ff}
+.xpbar{width:16vmin;height:1.8vmin;border-radius:1vmin;background:rgba(255,255,255,.7);overflow:hidden;box-shadow:inset 0 .2vmin .3vmin rgba(0,0,0,.15)}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff8a00);border-radius:1vmin;transition:width .8s}
+.grow{font-size:22vmin;line-height:1}
+.grow.shake2{animation:shake .5s 2}
+.grow.pop{animation:stickerin 1s cubic-bezier(.4,1.6,.6,1)}
+.plusxp{position:fixed;font-size:5vmin;font-weight:900;color:#ff8a00;pointer-events:none;z-index:30;animation:xpup 1.2s forwards;text-shadow:0 .3vmin 0 #fff}
+@keyframes xpup{from{transform:translateY(0);opacity:1}to{transform:translateY(-12vmin);opacity:0}}
+/* gentle "give us a star" note for grown-ups */
+.startoast{position:fixed;left:50%;bottom:3vmin;transform:translate(-50%,150%);z-index:15;width:min(94vw,560px);background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(40,30,90,.25);font-size:15px;line-height:1.4;transition:transform .6s cubic-bezier(.3,1.4,.5,1);user-select:auto}
+.startoast.on{transform:translate(-50%,0)}
+.startoast small{display:block;color:#888;font-size:12px;margin-top:2px}
+.startoast .b{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.startoast button{padding:9px 14px;border-radius:12px;background:#eef;font-size:14px;-webkit-touch-callout:none}
+.startoast button.hold{position:relative;overflow:hidden;background:#ffe9a8;font-weight:700}
+.startoast button.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,176,32,.55)}
+.startoast button.hold.go i{width:100%;transition:width 1.2s linear}
+.startoast button.hold span{position:relative}
+.vpanel .ghstar{display:block;margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff8e0;color:#7a5a00;text-decoration:none;font-size:15px}
+/* 3D lobby: a slow camera flies around floating numbers; focus moves between near and far */
+.world{position:absolute;inset:0;perspective:900px;perspective-origin:50% 42%;pointer-events:none;z-index:0;overflow:hidden}
+.rig,.cam{position:absolute;inset:0;transform-style:preserve-3d}
+.cam{animation:camdrift 26s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes camdrift{0%{transform:rotateY(-11deg) rotateX(5deg) translateZ(-60px)}30%{transform:rotateY(3deg) rotateX(-3deg) translateZ(80px)}
+ 62%{transform:rotateY(13deg) rotateX(3deg) translateZ(10px)}100%{transform:rotateY(-3deg) rotateX(-5deg) translateZ(120px)}}
+.hill3d{position:absolute;left:50%;bottom:-6vh;width:160vw;height:34vh;border-radius:50% 50% 0 0;transform-origin:50% 100%}
+.n3d{position:absolute;transform-style:preserve-3d;font-weight:900;line-height:1}
+.n3d .spin{display:block;animation:spin3d var(--t) cubic-bezier(.45,0,.55,1) infinite alternate;animation-delay:var(--d)}
+@keyframes spin3d{from{transform:rotateY(-55deg) rotateX(12deg) translateY(-2.5vmin)}to{transform:rotateY(55deg) rotateX(-12deg) translateY(2.5vmin)}}
+.n3d.fA{animation:rackA 13s ease-in-out infinite alternate}.n3d.fB{animation:rackB 13s ease-in-out infinite alternate}
+@keyframes rackA{0%,40%{filter:blur(0)}60%,100%{filter:blur(4px)}}
+@keyframes rackB{0%,40%{filter:blur(4px)}60%,100%{filter:blur(0)}}
+.spark{position:absolute;color:#fff;text-shadow:0 0 1.5vmin #fff;animation:twinkle var(--t) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15}to{opacity:.95}}
+#start>.title,#start>.bigowl,#start>.langs,#start>.play{position:relative;z-index:1;transition:transform 1.3s cubic-bezier(.7,0,.2,1),opacity 1s}
+#start.fly .rig{transform:translateZ(700px) rotateX(-7deg)!important;transition:transform 1.5s cubic-bezier(.7,0,.2,1)}
+#start.fly>.title,#start.fly>.bigowl,#start.fly>.langs,#start.fly>.play{transform:scale(1.7) translateY(-4vmin);opacity:0}
+@media (prefers-reduced-motion:reduce){.cam,.n3d .spin,.n3d.fA,.n3d.fB,.spark{animation:none}}
+/* honeycomb map like a watch: bubbles shrink towards the edges, drag to move */
+#levels .lvl{position:absolute;left:0;top:0;transition:none;will-change:transform}
+#levels .lvl:active{transform:none}
+#levels .lvl.next{animation:none}
+#levels .lvl.next::before{content:"";position:absolute;inset:-1.8vmin;border-radius:50%;border:1vmin solid #fff;animation:ring 1.3s ease-out infinite;pointer-events:none}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+#levels .lvl.daily{background:radial-gradient(circle at 35% 30%,#fff,#ffd0e4);box-shadow:0 1.2vmin 0 #e06aa0,0 0 0 1vmin rgba(255,255,255,.6)}
+#levels .lvl.daily.done{filter:saturate(.4)}
+#levels .lvl .fire{position:absolute;right:-2vmin;top:-2vmin;font-size:3.4vmin;font-weight:900;background:#fff;border-radius:3vmin;padding:.2vmin 1vmin;color:#ff5c00;box-shadow:0 .4vmin .8vmin rgba(0,0,0,.15)}
+#levels .wlabel{position:absolute;left:0;top:0;font-size:5vmin;font-weight:900;color:#fff;background:#6c63ff;border-radius:4vmin;padding:1vmin 3vmin;box-shadow:0 1vmin 0 #4a43c0;white-space:nowrap;pointer-events:none}
+/* camera flights between the map and a level */
+#map.zoomin{transition:transform .75s cubic-bezier(.7,0,.3,1),opacity .7s,filter .7s;transform:scale(3.4);opacity:0;filter:blur(6px)}
+#map.back{animation:mapback .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes mapback{from{transform:scale(2.8);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+#game.arrive{animation:arrive .85s cubic-bezier(.2,.9,.3,1)}
+@keyframes arrive{from{transform:perspective(1200px) translateY(14vh) rotateX(32deg) scale(.55);opacity:0}to{transform:none;opacity:1}}
+/* pet on the map */
+.petmini{position:relative;width:22vmin;height:22vmin;margin:-3vmin 0 -2vmin}
+.petmini canvas{width:100%;height:100%;display:block}
+.petmini .fb{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:14vmin}
+.zzz{position:absolute;right:0;top:0;font-size:5vmin;opacity:0;pointer-events:none}
+.sleepy .zzz{opacity:1;animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{transform:translate(0,0) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(3vmin,-6vmin) scale(1.2);opacity:0}}
+.hearts{display:flex;gap:.4vmin;align-items:center;font-size:3.4vmin;font-weight:900;color:#e0304a}
+.hearts small{font-size:2.4vmin;color:#6c63ff;margin-left:.8vmin}
+.hearts i{font-style:normal;transition:transform .3s}
+.hearts i.off{filter:grayscale(1);opacity:.35}
+.heartfly{position:fixed;font-size:7vmin;z-index:30;pointer-events:none;animation:hfly 1.1s ease-in forwards}
+@keyframes hfly{0%{transform:scale(.5)}25%{transform:scale(1.4)}100%{transform:translateY(18vmin) rotate(25deg) scale(.6);opacity:0}}
+/* full-screen pet */
+.petview{position:fixed;inset:0;z-index:35;background:radial-gradient(circle at 50% 45%,#fff6d8,#ffd9ec 45%,#b9c8ff 100%);display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .35s}
+.petview.on{opacity:1}
+.petview canvas{flex:1;width:100%;min-height:0;cursor:grab}
+.petview .pvtop{position:absolute;top:3vmin;left:3vmin;right:3vmin;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.petview .pvtop>*{pointer-events:auto}
+.petview .pvlv{font-size:4vmin;font-weight:900;color:#6c63ff;background:#fff;border-radius:3vmin;padding:1vmin 3vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.1)}
+.petview .charms{display:flex;gap:2.5vmin;padding:2vmin 3vmin 4vmin}
+.petview .charms button{position:relative;width:14vmin;height:14vmin;border-radius:4vmin;background:#fff;font-size:8vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.12)}
+.petview .charms button.on{box-shadow:0 0 0 1vmin #6c63ff,0 1vmin 0 rgba(0,0,0,.12)}
+.petview .charms button.lock{filter:grayscale(1);opacity:.5}
+.petview .charms button b{position:absolute;right:-1vmin;bottom:-1vmin;font-size:3vmin;background:#6c63ff;color:#fff;border-radius:2vmin;padding:0 1vmin}
+/* epic slow-motion power-up after a level */
+.epic{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 55%,#6a46d0 0%,#2a1650 55%,#120a28 100%);opacity:0;transition:opacity .45s;overflow:hidden;cursor:pointer}
+.epic.on{opacity:1}.epic.out{opacity:0}
+.epic canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.epic .speed{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 5deg,rgba(255,255,255,.2) 5deg 5.6deg);-webkit-mask:radial-gradient(circle,transparent 16%,#000 52%);mask:radial-gradient(circle,transparent 16%,#000 52%);animation:spinlines 24s linear infinite}
+.epic.boom .speed{animation-duration:4s;background:repeating-conic-gradient(from 0deg,transparent 0deg 4deg,rgba(255,236,170,.5) 4deg 4.8deg)}
+@keyframes spinlines{to{transform:rotate(360deg)}}
+.epic .aura{position:absolute;left:50%;top:56%;width:80vmin;height:80vmin;margin:-40vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,220,120,.8),rgba(255,140,60,.25) 45%,transparent 70%);animation:aura 1.8s ease-in-out infinite alternate;opacity:.45}
+.epic.boom .aura{opacity:1;animation-duration:.5s}
+@keyframes aura{from{transform:scale(.8)}to{transform:scale(1.12)}}
+.epic .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.epic.boom .flash{animation:flash 1s ease-out}
+@keyframes flash{0%{opacity:0}6%{opacity:1}100%{opacity:0}}
+.epic .sparks i{position:absolute;bottom:-6vmin;font-style:normal;color:#ffe38a;text-shadow:0 0 2vmin #ffcc33;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-120vh) rotate(220deg);opacity:0}}
+.epic .epictxt{position:absolute;left:0;right:0;top:9vh;text-align:center;font-size:12vmin;font-weight:900;color:#fff;text-shadow:0 0 3vmin #ffb300,0 1vmin 0 #b36b00;opacity:0;transform:scale(.3)}
+.epic.boom .epictxt{animation:txt 1s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes txt{to{opacity:1;transform:none}}
+/* the pet is tired: wait for hearts */
+.card.tired .petbox{position:relative;width:46vmin;height:36vmin}
+.card.tired .petbox canvas{width:100%;height:100%}
+.clock{position:relative;width:18vmin;height:18vmin}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock circle{fill:none;stroke-width:9}
+.clock .bg{stroke:#f1eefc}.clock .fg{stroke:#ff5c8a;stroke-linecap:round;stroke-dasharray:276.5;transition:stroke-dashoffset 1s linear}
+.clock b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7vmin}
+.tleft{font-size:4vmin;font-weight:900;color:#6c63ff;min-height:5vmin}
+.vpanel .hset{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.vpanel .hset button{padding:8px 12px;border-radius:12px;background:#eef;font-size:15px}
+.vpanel .hset button.sel{background:#6c63ff;color:#fff}
+.vpanel h4{margin:16px 0 4px;font-size:16px}
+.petview .charms{flex-wrap:wrap;justify-content:center;max-width:96vw;gap:1.6vmin;padding:1vmin 2vmin 2.5vmin}
+.petview .wardrobe{padding-bottom:0}
+.petview .charms button{width:10vmin;height:10vmin;font-size:5.6vmin;border-radius:3vmin}
+.petview .wardrobe button b{font-size:2vmin;padding:0 .6vmin;background:#ffb020}
+.card.choose .row{gap:5vmin}
+.card.choose .pick{width:36vmin;height:44vmin;border-radius:6vmin;background:linear-gradient(#e8f7ff,#fff);box-shadow:0 1.4vmin 0 rgba(0,0,0,.12);position:relative;padding:0}
+.card.choose .pick:nth-child(2){background:linear-gradient(#ffe8f3,#fff)}
+.card.choose .pick canvas{width:100%;height:100%}
+.card.choose .pick b{position:absolute;left:0;right:0;bottom:1.5vmin;font-size:8vmin;color:#3d8bff}
+.card.choose .pick:nth-child(2) b{color:#ff5c8a}
 .vpanel .close{display:block;margin:16px auto 0;padding:12px 40px;border-radius:14px;background:#2fb04a;color:#fff;font-size:18px}
 /* equations */
 .eq{display:flex;align-items:flex-start;gap:3vmin}
@@ -279,6 +433,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 <div class="cloudbg" style="top:12vh;animation-duration:80s;animation-delay:-45s;font-size:8vmin">☁️</div>
 
 <section id="start" class="screen active">
+  <div class="world" aria-hidden="true"><div class="rig" id="rig"><div class="cam" id="cam"></div></div></div>
   <div class="title"><span style="color:#ff4f8b">1</span><span style="color:#2d8cff">2</span><span style="color:#ff8a00">3</span></div>
   <div class="bigowl">🦉</div>
   <div class="langs" id="langs"></div>
@@ -288,7 +443,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 </section>
 
 <section id="map" class="screen">
-  <div class="maphead"><span class="owl" id="mapOwl">🦉</span><div class="album" id="album"></div></div>
+  <div class="maphead"><div class="charbox" id="mapOwl"><div class="petmini" id="petMiniBox"><canvas id="petMini"></canvas><span class="zzz">💤</span></div><div class="lv">⬆<span id="charLv"></span><div class="xpbar"><i id="xpFill"></i></div></div><div class="hearts" id="hearts2"></div></div><div class="album" id="album"></div></div>
   <div class="langs small" id="langs2"></div>
   <div class="credit small" data-by></div>
   <button class="iconbtn gear" id="gearBtn">⚙️</button>
@@ -299,6 +454,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   <div class="topbar">
     <button class="iconbtn" id="homeBtn">🏠</button>
     <div id="progress"></div>
+    <div class="hearts" id="hearts"></div>
     <button class="owlbtn" id="owl">🦉</button>
   </div>
   <div id="stage"></div>
@@ -308,6 +464,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 <div id="overlay"></div>
 <div id="fx"></div>
 
+<script src="pet3d.js"></script>
 <script src="audio/phrases.js"></script>
 <script>
 /* ---------- helpers ---------- */
@@ -530,6 +687,108 @@ const ENG={code:'en',tts:'en-US',label:'EN',flag:'🇬🇧',by:'Developed by DAt
  nowNeed:(c,n)=>`Now there are ${EN[c]}. We need ${EN[n]}.`,tensAsk:n=>`Build the number ${EN[n]}. A bundle is ten.`,
  tie:'Ten sticks make one ten!',tensAddWrong:'Count the bundles by tens.'
 };
+/* texts for the mental-math levels, the growing owl and the keypad */
+RU.intros.push('Теперь считаем совсем в уме! Картинок нет. Набери ответ на кнопках с цифрами и нажми зелёную галочку.',
+ 'Вычитаем в уме! Представь картинки в голове.','Домик числа, но без точек! Представь кружочки в уме.',
+ 'Друзья десятки! Какое число дружит с этим, чтобы вместе было десять?',
+ 'Счёты в уме! Запомни бусинки. Потом счёты спрячутся, а ты двигай бусинки в голове.',
+ 'Цепочка! Я скажу несколько чисел подряд. Держи ответ в голове.',
+ 'Двойняшки! Сложи два одинаковых числа. Если ответ больше девяти, набери две цифры: например, двенадцать — это один и два.',
+ 'Через десяток! Сначала дойди до десяти, а потом прибавь остальное.',
+ 'Вычитаем через десяток! Сначала дойди до десяти, а потом убери остальное.',
+ 'Большая ракета! Примеры до двадцати. Каждый правильный ответ — топливо.');
+Object.assign(RU,{
+ padHint:'Посмотри на подсказку и подумай ещё.',padShow:n=>`Правильный ответ — ${RN[n]}.`,newEx:'Давай решим другой пример.',
+ tenAskMind:n=>`${cap(RN[n])}. Сколько не хватает до десяти?`,
+ abRemember:'Запомни число на счётах!',abPlus:b=>`Прибавь ${RN[b]}.`,abMinus:b=>`Убавь ${RN[b]}.`,howMuchNow:'Сколько получилось?',
+ chainStart:'Слушай внимательно и считай в уме!',chainPlus:b=>`Плюс ${RN[b]}.`,chainMinus:b=>`Минус ${RN[b]}.`,
+ first10:'Сначала дойдём до десяти.',to10a:(a,k)=>`${cap(RN[a])} и ${RN[k]} — это десять.`,to10s:(a,k)=>`${cap(RN[a])} минус ${RN[k]} — это десять.`,
+ thenMore:r=>`Потом ещё ${RN[r]}.`,thenLess:r=>`Потом ещё минус ${RN[r]}.`,
+ ranks:['яичко','птенчик','пушистый совёнок','совёнок-школьник','умная сова','сова-учёный','мастер счёта','сова-чемпион','сова-космонавт','звёздная сова'],
+ rankUp:name=>`Ура! Твой совёнок вырос! Теперь это — ${name}!`,rankMore:'Ура! Твоя сова стала ещё мудрее!',
+ charHelp:'Это твой совёнок. Решай задания, и он будет расти!',charNow:name=>`Сейчас это — ${name}.`
+});
+KK.intros.push('Енді мүлде ойша санаймыз! Суреттер жоқ. Жауапты цифрлы түймелермен тер де, жасыл белгіні бас.',
+ 'Ойша алып тастаймыз! Суреттерді ойыңда елестет.','Санның үйі, бірақ нүктелерсіз! Дөңгелектерді ойша елестет.',
+ 'Онның достары! Қай санмен бірге он болады?',
+ 'Ойша есепшот! Моншақтарды есіңе сақта. Сосын есепшот жасырынады, ал сен моншақтарды ойша жылжыт.',
+ 'Тізбек! Мен бірнеше санды қатарынан айтамын. Жауапты ойыңда сақта.',
+ 'Егіздер! Екі бірдей санды қос. Егер жауап тоғыздан көп болса, екі цифрды тер: мысалы, он екі — бұл бір және екі.',
+ 'Ондық арқылы! Алдымен онға дейін жет, сосын қалғанын қос.',
+ 'Ондық арқылы алу! Алдымен онға дейін жет, сосын қалғанын ал.',
+ 'Үлкен зымыран! Жиырмаға дейінгі мысалдар. Әр дұрыс жауап — отын.');
+Object.assign(KK,{
+ padHint:'Көмекке қара да, тағы ойлан.',padShow:n=>`Дұрыс жауап — ${KN[n]}.`,newEx:'Басқа мысал шешейік.',
+ tenAskMind:n=>`${KC(n)}. Онға дейін нешеу жетпейді?`,
+ abRemember:'Есепшоттағы санды есіңе сақта!',abPlus:b=>`Тағы ${KN[b]} қос.`,abMinus:b=>`${KC(b)} алып таста.`,howMuchNow:'Нешеу болды?',
+ chainStart:'Мұқият тыңда да, ойша сана!',chainPlus:b=>`Қосу ${KN[b]}.`,chainMinus:b=>`Алу ${KN[b]}.`,
+ first10:'Алдымен онға дейін жетейік.',to10a:(a,k)=>`${KC(a)} және ${KN[k]} — он.`,to10s:(a,k)=>`${KC(a)} алу ${KN[k]} — он.`,
+ thenMore:r=>`Сосын тағы ${KN[r]}.`,thenLess:r=>`Сосын тағы алу ${KN[r]}.`,
+ ranks:['жұмыртқа','балапан','үлпілдек балапан','мектеп оқушысы үкі','ақылды үкі','ғалым үкі','санау шебері','чемпион үкі','ғарышкер үкі','жұлдызды үкі'],
+ rankUp:name=>`Жасасын! Сенің балапаның өсті! Енді ол — ${name}!`,rankMore:'Жасасын! Сенің үкің одан да ақылды болды!',
+ charHelp:'Бұл сенің балапаның. Тапсырмаларды шеш, сонда ол өседі!',charNow:name=>`Қазір ол — ${name}.`
+});
+ENG.intros.push('Now we count only in our heads! No pictures. Type the answer with the number buttons and press the green tick.',
+ 'Taking away in your head! Imagine the pictures.','A number house with no dots! Imagine the circles in your head.',
+ 'Friends of ten! Which number goes with this one to make ten?',
+ 'Abacus in your head! Remember the beads. Then the abacus hides, and you move the beads in your mind.',
+ 'A chain! I will say a few numbers in a row. Keep the answer in your head.',
+ 'Twins! Add two numbers that are the same. If the answer is more than nine, type two digits: twelve is one and two.',
+ 'Over ten! First get to ten, then add the rest.',
+ 'Taking away over ten! First get down to ten, then take away the rest.',
+ 'The big rocket! Sums up to twenty. Every right answer is fuel.');
+Object.assign(ENG,{
+ padHint:'Look at the hint and think again.',padShow:n=>`The right answer is ${EN[n]}.`,newEx:'Let\'s try another one.',
+ tenAskMind:n=>`${EC(n)}. How many more make ten?`,
+ abRemember:'Remember the number on the abacus!',abPlus:b=>`Add ${EN[b]}.`,abMinus:b=>`Take away ${EN[b]}.`,howMuchNow:'How much is it now?',
+ chainStart:'Listen carefully and count in your head!',chainPlus:b=>`Plus ${EN[b]}.`,chainMinus:b=>`Minus ${EN[b]}.`,
+ first10:'First, let\'s get to ten.',to10a:(a,k)=>`${EC(a)} and ${EN[k]} make ten.`,to10s:(a,k)=>`${EC(a)} minus ${EN[k]} is ten.`,
+ thenMore:r=>`Then ${EN[r]} more.`,thenLess:r=>`Then take away ${EN[r]} more.`,
+ ranks:['an egg','a baby chick','a fluffy owlet','a school owl','a clever owl','a scientist owl','a counting master','a champion owl','a space owl','a star owl'],
+ rankUp:name=>`Hooray! Your owl has grown! Now it is ${name}!`,rankMore:'Hooray! Your owl got even wiser!',
+ charHelp:'This is your owl. Solve the tasks and it will grow!',charNow:name=>`Now it is ${name}.`
+});
+/* the pet is a little dragon; the owl stays the teacher */
+Object.assign(RU,{
+ ranks:['яичко','малыш-дракончик','дракончик с рожками','крылатый дракончик','дракончик с шипами','смелый дракончик','умный дракончик','дракончик-учёный','мастер счёта','дракон-чемпион','звёздный дракон'],
+ rankUp:name=>`Ура! Твой дракончик вырос! Теперь это — ${name}!`,rankMore:'Ура! Твой дракон стал ещё сильнее!',
+ charHelp:'Это твой дракончик. Решай задания, и он будет расти! Его можно покрутить пальцем.',charNow:name=>`Сейчас это — ${name}.`,
+ petThanks:['Спасибо! Я стал сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу! Ты мой лучший друг!'],
+ tired:'Дракончик устал и уснул. Давай отдохнём, пока сердечки восстановятся.',heartsBack:'Сердечко вернулось! Можно играть.',
+ dailyIntro:'Задание дня! Пять разных примеров.',dailyDone:'Задание дня уже выполнено. Приходи завтра!',dailyWin:'Задание дня выполнено! Ты молодец!',
+ charmNew:'У дракончика новый брелок!'
+});
+Object.assign(KK,{
+ ranks:['жұмыртқа','кішкентай айдаһар','мүйізді айдаһар','қанатты айдаһар','тікенді айдаһар','батыл айдаһар','ақылды айдаһар','ғалым айдаһар','санау шебері','чемпион айдаһар','жұлдызды айдаһар'],
+ rankUp:name=>`Жасасын! Айдаһарың өсті! Енді ол — ${name}!`,rankMore:'Жасасын! Айдаһарың одан да күшті болды!',
+ charHelp:'Бұл сенің айдаһарың. Тапсырмаларды шеш, сонда ол өседі! Оны саусақпен айналдыруға болады.',charNow:name=>`Қазір ол — ${name}.`,
+ petThanks:['Рақмет! Мен күштірек болдым!','Ойпырмай, қандай күш! Саған рақмет!','Жасасын! Күшімді сеземін! Сен менің ең жақсы досымсың!'],
+ tired:'Айдаһар шаршап, ұйықтап қалды. Жүрекшелер қалпына келгенше демалайық.',heartsBack:'Жүрекше қайтып келді! Ойнауға болады.',
+ dailyIntro:'Күн тапсырмасы! Бес түрлі мысал.',dailyDone:'Күн тапсырмасы орындалды. Ертең кел!',dailyWin:'Күн тапсырмасы орындалды! Жарайсың!',
+ charmNew:'Айдаһарда жаңа әшекей бар!'
+});
+Object.assign(ENG,{
+ ranks:['an egg','a baby dragon','a dragon with horns','a dragon with wings','a dragon with spikes','a brave dragon','a clever dragon','a scientist dragon','a counting master','a champion dragon','a star dragon'],
+ rankUp:name=>`Hooray! Your dragon has grown! Now it is ${name}!`,rankMore:'Hooray! Your dragon got even stronger!',
+ charHelp:'This is your dragon. Solve the tasks and it will grow! You can spin it with your finger.',charNow:name=>`Now it is ${name}.`,
+ petThanks:['Thank you! I feel stronger!','Wow, so much power! Thank you!','Hooray! I can feel the power! You are my best friend!'],
+ tired:'Your dragon is tired and fell asleep. Let\'s rest while the hearts come back.',heartsBack:'A heart is back! You can play.',
+ dailyIntro:'Task of the day! Five different examples.',dailyDone:'Today\'s task is done. Come back tomorrow!',dailyWin:'Task of the day complete! Well done!',
+ charmNew:'Your dragon has a new charm!'
+});
+/* the pet can be a boy or a girl: only Russian grammar changes */
+const RU_G={
+ boy:{ranks:RU.ranks,rankUp:RU.rankUp,rankMore:RU.rankMore,charHelp:RU.charHelp,petThanks:RU.petThanks,tired:RU.tired,charmNew:RU.charmNew,newWear:'У дракончика обновка!',
+  note:'Дракончик проснулся! Сердечки вернулись — пора играть 🐉'},
+ girl:{ranks:['яичко','малышка-дракоша','дракоша с рожками','крылатая дракоша','дракоша с шипами','смелая дракоша','умная дракоша','дракоша-учёная','мастерица счёта','дракоша-чемпионка','звёздная дракоша'],
+  rankUp:name=>`Ура! Твоя дракоша выросла! Теперь это — ${name}!`,rankMore:'Ура! Твоя дракоша стала ещё сильнее!',
+  charHelp:'Это твоя дракоша. Решай задания, и она будет расти! Её можно покрутить пальцем.',
+  petThanks:['Спасибо! Я стала сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу! Ты мой лучший друг!'],
+  tired:'Дракоша устала и уснула. Давай отдохнём, пока сердечки восстановятся.',charmNew:'У дракоши новый брелок!',newWear:'У дракоши обновка!',
+  note:'Дракоша проснулась! Сердечки вернулись — пора играть 🐉'}};
+Object.assign(RU,RU_G.boy,{choosePet:'Выбери себе друга! Дракончик-мальчик или дракоша-девочка?'});
+Object.assign(KK,{newWear:'Айдаһарда жаңа киім бар!',choosePet:'Өзіңе дос таңда! Ұл айдаһар ма, әлде қыз айдаһар ма?',note:'Айдаһар оянды! Жүрекшелер қайтты — ойнайық 🐉'});
+Object.assign(ENG,{newWear:'Your dragon has new clothes!',choosePet:'Choose your friend! A boy dragon or a girl dragon?',note:'Your dragon woke up! Hearts are back — time to play 🐉'});
 const PACKS={ru:RU,kk:KK,en:ENG};
 let lang='ru';try{lang=localStorage.getItem('schitalochka_lang')||'ru'}catch(e){}
 if(!PACKS[lang])lang='ru';
@@ -622,6 +881,32 @@ const KEY='schitalochka_stars';
 let stars=[];try{stars=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 function saveStars(){try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
 const ALL=/[?&]all/.test(location.search);
+/* the owl grows with every right answer. Ranks go on forever: after the last named
+   one the owl keeps earning stars, so new levels never hit a ceiling. */
+const XKEY='schitalochka_xp';
+let xp=0;try{const v=localStorage.getItem(XKEY);xp=v==null?stars.reduce((t,x)=>t+(x||0),0)*2:(+v||0)}catch(e){}
+function saveXp(){try{localStorage.setItem(XKEY,String(xp))}catch(e){}}
+const RANKS=[{at:0,e:'🥚'},{at:5,e:'🐣'},{at:15,e:'🐥'},{at:30,e:'🦉'},{at:50,e:'🦉',x:'🎒'},{at:75,e:'🦉',x:'📚'},
+ {at:105,e:'🦉',x:'🎓'},{at:140,e:'🦉',x:'🧮'},{at:180,e:'🦉',x:'🏆'},{at:225,e:'🦉',x:'🚀'},{at:275,e:'🦉',x:'🌟'}];
+const RSTEP=60;
+function rankOf(x){
+  let i=0;while(i+1<RANKS.length&&x>=RANKS[i+1].at)i++;
+  const last=RANKS[RANKS.length-1],extra=x>=last.at?Math.floor((x-last.at)/RSTEP):0;
+  const from=extra||i===RANKS.length-1?last.at+extra*RSTEP:RANKS[i].at,to=i+1<RANKS.length?RANKS[i+1].at:from+RSTEP;
+  return{i,extra,lvl:i+extra+1,r:RANKS[i],pct:Math.min(100,Math.round((x-from)*100/(to-from)))};
+}
+function charHTML(k){return `<span class="char"><span class="ce">${k.r.e}</span>${k.r.x?`<span class="cx">${k.r.x}</span>`:''}${k.extra?`<span class="cs">⭐${k.extra>1?'×'+k.extra:''}</span>`:''}</span>`}
+const rankName=k=>S.ranks[k.i];
+function renderChar(){
+  const k=rankOf(xp);
+  document.querySelectorAll('[data-char]').forEach(e=>e.innerHTML=charHTML(k));
+  const lv=$('#charLv');if(lv)lv.textContent=k.lvl;
+  const bar=$('#xpFill');if(bar)bar.style.width=k.pct+'%';
+}
+function addXp(n,from){
+  xp+=n;saveXp();renderChar();
+  if(from){const r=from.getBoundingClientRect(),f=el('div','plusxp','+'+n);f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';document.body.append(f);setTimeout(()=>f.remove(),1300)}
+}
 
 /* ---------- levels ---------- */
 const LEVELS=[
@@ -648,45 +933,259 @@ const LEVELS=[
  {icon:'🎀',type:'teen'},
  {icon:'🏗️',type:'tensMake'},
  {icon:'💯',type:'tensAdd'},
- {icon:'🚀',type:'rocket'}
+ {icon:'🚀',type:'rocket'},
+ /* mental math: the answer is typed on a keypad */
+ {icon:'💭',type:'mind',op:'+'},
+ {icon:'🌙',type:'mind',op:'-'},
+ {icon:'🏘️',type:'mindHouse'},
+ {icon:'🤝',type:'mindTen'},
+ {icon:'✨',type:'anzan'},
+ {icon:'🔗',type:'chain'},
+ {icon:'👯',type:'doubles'},
+ {icon:'🧗',type:'over10',op:'+'},
+ {icon:'🎢',type:'over10',op:'-'},
+ {icon:'🛸',type:'bigRocket'},
+ /* world 2: harder versions; `intro` reuses the explanation of an earlier level */
+ {icon:'🍓',type:'count',max:10,intro:6,w:2},{icon:'⚡',type:'flash',max:10,frame:true,fast:true,intro:14},{icon:'🏡',type:'mindHouse',intro:26},
+ {icon:'🧮',type:'abacusMake',max:9,intro:12},{icon:'💭',type:'mind',op:'+',intro:24},{icon:'🐦',type:'subMind',max:10,intro:13},
+ {icon:'🤝',type:'mindTen',intro:27},{icon:'🔗',type:'chain',len:3,intro:29},{icon:'✨',type:'anzan',intro:28},
+ {icon:'🎓',type:'mix',pool:['mind+','mind-','mindTen','mindHouse'],intro:24},
+ {icon:'🌙',type:'mind',op:'-',intro:25},{icon:'👯',type:'doubles',intro:30},{icon:'🧗',type:'over10',op:'+',intro:31},
+ {icon:'⛓️',type:'chain',len:4,intro:29},{icon:'🎢',type:'over10',op:'-',intro:32},{icon:'🧠',type:'flash',max:10,frame:true,fast:true,intro:14},
+ {icon:'🎀',type:'teen',intro:20},{icon:'🏗️',type:'tensMake',intro:21},{icon:'💯',type:'tensAdd',intro:22},
+ {icon:'🏆',type:'mix',pool:['over10+','over10-','doubles','chain'],intro:33},
+ {icon:'🌟',type:'anzan',intro:28},{icon:'🔗',type:'chain',len:5,intro:29},{icon:'🧗',type:'over10',op:'+',intro:31},
+ {icon:'🎢',type:'over10',op:'-',intro:32},{icon:'🐰',type:'numline',intro:15},{icon:'🐇',type:'numline',sub:true,intro:17},
+ {icon:'🎯',type:'abacusMake',max:9,intro:12},{icon:'🤹',type:'mix',pool:['mind+','mind-','mindTen','mindHouse','anzan','chain','doubles','over10+','over10-'],intro:33},
+ {icon:'🛸',type:'bigRocket',intro:33},{icon:'👑',type:'mix',pool:['anzan','chain','doubles','over10+','over10-','mindTen'],intro:33}
 ];
+const W2=LEVELS.findIndex(l=>l.w===2);
+/* sub-level kinds a "mix" level picks from, one per round */
+const MIX={'mind+':{type:'mind',op:'+'},'mind-':{type:'mind',op:'-'},mindTen:{type:'mindTen'},mindHouse:{type:'mindHouse'},anzan:{type:'anzan'},
+ chain:{type:'chain',len:4},doubles:{type:'doubles'},'over10+':{type:'over10',op:'+'},'over10-':{type:'over10',op:'-'},
+ count:{type:'count',max:10},fingers:{type:'fingersShow',max:10},sticks:{type:'sticks',max:5},flash:{type:'flash',max:5},house:{type:'house',min:2,max:5,strip:true}};
+const DAILY={icon:'📅',type:'mix',daily:true};
 const ROUNDS=5;
+
+/* ---------- the pet (3D dragon) ---------- */
+const CHARMS=[{id:'bow',at:3,e:'🎀'},{id:'scarf',at:5,e:'🧣'},{id:'hat',at:7,e:'🥳'},{id:'star',at:9,e:'⭐'}];
+const CKEY='schitalochka_charms';let charmSt={on:[],seen:[]};try{Object.assign(charmSt,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
+const saveCharms=()=>{try{localStorage.setItem(CKEY,JSON.stringify(charmSt))}catch(e){}};
+const stageOf=k=>k.i+k.extra;
+const charmsOpen=()=>CHARMS.filter(c=>rankOf(xp).i>=c.at);
+const equipped=()=>charmSt.on.filter(id=>charmsOpen().some(c=>c.id===id));
+/* a charm that just opened is put on at once */
+function newCharms(){const fresh=charmsOpen().filter(c=>!charmSt.seen.includes(c.id));fresh.forEach(c=>{charmSt.seen.push(c.id);charmSt.on.push(c.id)});if(fresh.length)saveCharms();return fresh.length>0}
+/* clothes: each opens at a growth level, is put on if its place is free, and gets better (tiers) as the pet keeps growing */
+const WEAR_OPEN=[['sneakers',2,'👟'],['shorts',3,'🩳'],['tshirt',4,'👕'],['cap',4,'🧢'],['belt',5,'➰'],['glasses',5,'👓'],['backpack',6,'🎒'],['bandana',6,'🌀'],
+ ['kerchief',7,'🔻'],['headphones',7,'🎧'],['sweater',8,'🧶'],['pants',8,'👖'],['beanie',9,'❄️'],['jacket',9,'🧥'],['watch',10,'⌚'],['shades',10,'🕶️'],
+ ['bowtie',11,'🦋'],['tank',11,'🎽'],['scarf2',12,'🧣']].map(([id,lvl,e])=>({id,lvl,e}));
+const WKEY='schitalochka_wear';let wearSt={on:{},seen:[]};try{Object.assign(wearSt,JSON.parse(localStorage.getItem(WKEY)||'{}'))}catch(e){}
+const saveWear=()=>{try{localStorage.setItem(WKEY,JSON.stringify(wearSt))}catch(e){}};
+const slotOf=id=>window.Pet3D&&Pet3D.WEAR[id]?Pet3D.WEAR[id].slot:id;
+const wearOpen=()=>WEAR_OPEN.filter(w=>rankOf(xp).lvl>=w.lvl);
+const tierOf=w=>Math.min(3,1+Math.floor((rankOf(xp).lvl-w.lvl)/3));
+function newWear(){const fresh=wearOpen().filter(w=>!wearSt.seen.includes(w.id));
+  fresh.forEach(w=>{wearSt.seen.push(w.id);const sl=slotOf(w.id);if(!wearSt.on[sl])wearSt.on[sl]=w.id});if(fresh.length)saveWear();return fresh.length>0}
+const PKEY='schitalochka_pet';let petSt={g:''};try{Object.assign(petSt,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
+function applyGender(){Object.assign(RU,RU_G[petSt.g==='girl'?'girl':'boy'])}
+applyGender();
+function petLook(){
+  const wear={};Object.entries(wearSt.on).forEach(([sl,id])=>{const w=wearOpen().find(x=>x.id===id);if(w)wear[sl]={id,tier:tierOf(w)}});
+  if(equipped().includes('star'))wear.charm=true;
+  return{charms:equipped(),wear,girl:petSt.g==='girl'};
+}
+function choosePet(done){
+  const ov=$('#overlay');
+  ov.innerHTML=`<div class="card choose"><div class="row"><button class="pick" data-g="boy"><canvas></canvas><b>♂</b></button><button class="pick" data-g="girl"><canvas></canvas><b>♀</b></button></div></div>`;
+  ov.classList.add('on');
+  const views=[...ov.querySelectorAll('.pick')].map(b=>{const v=petView(b.querySelector('canvas'));v&&v.set({stage:1,girl:b.dataset.g==='girl',wear:b.dataset.g==='girl'?{}:{},charms:b.dataset.g==="girl"?["bow"]:[],dist:4.4});return v});
+  say(S.choosePet);
+  ov.querySelectorAll('.pick').forEach((b,i)=>b.onclick=()=>{petSt.g=b.dataset.g;try{localStorage.setItem(PKEY,JSON.stringify(petSt))}catch(e){}
+    applyGender();sfx.ok();confetti(80);views[i]&&views[i].burst();
+    setTimeout(()=>{views.forEach(v=>v&&v.destroy());ov.classList.remove('on');ov.innerHTML='';renderPet();done&&done()},900)});
+}
+/* a reminder when the hearts are back (works while the game is open in the background; see README) */
+let noteTimer=null;
+function planNote(){
+  clearTimeout(noteTimer);
+  if(!vset.notify||!livesOn()||heartsNow()>0||!('Notification' in window)||Notification.permission!=='granted')return;
+  noteTimer=setTimeout(()=>{if(!document.hidden)return;navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('Считалочка',{body:S.note,icon:'icons/icon-192.png',tag:'hearts'}))},nextHeartIn()+500);
+}
+function petView(canvas,o){const v=window.Pet3D&&Pet3D.create(canvas,o||{});if(!v){const f=el('div','fb','🐉');canvas.replaceWith(f)}return v}
+let petMini=null;
+function renderPet(){
+  const k=rankOf(xp),sleep=livesOn()&&heartsNow()<=0;
+  if(!petMini&&$('#petMini')&&$('#petMini').getContext)petMini=petView($('#petMini'));
+  if(petMini)petMini.set({stage:stageOf(k),...petLook(),sleep,glow:k.i>=10?.15:0,timeScale:sleep?.45:1});
+  const b=$('#petMiniBox');b&&b.classList.toggle('sleepy',sleep);
+}
+function openPet(){
+  sfx.pop();const k=rankOf(xp);
+  const pv=el('div','petview',`<div class="pvtop"><div class="pvlv">⬆ ${k.lvl}</div><button class="iconbtn" id="pvClose">✕</button></div><canvas></canvas><div class="charms wardrobe"></div><div class="charms"></div>`);
+  document.body.append(pv);requestAnimationFrame(()=>pv.classList.add('on'));
+  const view=petView(pv.querySelector('canvas'),{interactive:true,onTap:()=>sfx.ok()});
+  const sleep=livesOn()&&heartsNow()<=0;
+  if(view)view.set({stage:stageOf(k),...petLook(),dist:5,sleep,glow:k.i>=10?.15:0});
+  const box=pv.querySelector('.charms');
+  const draw=()=>{box.innerHTML='';CHARMS.forEach(c=>{const open=k.i>=c.at,on=equipped().includes(c.id);
+    const b=el('button',open?(on?'on':''):'lock',c.e+(open?'':`<b>⬆${c.at+1}</b>`));
+    b.onclick=()=>{if(!open){sfx.no();return}sfx.pop();charmSt.on=on?charmSt.on.filter(x=>x!==c.id):[...charmSt.on,c.id];saveCharms();view&&view.set(petLook());view&&view.burst(.5);draw();renderPet()};
+    box.append(b)})};
+  draw();
+  const wb=pv.querySelector('.wardrobe');
+  const drawW=()=>{wb.innerHTML='';WEAR_OPEN.forEach(w=>{const open=k.lvl>=w.lvl,sl=slotOf(w.id),on=wearSt.on[sl]===w.id;
+    const b=el('button',open?(on?'on':''):'lock',w.e+(open?`<b>${'★'.repeat(tierOf(w))}</b>`:`<b>⬆${w.lvl}</b>`));
+    b.onclick=()=>{if(!open){sfx.no();return}sfx.pop();if(on)delete wearSt.on[sl];else wearSt.on[sl]=w.id;saveWear();view&&view.set(petLook());view&&view.burst(.4);drawW();renderPet()};
+    wb.append(b)})};
+  drawW();
+  say(sleep?S.tired:S.charNow(rankName(k))+' '+S.charHelp);
+  pv.querySelector('#pvClose').onclick=()=>{sfx.pop();sayId++;player.pause();pv.classList.remove('on');setTimeout(()=>{view&&view.destroy();pv.remove()},350)};
+}
+
+/* ---------- hearts: a wrong answer costs one, they come back with time ---------- */
+const HKEY='schitalochka_hearts',MAXH=5;
+let hs={n:MAXH,t:Date.now()};try{Object.assign(hs,JSON.parse(localStorage.getItem(HKEY)||'{}'))}catch(e){}
+const saveH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hs))}catch(e){}};
+const livesOn=()=>vset.hearts!==false&&!ALL;
+const heartMs=()=>(vset.heartMin||10)*60e3;
+function heartsNow(){
+  if(hs.n>=MAXH){hs.n=MAXH;return MAXH}
+  const now=Date.now(),gained=Math.floor((now-hs.t)/heartMs());
+  if(gained>0){hs.n=Math.min(MAXH,hs.n+gained);hs.t=hs.n>=MAXH?now:hs.t+gained*heartMs();saveH()}
+  return hs.n;
+}
+const nextHeartIn=()=>Math.max(0,hs.t+heartMs()-Date.now());
+const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function renderHearts(){
+  const on=livesOn(),n=heartsNow();
+  ['#hearts','#hearts2'].forEach(id=>{const h=$(id);if(!h||!h.append)return;h.style.display=on?'':'none';if(!on)return;
+    h.innerHTML=[...Array(MAXH)].map((_,i)=>`<i class="${i<n?'':'off'}">❤️</i>`).join('')+(id==='#hearts2'&&n<MAXH?`<small>+1 ${mmss(nextHeartIn())}</small>`:'')});
+}
+/* returns true when the hearts are over */
+function loseHeart(){
+  if(!livesOn())return false;
+  const n=heartsNow();if(n>=MAXH)hs.t=Date.now();
+  hs.n=Math.max(0,n-1);saveH();
+  const h=$('#hearts'),r=h&&h.getBoundingClientRect&&h.getBoundingClientRect();
+  if(r){const f=el('div','heartfly','💔');f.style.left=(r.left+r.width*hs.n/MAXH)+'px';f.style.top=r.top+'px';document.body.append(f);setTimeout(()=>f.remove(),1200)}
+  renderHearts();
+  if(hs.n<=0){busy=true;planNote();later(tiredScreen,1100);return true}
+  return false;
+}
+function tiredScreen(){
+  sess++;const ov=$('#overlay');
+  ov.innerHTML=`<div class="card tired"><div class="petbox sleepy"><canvas></canvas><span class="zzz">💤</span></div><div class="clock"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><b>❤️</b></div><div class="tleft"></div><div class="row"><button id="tHome">🏠</button><button class="go" id="tGo" style="display:none">▶</button></div></div>`;
+  ov.classList.add('on');renderPet();
+  const view=petView(ov.querySelector('canvas'));view&&view.set({stage:stageOf(rankOf(xp)),...petLook(),sleep:true,timeScale:.45,dist:5.2});
+  const fg=ov.querySelector('.fg'),tl=ov.querySelector('.tleft'),go=ov.querySelector('#tGo');let woke=false;
+  const tick=()=>{if(!ov.contains(fg)){clearInterval(iv);return}
+    const n=heartsNow();
+    if(n>0){if(!woke){woke=true;fg.style.strokeDashoffset=0;tl.textContent='❤️ '+n;go.style.display='';ov.querySelector('.petbox').classList.remove('sleepy');
+      view&&(view.set({sleep:false,timeScale:1}),view.burst());sfx.ok();say(S.heartsBack);renderPet()}return}
+    const left=nextHeartIn();fg.style.strokeDashoffset=276.5*left/heartMs();tl.textContent=mmss(left)};
+  const iv=setInterval(tick,1000);tick();
+  say(S.tired);
+  ov.querySelector('#tHome').onclick=()=>{sfx.pop();clearInterval(iv);view&&view.destroy();goMap(false)};
+  go.onclick=()=>{sfx.pop();clearInterval(iv);view&&view.destroy();startLevel(L&&L.__base?L.__base===DAILY?'daily':li:L===DAILY?'daily':li)};
+}
+setInterval(()=>{if($('#map').classList.contains('active')){renderHearts();renderPet()}},1000);
+
+/* ---------- task of the day ---------- */
+const DKEY='schitalochka_daily';let daily={last:'',streak:0};try{Object.assign(daily,JSON.parse(localStorage.getItem(DKEY)||'{}'))}catch(e){}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dailyDoneToday=()=>daily.last===today();
+const streakNow=()=>daily.last===today()||daily.last===yesterday()?daily.streak:0;
+function dailyPool(){return unlocked(24)?['mind+','mind-','mindTen','mindHouse','anzan','chain','doubles','over10+','over10-']:['count','fingers','sticks','flash','house']}
 
 /* ---------- navigation ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+let lastBubble=null;
 function goMap(greet){
   sess++;sayId++;player.onended=player.onerror=null;player.pause();if(window.speechSynthesis)speechSynthesis.cancel();
   $('#overlay').classList.remove('on');
-  renderMap();show('map');
+  const fromGame=$('#game').classList.contains('active');
+  renderMap();renderChar();renderPet();renderHearts();show('map');
+  const m=$('#map');m.classList.remove('zoomin');
+  if(fromGame&&lastBubble){m.style.transformOrigin=lastBubble;m.classList.remove('back');void m.offsetWidth;m.classList.add('back');setTimeout(()=>m.classList.remove('back'),900)}
   if(greet)say(S.mapHelp);
+  if(justPlayed){justPlayed=false;setTimeout(maybeAskStar,1800)}
 }
 function unlocked(i){return ALL||i===0||(stars[i-1]||0)>0}
+/* honeycomb map: positions on a hex grid, each frame bubbles shrink towards the edges (like a watch) */
+const MAPV={x:0,y:0,vx:0,vy:0,drag:null,moved:0,items:[],bounds:null,aim:null};
 function renderMap(){
-  const box=$('#levels');box.innerHTML='';
-  let nextShown=false;
-  LEVELS.forEach((L,i)=>{
-    const row=Math.floor(i/5),col=row%2?4-i%5:i%5;
-    const b=el('button','lvl',`<span class="num">${i+1}</span>${L.icon}<span class="st">${[0,1,2].map(k=>k<(stars[i]||0)?'<b>★</b>':'★').join('')}</span>`);
-    b.style.gridRow=row+1;b.style.gridColumn=col+1;
-    b.style.transform=`translateY(${Math.sin(i*1.3)*2}vmin)`;
+  const box=$('#levels');box.innerHTML='';MAPV.items=[];
+  let nextI=-1;
+  const u=Math.min(innerWidth,innerHeight)/100,D=21*u,RH=D*.9;
+  const place=(node,row,col,isLabel)=>{const x=(col-2)*D+(row%2?D/2:0)-(isLabel?0:0),y=row*RH;MAPV.items.push({node,x,y,label:isLabel});box.append(node)};
+  /* task of the day */
+  const db=el('button','lvl daily'+(dailyDoneToday()?' done':''),`${dailyDoneToday()?'✅':DAILY.icon}${streakNow()?`<span class="fire">🔥${streakNow()}</span>`:''}`);
+  db.onclick=()=>{if(MAPV.moved>10)return;sfx.pop();if(dailyDoneToday()){say(S.dailyDone);return}flyInto(db,'daily')};
+  place(db,0,2);
+  LEVELS.forEach((Lv,i)=>{
+    const wi=i>=W2?i-W2:i,row=Math.floor(wi/5)+1+(i>=W2?Math.ceil(W2/5)+1:0),c=wi%5,col=row%2?4-c:c;
+    const b=el('button','lvl',`<span class="num">${i+1}</span>${Lv.icon}<span class="st">${[0,1,2].map(k=>k<(stars[i]||0)?'<b>★</b>':'★').join('')}</span>`);
     if(!unlocked(i))b.classList.add('locked');
-    else if(!stars[i]&&!nextShown){b.classList.add('next');nextShown=true}
-    b.onclick=()=>{sfx.pop();if(!unlocked(i)){say(S.locked);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}startLevel(i)};
-    box.append(b);
+    else if(!stars[i]&&nextI<0){b.classList.add('next');nextI=MAPV.items.length}
+    b.onclick=()=>{if(MAPV.moved>10)return;sfx.pop();if(!unlocked(i)){say(S.locked);return}flyInto(b,i)};
+    place(b,row,col);
   });
-  const al=$('#album');al.innerHTML='';
-  LEVELS.forEach((L,i)=>{if(stars[i]>0){const s=el('span',null,STICKERS[i%STICKERS.length]);s.style.animationDelay=i*.04+'s';al.append(s)}});
-  const nx=box.querySelector('.next');if(nx)setTimeout(()=>nx.scrollIntoView({block:'center',behavior:'smooth'}),100);
+  const lab=el('div','wlabel','🌍 2');place(lab,Math.ceil(W2/5)+1,2,true);
+  const ys=MAPV.items.map(t=>t.y);MAPV.bounds={minY:-Math.max(...ys),maxY:0};
+  const target=MAPV.items[nextI>=0?nextI:0];
+  if(!mapLoopOn){mapLoopOn=true;requestAnimationFrame(mapLoop)}
+  MAPV.aim=target?-target.y+RH*.3:0;
+}
+let mapLoopOn=false;
+function mapLoop(now){
+  const box=$('#levels');
+  if(!$('#map').classList.contains('active')||!box){mapLoopOn=false;return}
+  const W=box.clientWidth,H=box.clientHeight,u=Math.min(innerWidth,innerHeight)/100,B=16*u,t=now/1000;
+  if(MAPV.aim!=null){MAPV.y+=(MAPV.aim-MAPV.y)*.08;if(Math.abs(MAPV.aim-MAPV.y)<1)MAPV.aim=null}
+  else if(!MAPV.drag){MAPV.y+=MAPV.vy;MAPV.x+=MAPV.vx;MAPV.vy*=.94;MAPV.vx*=.94;
+    const b=MAPV.bounds;if(MAPV.y>b.maxY)MAPV.y+=(b.maxY-MAPV.y)*.15;if(MAPV.y<b.minY)MAPV.y+=(b.minY-MAPV.y)*.15;MAPV.x+=(0-MAPV.x)*.08}
+  MAPV.items.forEach((it,i)=>{
+    const sx=W/2+it.x+MAPV.x,sy=H*.38+it.y+MAPV.y+Math.sin(t*1.4+i*.9)*.6*u;
+    const dx=sx-W/2,dy=sy-H*.45,nd=Math.hypot(dx/(W*.62),dy/(H*.6));
+    const sc=nd<.5?1:Math.max(.28,1-(nd-.5)*1.15),px=W/2+dx*(.7+.3*sc),py=H*.45+dy*(.82+.18*sc);
+    if(it.label)it.node.style.transform=`translate(${px}px,${py}px) translate(-50%,-50%) scale(${sc})`;
+    else it.node.style.transform=`translate(${px-B/2}px,${py-B/2}px) scale(${sc})`;
+    it.node.style.opacity=Math.min(1,sc*1.5);it.node.style.zIndex=Math.round(sc*100);
+  });
+  requestAnimationFrame(mapLoop);
+}
+(function mapDrag(){
+  const box=$('#levels');if(!box||!box.addEventListener)return;
+  box.addEventListener('pointerdown',e=>{MAPV.drag={x:e.clientX,y:e.clientY};MAPV.moved=0;MAPV.aim=null;MAPV.vx=MAPV.vy=0});
+  addEventListener('pointermove',e=>{const d=MAPV.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;MAPV.moved+=Math.abs(dx)+Math.abs(dy);
+    const b=MAPV.bounds||{minY:-1e9,maxY:0},over=MAPV.y>b.maxY||MAPV.y<b.minY;MAPV.y+=dy*(over?.4:1);MAPV.x+=dx*.4;MAPV.vy=dy;MAPV.vx=dx*.4});
+  addEventListener('pointerup',()=>{MAPV.drag=null;setTimeout(()=>MAPV.moved=0,50)});
+  box.addEventListener('wheel',e=>{e.preventDefault();MAPV.aim=null;MAPV.y-=e.deltaY*.8},{passive:false});
+})();
+/* camera flight: zoom into the bubble, the level swoops in */
+function flyInto(b,i){
+  const r=b.getBoundingClientRect(),org=`${r.left+r.width/2}px ${r.top+r.height/2}px`;
+  if(i!=='daily'&&livesOn()&&heartsNow()<=0){startLevel(i);return}
+  lastBubble=org;const m=$('#map');m.style.transformOrigin=org;m.classList.add('zoomin');sfx.whoosh();
+  setTimeout(()=>{startLevel(i);const g=$('#game');g.classList.remove('arrive');void g.offsetWidth;g.classList.add('arrive');setTimeout(()=>{g.classList.remove('arrive');m.classList.remove('zoomin')},900)},650);
 }
 
 /* ---------- game core ---------- */
 let li=0,L,round,mistakes,cur={},busy=false;
 const stage=()=>$('#stage'),answers=()=>$('#answers');
 
-function startLevel(i){sess++;li=i;L=LEVELS[i];round=0;mistakes=0;$('#overlay').classList.remove('on');show('game');nextRound()}
+let xpAtStart=0;
+function startLevel(i){
+  hideStar();
+  if(livesOn()&&heartsNow()<=0){show('game');L=i==='daily'?DAILY:LEVELS[i];li=i==='daily'?li:i;tiredScreen();return}
+  sess++;if(i==='daily'){L=DAILY}else{li=i;L=LEVELS[i]}round=0;mistakes=0;xpAtStart=xp;retry=false;$('#overlay').classList.remove('on');show('game');renderHearts();nextRound()}
 function renderProgress(){const p=$('#progress');p.innerHTML='';for(let i=0;i<ROUNDS;i++){const d=el('i',i<round?'done':i===round?'now':'',i<round?'⭐':'');p.append(d)}}
-function nextRound(){busy=false;renderProgress();stage().innerHTML='';answers().innerHTML='';cur={};TYPES[L.type](round===0)}
-function ask(prompt,intro,cb){cur.prompt=prompt;say((intro?S.intros[li]+' ':'')+prompt,cb)}
+function nextRound(){if(L.__base)L=L.__base;busy=false;renderProgress();stage().innerHTML='';answers().innerHTML='';answers().className='';cur={};TYPES[L.type](round===0&&!retry);retry=false}
+let retry=false;
+const introText=()=>L.daily?S.dailyIntro:S.intros[L.intro??li];
+function ask(prompt,intro,cb){cur.prompt=prompt;say((intro?introText()+' ':'')+prompt,cb)}
 
 function dotsMini(n){let s='<div class="mini">';for(let i=0;i<n;i++)s+='<i></i>';return s+'</div>'}
 function choices(ans,lo,hi,mini=true,step=1){
@@ -714,29 +1213,106 @@ function checkBtn(test){
 function win(){
   busy=true;sfx.ok();confetti(25);
   cur.onWin&&cur.onWin();
-  round++;renderProgress();
+  round++;renderProgress();addXp(1,$('#owl'));
   const msg=(cur.okMsg?cur.okMsg():cap(NUM[cur.answer])+'!')+' '+pick(S.praise);
   say(msg,()=>later(()=>{if(round>=ROUNDS)finish();else nextRound()},500));
 }
 function lose(prefix){
-  mistakes++;sfx.no();
+  mistakes++;sfx.no();if(loseHeart())return;
   const msg=prefix+(cur.wrongMsg?cur.wrongMsg():pick(S.oops));
   say(msg,()=>{cur.hint&&cur.hint()});
 }
 function finish(){
-  const st=mistakes<=1?3:mistakes<=3?2:1;
-  const ov=$('#overlay');
-  const firstTime=!(stars[li]>0);
-  stars[li]=Math.max(stars[li]||0,st);saveStars();
-  ov.innerHTML=`<div class="card"><div class="sticker">${STICKERS[li%STICKERS.length]}</div><div class="bigstars">${[0,1,2].map(i=>`<span class="${i<st?'on':''}" style="animation-delay:${.2+i*.45}s">★</span>`).join('')}</div>
-  <div class="row"><button id="ovHome">🏠</button><button id="ovAgain">🔁</button><button class="go" id="ovNext">▶</button></div></div>`;
-  ov.classList.add('on');confetti(140);
-  for(let i=0;i<st;i++)later(()=>sfx.star(i),200+i*450);
-  say((st===3?S.fin3:S.fin)+(firstTime?' '+S.sticker:''));
-  $('#ovHome').onclick=()=>{sfx.pop();goMap(false)};
-  $('#ovAgain').onclick=()=>{sfx.pop();startLevel(li)};
-  $('#ovNext').onclick=()=>{sfx.pop();if(li+1<LEVELS.length)startLevel(li+1);else goMap(false)};
+  const st=mistakes<=1?3:mistakes<=3?2:1,isDaily=!!L.daily;
+  const firstTime=isDaily?true:!(stars[li]>0);
+  if(isDaily){daily.streak=daily.last===yesterday()?daily.streak+1:daily.last===today()?daily.streak:1;daily.last=today();try{localStorage.setItem(DKEY,JSON.stringify(daily))}catch(e){}addXp(5)}
+  else{stars[li]=Math.max(stars[li]||0,st);saveStars()}
+  if(st===3)addXp(2);
+  const before=rankOf(xpAtStart),after=rankOf(xp),grew=after.lvl>before.lvl,charm=grew&&newCharms(),clothes=grew&&newWear();
+  justPlayed=true;
+  const text=grew?(after.i===before.i?S.rankMore:S.rankUp(rankName(after)))+(clothes?' '+S.newWear:charm?' '+S.charmNew:''):pick(S.petThanks);
+  epic({from:stageOf(before),to:stageOf(after),gain:xp-xpAtStart,text},()=>resultCard(st,firstTime,isDaily));
 }
+function resultCard(st,firstTime,isDaily){
+  const ov=$('#overlay');
+  ov.innerHTML=`<div class="card"><div class="sticker">${isDaily?'🏅':STICKERS[li%STICKERS.length]}</div><div class="bigstars">${[0,1,2].map(i=>`<span class="${i<st?'on':''}" style="animation-delay:${.2+i*.45}s">★</span>`).join('')}</div>
+  <div class="row"><button id="ovHome">🏠</button>${isDaily?'':'<button id="ovAgain">🔁</button>'}<button class="go" id="ovNext">▶</button></div></div>`;
+  ov.classList.add('on');confetti(100);
+  for(let i=0;i<st;i++)later(()=>sfx.star(i),200+i*450);
+  say(isDaily?S.dailyWin:(st===3?S.fin3:S.fin)+(firstTime?' '+S.sticker:''));
+  $('#ovHome').onclick=()=>{sfx.pop();goMap(false)};
+  if(!isDaily)$('#ovAgain').onclick=()=>{sfx.pop();startLevel(li)};
+  $('#ovNext').onclick=()=>{sfx.pop();if(!isDaily&&li+1<LEVELS.length)startLevel(li+1);else goMap(false)};
+}
+/* the big moment: slow motion, speed lines, the pet fills with power, a flash, and it says thank you */
+function epic(info,done){
+  const ep=el('div','epic',`<div class="speed"></div><div class="aura"></div><canvas></canvas><div class="sparks"></div><div class="epictxt">+${info.gain} ⚡</div><div class="flash"></div>`);
+  document.body.append(ep);
+  const sp=ep.querySelector('.sparks');for(let i=0;i<34;i++){const s=el('i',null,pick(['✦','✧','★','·']));s.style.left=Math.random()*100+'%';s.style.fontSize=(1.5+Math.random()*3)+'vmin';s.style.animationDuration=(3+Math.random()*4)+'s';s.style.animationDelay=-Math.random()*5+'s';sp.append(s)}
+  const pv=petView(ep.querySelector('canvas'));
+  let over=false;const timers=[],T=(f,ms)=>timers.push(setTimeout(()=>{if(!over)f()},ms));
+  const end=()=>{if(over)return;over=true;timers.forEach(clearTimeout);sayId++;player.pause();ep.classList.add('out');setTimeout(()=>{pv&&pv.destroy();ep.remove()},500);done()};
+  ep.onclick=end;
+  if(pv){pv.set({stage:info.from,...petLook(),dist:10,timeScale:.2,power:true,auto:false,spin:0,pitch:.02,glow:0});
+    const t0=performance.now();(function tw(now){if(over)return;const k=Math.min(1,(now-t0)/2700),e=k*k*(3-2*k);pv.v.dist=10-4.6*e;pv.v.glow=.7*e;pv.v.spin=e*.9;pv.v.pitch=.02+.15*e;if(k<1)requestAnimationFrame(tw)})(t0);}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ep.classList.add('on')));
+  tone(110,2.6,'sine',.12);tone(165,2.6,'sine',.08,.3);sfx.whoosh();
+  T(()=>{ep.classList.add('boom');sfx.ok();[0,1,2].forEach(i=>setTimeout(()=>sfx.star(i),i*140));confetti(160);
+    if(pv){pv.set({stage:info.to,timeScale:1,glow:.35});pv.burst()}},2700);
+  T(()=>say(info.text,()=>T(end,900)),3300);
+  T(end,14000);
+}
+
+/* (kept for old saves) the owl grows: old look shakes, new look pops in, the owl says what it is now */
+function growUp(before,after){
+  const st=$('#overlay .sticker');if(!st)return;
+  st.className='grow';st.innerHTML=charHTML(before);
+  later(()=>{st.classList.add('shake2');sfx.whoosh()},200);
+  later(()=>{st.className='grow pop';st.innerHTML=charHTML(after);confetti(120);[0,1,2].forEach(i=>later(()=>sfx.star(i),i*200));
+    say(after.extra>before.extra&&after.i===before.i?S.rankMore:S.rankUp(rankName(after)))},1300);
+}
+
+/* ---------- keypad for mental math ---------- */
+function keypad(){
+  const box=answers();box.innerHTML='';box.className='pad';
+  const disp=el('div','paddisp empty','?'),keys=el('div','padkeys'),side=el('div','padside');
+  let val='';
+  const show=()=>{disp.textContent=val||'?';disp.classList.toggle('empty',!val)};
+  [1,2,3,4,5,6,7,8,9,0].forEach(d=>{const b=el('button','pk',d);
+    b.onclick=()=>{if(busy||!cur.ready)return;sfx.pop();val=val.length>=2||val==='0'?String(d):val+d;show();say(NUM[+val])};keys.append(b)});
+  const del=el('button','pk del','⌫'),ok=el('button','pk ok','✓');
+  del.onclick=()=>{if(busy)return;sfx.pop();val=val.slice(0,-1);show()};
+  ok.onclick=()=>{if(busy||!cur.ready||!val)return;sfx.pop();const n=+val;
+    if(n===cur.answer){disp.classList.add('right');const r=disp.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);win()}
+    else{disp.classList.add('shake');setTimeout(()=>disp.classList.remove('shake'),500);val='';show();padWrong(n)}};
+  side.append(del,ok);box.append(disp,keys,side);
+}
+/* first mistake: a picture hint; second: the owl tells the answer and gives a new example (the round is not counted) */
+function padWrong(n){
+  mistakes++;sfx.no();cur.tries=(cur.tries||0)+1;if(loseHeart())return;
+  if(cur.tries<2){cur.hint&&cur.hint();say(S.thisIs(n)+(cur.wrongMsg?cur.wrongMsg():S.padHint))}
+  else{busy=true;cur.reveal&&cur.reveal();say(S.padShow(cur.answer)+' '+S.newEx,()=>later(()=>{retry=true;nextRound()},700))}
+}
+function padLevel(c,prompt,intro,extraSay){
+  Object.assign(cur,c);cur.ready=false;keypad();
+  const go=()=>{cur.ready=true;answers().classList.add('ready')};
+  if(extraSay)extraSay(go);else ask(prompt,intro,go);
+}
+function eqRow(parts){const w=el('div','eq');let q=null;
+  parts.forEach((t,k)=>{if(t==='+'||t==='−'||t==='='){w.append(el('div','op',t));return}
+    const d=el('div','term t'+(k?1:0)),c=el('div','card'+(t==='?'?' q':''),t);c.style.animationDelay=k*.12+'s';d.append(c);w.append(d);if(t==='?')q=c});
+  return{node:w,q,fill:v=>{q.textContent=v;q.classList.remove('q')}}}
+/* ten-frames: a red dots, then b blue ones (or the last b crossed out when taking away) */
+function dotFrames(a,b,sub){
+  const tot=sub?a:a+b,wrap=el('div','hintbox');
+  for(let f=0;f<Math.max(1,Math.ceil(tot/10));f++){const fr=el('div','frame');
+    for(let i=0;i<10;i++){const k=f*10+i,c=el('div','cell');if(k<tot){const d=el('div','dot'+(sub?(k>=a-b?' x':''):(k>=a?' b':'')));d.style.animationDelay=k*.04+'s';c.append(d)}fr.append(c)}
+    wrap.append(fr)}
+  return wrap}
+/* a dots, and empty dashed places up to N */
+function dotFramesO(a,N){const wrap=el('div','hintbox'),fr=el('div','frame');
+  for(let i=0;i<10;i++){const c=el('div','cell');if(i<N)c.append(el('div',i<a?'dot':'dot o'));fr.append(c)}wrap.append(fr);return wrap}
+function hintSlot(){const h=el('div','hintbox');stage().append(h);return node=>{h.innerHTML='';h.append(...node.childNodes)}}
 
 /* countable things: tap each to count aloud */
 function countable(nodes){
@@ -957,7 +1533,7 @@ const TYPES={
   const showFor=ms=>{pat.style.visibility='visible';cov.classList.remove('on');later(()=>{cov.classList.add('on');sfx.whoosh();later(()=>pat.style.visibility='hidden',350)},ms)};
   cur={answer:n,okMsg:()=>cap(NUM[n])+'!',onWin:()=>{pat.style.visibility='visible';cov.classList.remove('on')},
    wrongMsg:()=>S.flashAgain,hint:()=>{showFor(1800);later(()=>say(S.flashAsk),1900)},prompt:S.flashAsk};
-  say((intro?S.intros[li]+' ':'')+S.look,()=>{showFor(intro?2600:1900);later(()=>{choices(n,1,L.max,false);ask(S.flashAsk)},2000+(intro?700:0))});
+  say((intro?introText()+' ':'')+S.look,()=>{showFor(L.fast?1100:intro?2600:1900);later(()=>{choices(n,1,L.max,false);ask(S.flashAsk)},2000+(intro?700:0))});
  },
  house(intro){
   const N=newN(L.min,L.max),a=rand(1,N-1),b=N-a;
@@ -1007,10 +1583,85 @@ const TYPES={
    onWin:()=>{rev.innerHTML='';rev.append(frame2(a,b))},wrongMsg:()=>S.basketWrong,
    hint:()=>{rev.innerHTML='';rev.append(frame2(a,b));later(()=>say(S.basketHint),300)}};
   const o1=drop(a);
-  say((intro?S.intros[li]+' ':'')+S.putIn(a,fi),()=>sink(o1,()=>{
+  say((intro?introText()+' ':'')+S.putIn(a,fi),()=>sink(o1,()=>{
     const o2=drop(b);
     say(S.andMore(b,fi),()=>sink(o2,()=>{choices(n,2,L.max);say(S.basketAsk(fi))}));
   }));
+ },
+ mix(intro){
+  const spec=MIX[pick(L.pool||dailyPool())];L=Object.assign({},spec,{__base:L,intro:L.intro,daily:L.daily});TYPES[L.type](intro);
+ },
+ mind(intro){
+  const plus=L.op==='+';let a,b,ans;
+  do{if(plus){a=rand(1,9);b=rand(1,10-a)}else{a=rand(2,10);b=rand(1,a-1)}ans=plus?a+b:a-b}while(ans===lastN);lastN=ans;
+  const E=eqRow([a,plus?'+':'−',b,'=','?']);stage().append(E.node);const put=hintSlot();
+  padLevel({answer:ans,okMsg:()=>S.eqOk(a,b,plus),onWin:()=>E.fill(ans),hint:()=>put(dotFrames(a,b,!plus)),reveal:()=>E.fill(ans)},S.eqAsk(a,b,plus),intro);
+ },
+ mindHouse(intro){
+  const N=newN(4,10),a=rand(1,N-1),b=N-a;
+  const h=el('div','house');
+  h.innerHTML=`<div class="roof">${N}</div><div class="hbody"><div class="rooms"><div class="room l"><big>${a}</big></div><div class="room r q"><big>?</big></div></div></div>`;
+  stage().append(h);const rr=h.querySelector('.room.r'),put=hintSlot();
+  const fill=()=>{rr.classList.remove('q');rr.innerHTML=`<big>${b}</big>`};
+  padLevel({answer:b,okMsg:()=>S.houseOk(N,a,b),onWin:fill,reveal:fill,hint:()=>put(dotFramesO(a,N)),wrongMsg:()=>S.houseWrong(N)},S.houseAsk(N,a),intro);
+ },
+ mindTen(intro){
+  const n=newN(1,9),E=eqRow([n,'+','?','=',10]);stage().append(E.node);const put=hintSlot();
+  padLevel({answer:10-n,okMsg:()=>S.tenOk(n),onWin:()=>E.fill(10-n),reveal:()=>E.fill(10-n),hint:()=>put(dotFramesO(n,10)),wrongMsg:()=>S.tenWrong},S.tenAskMind(n),intro);
+ },
+ anzan(intro){
+  const plus=Math.random()<.5;let a,b;
+  do{if(plus){a=rand(1,7);b=rand(1,9-a)}else{a=rand(2,9);b=rand(1,a-1)}}while((plus?a+b:a-b)===lastN);
+  const ans=plus?a+b:a-b;lastN=ans;
+  const wrap=el('div','flashwrap');let ab=abacus(a);const cov=el('div','cover','☁️');wrap.append(ab.node,cov);
+  const card=el('div','bigcard '+(plus?'plus':'minus'),(plus?'+':'−')+b);card.style.visibility='hidden';
+  const row=el('div','row');row.append(wrap,card);stage().append(row);
+  const setAb=v=>{const nb=abacus(v);ab.node.replaceWith(nb.node);ab=nb;cov.classList.remove('on');ab.node.style.visibility='visible'};
+  padLevel({answer:ans,okMsg:()=>S.eqOk(a,b,plus),onWin:()=>setAb(ans),reveal:()=>setAb(ans),
+    hint:()=>{setAb(a);later(()=>{cov.classList.add('on');later(()=>ab.node.style.visibility='hidden',350)},2200)},prompt:S.howMuchNow},null,intro,go=>{
+    say((intro?introText()+' ':'')+S.abRemember,()=>later(()=>{cov.classList.add('on');sfx.whoosh();later(()=>{ab.node.style.visibility='hidden';
+      card.style.visibility='visible';say((plus?S.abPlus(b):S.abMinus(b))+' '+S.howMuchNow,go)},400)},intro?2200:1600));
+  });
+ },
+ chain(intro){
+  let v,steps;
+  do{v=rand(1,6);steps=[];let x=v;for(let k=0;k<(L.len||(round<2?2:3));k++){const p=x<=1?true:x>=9?false:Math.random()<.5,b=p?rand(1,Math.min(4,10-x)):rand(1,Math.min(4,x));x=p?x+b:x-b;steps.push([p,b])}v=[v,x]}while(v[1]===lastN);
+  const [start,ans]=v;lastN=ans;
+  const card=el('div','bigcard','…'),full=el('div','row');stage().append(card);const put=hintSlot();
+  const fullRow=()=>{const parts=[start];steps.forEach(([p,b])=>parts.push(p?'+':'−',b));parts.push('=','?');return eqRow(parts)};
+  let E=null;const reveal=()=>{card.remove();if(!E){E=fullRow();stage().prepend(E.node)}E.fill(ans)};
+  padLevel({answer:ans,onWin:reveal,reveal,hint:()=>{if(!E){card.remove();E=fullRow();stage().prepend(E.node)}},prompt:S.howMuchNow},null,intro,go=>{
+    const seq=[[String(start),'',cap(NUM[start])+'.'],...steps.map(([p,b])=>[(p?'+':'−')+b,p?'plus':'minus',p?S.chainPlus(b):S.chainMinus(b)])];
+    let i=0;
+    say((intro?introText()+' ':'')+S.chainStart,function next(){
+      if(i>=seq.length){card.textContent='?';card.className='bigcard';say(S.howMuchNow,go);return}
+      const [t,c,phrase]=seq[i++];card.textContent=t;card.className='bigcard '+c;void card.offsetWidth;card.style.animation='none';void card.offsetWidth;card.style.animation='';sfx.pop();
+      say(phrase,()=>later(next,350));
+    });
+  });
+ },
+ doubles(intro){
+  const n=newN(1,10),E=eqRow([n,'+',n,'=','?']);stage().append(E.node);const put=hintSlot();
+  padLevel({answer:2*n,okMsg:()=>S.eqOk(n,n,true),onWin:()=>E.fill(2*n),reveal:()=>E.fill(2*n),hint:()=>put(dotFrames(n,n,false))},S.eqAsk(n,n,true),intro);
+ },
+ over10(intro,mixed){
+  const plus=mixed?Math.random()<.5:L.op==='+';let a,b;
+  do{if(plus){a=rand(2,9);b=rand(11-a,9)}else{a=rand(11,18);b=rand(a-9,9)}}while((plus?a+b:a-b)===lastN);
+  const ans=plus?a+b:a-b;lastN=ans;
+  const E=eqRow([a,plus?'+':'−',b,'=','?']);stage().append(E.node);const put=hintSlot();
+  const how=()=>plus?`${S.first10} ${S.to10a(a,10-a)} ${S.thenMore(b-(10-a))}`:`${S.first10} ${S.to10s(a,a-10)} ${S.thenLess(b-(a-10))}`;
+  padLevel({answer:ans,okMsg:()=>S.eqOk(a,b,plus),onWin:()=>E.fill(ans),reveal:()=>E.fill(ans),hint:()=>put(dotFrames(a,b,!plus)),wrongMsg:how},S.eqAsk(a,b,plus),intro);
+ },
+ bigRocket(intro){
+  const plus=Math.random()<.5;let a,b;
+  do{if(plus){a=rand(2,9);b=rand(11-a,9)}else{a=rand(11,18);b=rand(a-9,9)}}while((plus?a+b:a-b)===lastN);
+  const ans=plus?a+b:a-b;lastN=ans;
+  const E=eqRow([a,plus?'+':'−',b,'=','?']);
+  const box=el('div','rocketbox'),fuel=el('div','fuel'),bar=el('i'),r=el('div','rocket','🚀');
+  bar.style.height=(round*20)+'%';fuel.append(bar);box.append(fuel,r);const row=el('div','row');row.append(E.node,box);stage().append(row);const put=hintSlot();
+  const last=round+1>=ROUNDS;
+  padLevel({answer:ans,okMsg:()=>S.eqOk(a,b,plus)+(last?' '+S.rocketFly:''),reveal:()=>E.fill(ans),hint:()=>put(dotFrames(a,b,!plus)),
+    onWin:()=>{E.fill(ans);bar.style.height=((round+1)*20)+'%';if(round+1>=ROUNDS){r.classList.add('shake');later(()=>{r.classList.remove('shake');r.classList.add('launch');sfx.whoosh();confetti(60)},900)}}},S.eqAsk(a,b,plus),intro);
  },
  subMind(intro){
   const n=rand(3,Math.min(L.max,8)),k=rand(1,n-1),r=n-k;lastN=r;
@@ -1019,7 +1670,7 @@ const TYPES={
   tree.append(br,birds,cov);stage().append(tree);
   cur={answer:r,prompt:S.birdsPrompt(n,k),okMsg:()=>S.birdsOk(n,k),
    onWin:()=>{cov.classList.remove('on');tree.classList.remove('hid')},wrongMsg:()=>S.birdsWrong(n,k),hint:()=>{}};
-  say((intro?S.intros[li]+' ':'')+S.birdsSit(n),()=>{
+  say((intro?introText()+' ':'')+S.birdsSit(n),()=>{
    cov.classList.add('on');later(()=>tree.classList.add('hid'),250);sfx.whoosh();
    say(S.birdsHide,()=>{
     list.slice(n-k).forEach((b,i)=>later(()=>{b.classList.add('fly');sfx.whoosh()},i*350));
@@ -1056,6 +1707,15 @@ function allPhrases(){
   for(let n=11;n<=20;n++)add(S.teenOk(n));
   for(let n=10;n<=99;n++)add(S.tensIs(n,true),S.tensIs(n,false),S.tensAsk(n),S.nowNeed(n,n),S.nowNeed(0,n));
   for(let c=0;c<=9;c++)add(S.nowNeed(c,21));
+  add(S.padHint,S.newEx,S.abRemember,S.howMuchNow,S.chainStart,S.first10,S.rankMore,S.charHelp);
+  for(let n=0;n<=20;n++)add(S.padShow(n));
+  for(let n=1;n<=9;n++)add(S.tenAskMind(n),S.abPlus(n),S.abMinus(n),S.chainPlus(n),S.chainMinus(n),S.thenMore(n),S.thenLess(n),S.to10a(n,10-n),S.to10s(10+n,n));
+  for(let n=1;n<=10;n++)add(S.eqOk(n,n,true),S.eqAsk(n,n,true));
+  for(let a=2;a<=9;a++)for(let b=11-a;b<=9;b++)add(S.eqOk(a,b,true),S.eqAsk(a,b,true));
+  for(let a=11;a<=18;a++)for(let b=a-9;b<=9;b++)add(S.eqOk(a,b,false),S.eqAsk(a,b,false));
+  S.ranks.forEach(r=>add(S.rankUp(r),S.charNow(r)));
+  add(...S.petThanks,S.tired,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
+  if(code==='ru')['boy','girl'].forEach(g=>{const G=RU_G[g];add(...G.petThanks,G.tired,G.charmNew,G.newWear,G.rankMore,G.charHelp);G.ranks.forEach(r=>add(G.rankUp(r),S.charNow(r)))});
   const seen=new Set();
   out.flatMap(phrases).forEach(t=>{const k=pkey(t);if(!seen.has(k)){seen.add(k);res.push({lang:code,k,t})}});
  }
@@ -1085,10 +1745,69 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.addEventListener('controllerchange',saveOffline);
   navigator.serviceWorker.register('sw.js').then(()=>{saveOffline();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}).catch(()=>{});
 }
-renderLangs();
+renderLangs();renderChar();
 
 /* ---------- wiring ---------- */
-$('#playBtn').onclick=()=>{sfx.ok();pickVoice();goMap(false);say(S.greet)};
+/* ---------- 3D lobby ---------- */
+(function build3d(){
+  const cam=$('#cam');if(!cam||!document.body)return;
+  const rnd=(a,b)=>a+Math.random()*(b-a),P=900;
+  [[-900,'#9adf74,#73c650'],[-450,'#86d463,#62b844'],[-150,'#a6e67f,#6cc24a']].forEach(([z,g])=>{
+    const h=el('div','hill3d');h.style.background=`radial-gradient(ellipse at 50% 0,${g})`;
+    h.style.transform=`translate3d(-50%,0,${z}px) scale(${(P-z)/P})`;cam.append(h)});
+  const glyphs=['1','2','3','4','5','6','7','8','9','0','+','−','=','10','5','3'];
+  glyphs.forEach((g,i)=>{
+    const z=rnd(-800,140),x=rnd(4,92),y=rnd(6,70),c=COLORS[i%COLORS.length];
+    const n=el('div','n3d'+(z<-350?' fA':z>-60?' fB':''));
+    n.style.left=x+'%';n.style.top=y+'%';n.style.fontSize=rnd(9,16)+'vmin';n.style.color=c;
+    n.style.transform=`translate3d(0,0,${z}px)`;n.style.opacity=z>60?.75:1;
+    const dk=c.replace(/[0-9a-f]{2}/gi,h=>Math.round(parseInt(h,16)*.7).toString(16).padStart(2,'0'));
+    let sh='';for(let k=1;k<=7;k++)sh+=(sh?',':'')+`0 ${k*.35}vmin 0 ${dk}`;
+    const sp=el('span','spin',g);sp.style.textShadow=sh+',0 3vmin 3vmin rgba(0,0,0,.18)';
+    sp.style.setProperty('--t',rnd(9,17)+'s');sp.style.setProperty('--d',-rnd(0,17)+'s');
+    n.append(sp);cam.append(n)});
+  for(let i=0;i<22;i++){const s=el('div','spark','✦');s.style.left=rnd(0,100)+'%';s.style.top=rnd(0,60)+'%';s.style.fontSize=rnd(1.5,3.5)+'vmin';
+    s.style.transform=`translate3d(0,0,${rnd(-900,0)}px)`;s.style.setProperty('--t',rnd(2,5)+'s');s.style.animationDelay=-rnd(0,5)+'s';cam.append(s)}
+  /* the camera leans after the finger or mouse (and the tilt of a phone), smoothly, like in slow motion */
+  const rig=$('#rig'),st=$('#start');let tx=0,ty=0,x=0,y=0;
+  const aim=(dx,dy)=>{tx=Math.max(-1,Math.min(1,dx));ty=Math.max(-1,Math.min(1,dy))};
+  st.addEventListener('pointermove',e=>aim(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1));
+  addEventListener('deviceorientation',e=>{if(e.gamma!=null)aim(e.gamma/30,(e.beta-45)/30)});
+  (function loop(){if(st.classList.contains('active')){x+=(tx-x)*.03;y+=(ty-y)*.03;rig.style.transform=`rotateY(${x*-9}deg) rotateX(${y*6}deg)`}requestAnimationFrame(loop)})();
+})();
+$('#playBtn').onclick=()=>{
+  sfx.ok();sfx.whoosh();pickVoice();const st=$('#start');if(st.classList.contains('fly'))return;st.classList.add('fly');
+  setTimeout(()=>{goMap(false);if(!petSt.g)choosePet(()=>say(S.greet));else say(S.greet);setTimeout(()=>st.classList.remove('fly'),600)},1150);
+};
+
+/* ---------- a gentle "give the game a star" note for grown-ups ----------
+   Shown on the map after a played level, at most once a day, only after a few levels,
+   until "Already did" is pressed. The link opens only after holding the button,
+   so a child cannot leave the game by chance. GitHub needs the grown-up's own account. */
+const REPO='https://github.com/AntonDATsagolov/schitalochka';
+const STXT={
+  ru:{t:'Нравится игра? Поставьте ей звёздочку ⭐ на GitHub — так об игре узнает больше родителей.',note:'Для взрослых · нужен аккаунт GitHub · кнопку нужно удерживать',go:'⭐ Поставить',later:'Позже',done:'Уже поставил(а)',thanks:'Спасибо! 💛'},
+  kk:{t:'Ойын ұнай ма? Оған GitHub-та жұлдызша ⭐ қойыңыз — сонда ойын туралы көбірек ата-ана біледі.',note:'Ересектерге арналған · GitHub аккаунты керек · түймені басып тұрыңыз',go:'⭐ Қою',later:'Кейін',done:'Қойдым',thanks:'Рақмет! 💛'},
+  en:{t:'Enjoying the game? Give it a star ⭐ on GitHub so more parents can find it.',note:'For grown-ups · needs a GitHub account · press and hold the button',go:'⭐ Give a star',later:'Later',done:'Already did',thanks:'Thank you! 💛'}};
+const SKEY='schitalochka_star';let starSt={done:false,last:0};try{Object.assign(starSt,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const saveStar=()=>{try{localStorage.setItem(SKEY,JSON.stringify(starSt))}catch(e){}};
+let justPlayed=false,toast=null;
+function hideStar(){if(!toast)return;const t=toast;toast=null;t.classList.remove('on');setTimeout(()=>t.remove(),700)}
+function maybeAskStar(){
+  if(starSt.done||toast||stars.filter(x=>x>0).length<3||Date.now()-starSt.last<20*3600e3||!$('#map').classList.contains('active'))return;
+  starSt.last=Date.now();saveStar();
+  const T=STXT[S.code]||STXT.ru;
+  toast=el('div','startoast',`${T.t}<small>${T.note}</small><div class="b"><button class="hold"><i></i><span>${T.go}</span></button><button data-a="later">${T.later}</button><button data-a="done">${T.done}</button></div>`);
+  document.body.append(toast);requestAnimationFrame(()=>requestAnimationFrame(()=>toast&&toast.classList.add('on')));
+  const me=toast,hold=me.querySelector('.hold');let timer=null;
+  const stop=()=>{clearTimeout(timer);hold.classList.remove('go')};
+  hold.addEventListener('pointerdown',e=>{e.preventDefault();hold.classList.add('go');timer=setTimeout(()=>{stop();window.open(REPO,'_blank','noopener');me.querySelector('.b').innerHTML='';me.firstChild.textContent=T.thanks+' ';setTimeout(hideStar,2500)},1200)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>hold.addEventListener(ev,stop));
+  hold.addEventListener('contextmenu',e=>e.preventDefault());
+  me.querySelector('[data-a=later]').onclick=hideStar;
+  me.querySelector('[data-a=done]').onclick=()=>{starSt.done=true;saveStar();hideStar()};
+  setTimeout(()=>{if(toast===me)hideStar()},30000);
+}
 $('#homeBtn').onclick=()=>{sfx.pop();goMap(false)};
 $('#owl').onclick=()=>{if(cur.prompt)say(cur.prompt)};
 function voicePanel(){
@@ -1103,12 +1822,22 @@ function voicePanel(){
     ${vs.length?vs.map((v,i)=>`<button data-i="${i}" class="${!rec&&voice&&v.name===voice.name?'sel':''}">Голос устройства: ${v.name}${v.localService===false?' · онлайн':''}</button>`).join(''):`<i>На этом устройстве нет голосов на языке «${NAMES[S.code]}», поэтому только записанный голос.</i>`}</div>
     ${rec?ctl('recRate_'+S.code,recRate(),'Скорость'):ctl('rate_'+S.code,devRate(),'Скорость')+ctl('pitch_'+S.code,devPitch(),'Высота')}
     <div class="tip">${rec?'У записанного голоса можно менять скорость: 100% — как записано, меньше — медленнее и спокойнее. Высота у записи не меняется: голос стал бы «мультяшным».':'Скорость и высота меняют голос устройства. Он звучит по-разному на разных телефонах и компьютерах, поэтому для ребёнка лучше записанный голос.'} Настройки запоминаются отдельно для каждого языка.</div>
+    <h4>❤️ Сердечки (жизни)</h4>
+    <div class="hset"><button data-hon="1" class="${vset.hearts!==false?'sel':''}">Включены</button><button data-hon="0" class="${vset.hearts===false?'sel':''}">Выключены</button></div>
+    <div class="hset">${[5,10,20,30].map(m=>`<button data-hm="${m}" class="${(vset.heartMin||10)===m?'sel':''}">+1 ❤️ за ${m} мин</button>`).join('')}</div>
+    <div class="hset"><button data-nt="1" class="${vset.notify?'sel':''}">🔔 Напоминать, когда сердечки вернутся</button>${vset.notify?'<button data-nt="0">Не напоминать</button>':''}</div>
+    <div class="tip">За ошибку уходит одно сердечко из пяти. Когда они кончаются, дракончик спит, пока сердечко не восстановится. Это мягко ограничивает время игры и учит не нажимать наугад.</div>
+    <a class="ghstar" href="${REPO}" target="_blank" rel="noopener">⭐ Нравится игра? Поставьте ей звёздочку на GitHub (нужен аккаунт GitHub)</a>
     <button class="close">Готово</button></div>`;
     ov.classList.add('on');
     ov.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l,true);render();say(S.sample1)});
     ov.querySelectorAll('.vl button').forEach(b=>b.onclick=()=>{if(b.dataset.rec){vset['rec_'+S.code]=true}else{voice=vs[+b.dataset.i];vset[S.code+'Name']=voice.name;vset['rec_'+S.code]=false}saveV();render();say(S.sample1)});
     ov.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,cur=k.startsWith('recRate')?recRate():k.startsWith('rate')?devRate():devPitch();
       const lo=k.startsWith('recRate')?.7:.5,hi=k.startsWith('recRate')?1.3:1.4;vset[k]=Math.min(hi,Math.max(lo,+(cur+ +b.dataset.d).toFixed(2)));saveV();render();say(S.sample2)});
+    ov.querySelectorAll('[data-hon]').forEach(b=>b.onclick=()=>{vset.hearts=b.dataset.hon==='1';saveV();render();renderHearts();renderPet()});
+    ov.querySelectorAll('[data-nt]').forEach(b=>b.onclick=async()=>{if(b.dataset.nt==='1'){if(!('Notification' in window)){alert('Этот браузер не умеет показывать уведомления.');return}
+      const r=await Notification.requestPermission();vset.notify=r==='granted';}else vset.notify=false;saveV();render();planNote()});
+    ov.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{vset.heartMin=+b.dataset.hm;saveV();render();renderHearts()});
     ov.querySelector('.close').onclick=()=>{ov.classList.remove('on');ov.innerHTML=''};
   };
   render();
@@ -1170,7 +1899,7 @@ $('#installBtn').onclick=async()=>{sfx.pop();
   if(installEvt){const e=installEvt;installEvt=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome!=='accepted')installEvt=e;showInstallBtn();return}
   installHelp()};
 showInstallBtn();
-$('#mapOwl').onclick=()=>say(S.mapHelp);
+$('#mapOwl').onclick=openPet;
 </script>
 </body>
 </html>
