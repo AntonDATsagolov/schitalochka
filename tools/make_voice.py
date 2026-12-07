@@ -14,6 +14,7 @@ VOICES = {  # language -> (neural voice, speed)
     "ru": ("ru-RU-SvetlanaNeural", "-8%"),
     "kk": ("kk-KZ-AigulNeural", "-8%"),
     "en": ("en-US-AvaNeural", "-10%"),
+    "zh": ("zh-CN-XiaoxiaoNeural", "-10%"),
 }
 
 root = pathlib.Path(__file__).resolve().parent.parent

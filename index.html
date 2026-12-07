@@ -824,9 +824,112 @@ const GENDERED={ru:RU_G,kk:KK_G,en:EN_G};
 Object.assign(RU,RU_G.boy,{friendTip:'Друзья: покажи свой код другу, а сам набери его код. Когда вы оба наберёте коды, увидите котиков друг друга. Имена и почта не нужны.',myCode:'Это твой код. Покажи его другу, и пусть друг его наберёт.',friendAdd:'Набери код друга.',friendOk:'Ура! Теперь вы друзья!',friendWait:'Готово! Когда друг наберёт твой код, вы станете друзьями.',friendBad:'Такого кода нет. Проверь цифры.',friendNone:'Пока друзей нет. Нажми плюс и набери код друга.',friendLook:'Это котик твоего друга! Его можно покрутить.',friendOff:'Нет связи с интернетом. Попробуй позже.',friendAsk:'Кто-то набрал твой код! Набери код друга, и вы станете друзьями.',choosePet:'Выбери себе друга! Кошечка Гига или котик Байт?'});
 Object.assign(KK,KK_G.boy,{friendTip:'Достар: өз кодыңды досыңа көрсет, ал өзің оның кодын тер. Екеуің де кодтарды терген соң, бір-біріңнің мысықтарыңды көресіңдер. Аты мен поштасы керек емес.',myCode:'Бұл сенің кодың. Оны досыңа көрсет, ол терсін.',friendAdd:'Досыңның кодын тер.',friendOk:'Жасасын! Енді сендер доссыңдар!',friendWait:'Дайын! Досың сенің кодыңды терген соң, сендер дос боласыңдар.',friendBad:'Мұндай код жоқ. Цифрларды тексер.',friendNone:'Әзірге достар жоқ. Қосу белгісін басып, досыңның кодын тер.',friendLook:'Бұл досыңның мысығы! Оны айналдыруға болады.',friendOff:'Интернет жоқ. Кейінірек көр.',friendAsk:'Біреу сенің кодыңды терді! Досыңның кодын тер, сонда дос боласыңдар.',newWear:'Мысығыңда жаңа киім бар!',choosePet:'Өзіңе дос таңда! Гига мысық па, әлде Байт мысық па?'});
 Object.assign(ENG,EN_G.boy,{friendTip:'Friends: show your code to a friend and type the friend\'s code. When you both have typed the codes, you will see each other\'s cats. No names or emails needed.',myCode:'This is your code. Show it to a friend so the friend can type it.',friendAdd:'Type your friend\'s code.',friendOk:'Hooray! Now you are friends!',friendWait:'Done! When your friend types your code, you will be friends.',friendBad:'There is no such code. Check the digits.',friendNone:'No friends yet. Tap plus and type a friend\'s code.',friendLook:'This is your friend\'s cat! You can spin it.',friendOff:'No internet connection. Try again later.',friendAsk:'Someone typed your code! Type your friend\'s code and you will be friends.',newWear:'Your kitty has new clothes!',choosePet:'Choose your friend! Giga the girl kitty or Byte the boy kitty?'});
-const PACKS={ru:RU,kk:KK,en:ENG};
+/* Chinese (Mandarin, simplified). Numbers are said with a measure word when they
+   count things: 三只鸟, 五个苹果; two is 两 before a measure word, 二 when just counting. */
+const ZN=['零','一','二','三','四','五','六','七','八','九','十'];
+(function(){for(let n=11;n<100;n++){const t=Math.floor(n/10),o=n%10;ZN.push((t>1?ZN[t]:'')+'十'+(o?ZN[o]:''))}})();
+const zl=n=>n===2?'两':ZN[n];
+const ZH_ITEMS=[['苹果','个'],['草莓','颗'],['瓢虫','只'],['小鱼','条'],['星星','颗'],['气球','个'],['小鸡','只'],['蘑菇','个'],['花','朵'],['小汽车','辆'],['蝴蝶','只'],['青蛙','只']];
+const ZH_FOOD=[['苹果','个'],['橙子','个'],['柠檬','个'],['西红柿','个'],['鸡蛋','个'],['黄瓜','根']];
+const ZH={code:'zh',tts:'zh-CN',label:'ZH',flag:'🇨🇳',by:'DAtech 开发',num:n=>ZN[n],
+ greet:'你好！我是小猫拜特。我们一起玩数字吧！点一点发光的圆圈。',
+ mapHelp:'选一个游戏吧！点一点发光的圆圈。',
+ instShare:'点箭头指着的按钮。然后选择：添加到主屏幕。',
+ instMore:'点箭头指着的三个点。然后点分享。再选择：添加到主屏幕。',
+ instMac:'点屏幕最上面的文件。然后选择：添加到程序坞。',
+ locked:'这一关还没有打开。先完成前面一关吧。',
+ fin3:'太棒了！三颗星！你是超级明星！',fin:'太棒了！这一关完成了！你真棒！',sticker:'你得到了一张新贴纸！',
+ sample1:'你好！我是小猫拜特。我们来数数：一，二，三！',sample2:'真棒！这是五。',
+ praise:['真棒！','做得好！','太好了！','厉害！','超级棒！','对了！','你是真正的数学家！'],
+ oops:['再试一次！','差一点！再来一次。','再想一想。'],
+ intros:['你好！我们来学数数吧。','看这只手。每伸出一根手指，就是一。','这些是数数用的小棒。','现在你用手指表示这个数。',
+  '考眼力的游戏！小圆点会出现，然后很快躲到云后面。记住有几个。','这是数字小房子。屋顶上住着一个数。它的两个部分住在两个房间里。',
+  '现在我们数到十！','一整只手是五。两只手就是十！',
+  '现在你自己摆小棒。点盒子拿一根小棒。点小棒把它放回去。','大房子！十以内的数。',
+  '这是算盘。下面每颗珠子是一。上面的珠子是五，就像一整只手！我们只数碰到中间横梁的珠子。',
+  '我们来心算吧！仔细看我们往篮子里放了什么。','现在你在算盘上拨出这个数。点一点珠子。上面的珠子是五，下面每颗珠子是一。',
+  '看小鸟！有几只会飞走。在心里数一数还剩几只。','最难的游戏！上面一排有五个格子，下面一排还有五个。记住你看到几个点！',
+  '这是数字小路。小兔子沿着数字跳。往前跳就是变多。','我们来学加法！加就是合在一起。把所有的图片一起数一数。',
+  '现在小兔子往回跳。往回跳就是变少。','我们来学减法！减就是拿走。被划掉的图片跑掉了。','我们和十做朋友！这个框里有十个格子。',
+  '我们用丝带把十根小棒捆在一起。这样的一捆叫做一个十。','我们来组成大数！点一捆拿一个十。点一根小棒拿一个一。',
+  '我们来加整十！一捆就是十。','给火箭加燃料！在心里算题。每个正确答案都是火箭的燃料。',
+  '现在完全用心算！没有图片。用数字按钮输入答案，再按绿色的对勾。',
+  '心算减法！在脑子里想象图片。','没有圆点的数字小房子！在脑子里想象小圆圈。',
+  '十的好朋友！哪个数和它合起来是十？',
+  '心里的算盘！记住珠子。然后算盘会藏起来，你在脑子里拨珠子。',
+  '数字链！我会连着说几个数。把答案记在脑子里。',
+  '双胞胎！把两个一样的数加起来。如果答案大于九，就输入两个数字：比如十二，就是一和二。',
+  '凑十法！先凑到十，再加上剩下的。',
+  '破十减法！先减到十，再减去剩下的。',
+  '大火箭！二十以内的题目。每个正确答案都是燃料。'],
+ thisIs:n=>`这是${ZN[n]}。`,
+ countAsk:i=>`有几${ZH_ITEMS[i][1]}${ZH_ITEMS[i][0]}？点每一张图片，数一数。`,
+ countOk:(n,i)=>`${zl(n)}${ZH_ITEMS[i][1]}${ZH_ITEMS[i][0]}！`,countWrong:'我们一起数一数。点每一张图片。',
+ fiveMore:n=>n>5&&n<10?`${ZN[n]}！五再加${ZN[n-5]}。`:ZN[n]+'！',
+ fingersWrong:'我们一起数手指。',palm:'这是一整只手。这是五。',fingersAsk:'伸出了几根手指？',
+ yesIs:n=>`对！这是${ZN[n]}！`,fingersNow:(c,n)=>`现在伸出了${zl(c)}根。可是我们需要${zl(n)}根。`,
+ fingersMakeAsk:n=>`用手表示数字${ZN[n]}。点手指。然后点绿色的对勾。`,
+ sticksOk:n=>`${zl(n)}根小棒！`,sticksWrong:'我们一起数一数。点每一根小棒。',sticksAsk:'有几根小棒？点每一根，数一数。',
+ sticksMakeOk:n=>`对了！${zl(n)}根小棒！`,
+ sticksMakeWrong:(c,n)=>c<n?`现在有${zl(c)}根。我们需要${zl(n)}根。再加一些。`:`现在有${zl(c)}根。太多了！我们需要${zl(n)}根。拿走一些。`,
+ sticksMakeAsk:n=>`摆出${zl(n)}根小棒。然后点对勾。`,
+ look:'看！',flashAsk:'刚才有几个点？',flashAgain:'再看一次！',
+ houseOk:(N,a,b)=>`${ZN[N]}是${ZN[a]}和${ZN[b]}！`,houseAsk:(N,a)=>`${ZN[N]}是${ZN[a]}和几？`,
+ houseWrong:N=>`看圆圈。一共有${zl(N)}个。有几个是空的？`,
+ abWrong:'我们一起数珠子。',abTop5:'上面的珠子是五。',abTopNo:'上面的珠子没有拨下来。我们不数它。',abAsk:'算盘上是几？',
+ abMakeOk:n=>n>5?`对！五和${ZN[n-5]}合起来是${ZN[n]}！`:`对！这是${ZN[n]}！`,
+ abMakeWrong:(c,n,top)=>`现在算盘上是${ZN[c]}。可是我们需要${ZN[n]}。`+(top?'提示：把上面的珠子拨下来，它是五。':''),
+ abMakeAsk:n=>`在算盘上拨出数字${ZN[n]}。`,
+ putIn:(a,i)=>`我们往篮子里放了${zl(a)}${ZH_FOOD[i][1]}${ZH_FOOD[i][0]}。`,andMore:(b,i)=>`又放了${zl(b)}${ZH_FOOD[i][1]}！`,
+ basketAsk:i=>`现在篮子里有几${ZH_FOOD[i][1]}${ZH_FOOD[i][0]}？`,andIs:(a,b)=>`${ZN[a]}加${ZN[b]}等于${ZN[a+b]}！`,
+ basketWrong:'我们看看篮子里面！',basketHint:'红色的先放进去，蓝色的是后来加的。把它们全部数一数。',
+ birdsSit:n=>`树枝上站着${zl(n)}只小鸟。`,birdsHide:'小鸟躲到云后面去了。',
+ flew:k=>`飞走了${zl(k)}只！`,birdsAsk:'云后面还剩几只小鸟？',
+ birdsPrompt:(n,k)=>`原来有${zl(n)}只。飞走了${zl(k)}只。云后面还剩几只？`,
+ birdsOk:(n,k)=>`原来有${zl(n)}只，飞走了${zl(k)}只，还剩${zl(n-k)}只！`,
+ birdsWrong:(n,k)=>`原来有${zl(n)}只。飞走了${zl(k)}只。用手指数一数！`,
+ nlAsk:(a,b,sub)=>`小兔子在数字${ZN[a]}上。它要往${sub?'回':'前'}跳${zl(b)}格。它会跳到哪里？`,
+ nlWrong:'我们和小兔子一起跳！',
+ eqOk:(a,b,p)=>`${ZN[a]}${p?'加':'减'}${ZN[b]}等于${ZN[p?a+b:a-b]}！`,
+ eqAsk:(a,b,p)=>`${ZN[a]}${p?'加':'减'}${ZN[b]}。等于几？`,
+ eqWrong:(m,p)=>m?'我们看看图片。':p?'把所有的图片一起数一数。':'数一数没有被划掉的图片。',
+ rocketFly:'火箭飞起来了！',
+ tenAsk:n=>`这里有${ZN[n]}。再加几是十？`,tenOk:n=>`${ZN[n]}和${ZN[10-n]}合起来是十！`,tenWrong:'数一数空格子。',
+ teenAsk:'一共有几根小棒？',teenOk:n=>n===20?'两个十是二十！':`一个十和${ZN[n-10]}是${ZN[n]}！`,teenWrong:'我们数一数。一捆是十。',
+ tensIs:(n,ex)=>{const t=Math.floor(n/10),o=n%10;return `${ZN[n]}是${zl(t)}个十${o?'和'+ZN[o]:''}${ex?'！':'。'}`},
+ nowNeed:(c,n)=>`现在是${ZN[c]}。我们需要${ZN[n]}。`,tensAsk:n=>`组成数字${ZN[n]}。一捆是十。`,
+ tie:'十根小棒是一个十！',tensAddWrong:'按十来数这些捆。'
+};
+Object.assign(ZH,{
+ padHint:'看看提示，再想一想。',padShow:n=>`正确答案是${ZN[n]}。`,newEx:'我们来做另一道题。',
+ tenAskMind:n=>`${ZN[n]}。再加几是十？`,
+ abRemember:'记住算盘上的数！',abPlus:b=>`加${ZN[b]}。`,abMinus:b=>`减${ZN[b]}。`,howMuchNow:'现在是几？',
+ chainStart:'仔细听，在心里算！',chainPlus:b=>`加${ZN[b]}。`,chainMinus:b=>`减${ZN[b]}。`,
+ first10:'我们先凑到十。',to10a:(a,k)=>`${ZN[a]}加${ZN[k]}等于十。`,to10s:(a,k)=>`${ZN[a]}减${ZN[k]}等于十。`,
+ thenMore:r=>`然后再加${ZN[r]}。`,thenLess:r=>`然后再减${ZN[r]}。`,
+ ranks:['毛线球里的小猫','小小猫','毛茸茸的小猫','好奇的小猫','灵巧的小猫','勇敢的小猫','聪明的小猫','科学家小猫','数数大师','冠军小猫','星星小猫'],
+ rankUp:name=>`太好了！你的小猫长大了！现在它是${name}！`,rankMore:'太好了！你的小猫变得更强了！',
+ charHelp:'这是拜特，你的小猫。做题，他就会长大！可以用手指转动他。',charNow:name=>`现在它是${name}。`,
+ petThanks:['谢谢你！我变强了！','哇，好大的力量！谢谢你！','太好了！我感受到了知识的力量！你是我最好的朋友！'],
+ tired:'拜特累了，睡着了。我们休息一下，等小心心回来。',heartsBack:'一颗小心心回来了！可以玩了。',
+ dailyIntro:'今日任务！五道不同的题。',dailyDone:'今日任务已经完成了。明天再来吧！',dailyWin:'今日任务完成了！你真棒！',
+ charmNew:'你的小猫有了新挂件！'
+});
+const ZH_G={
+ boy:{greet:ZH.greet,sample1:ZH.sample1,tired:ZH.tired,charHelp:ZH.charHelp,note:'拜特醒了！小心心回来了，快来玩吧 🐱'},
+ girl:{greet:'你好！我是小猫吉加。我们一起玩数字吧！点一点发光的圆圈。',sample1:'你好！我是小猫吉加。我们来数数：一，二，三！',
+  tired:'吉加累了，睡着了。我们休息一下，等小心心回来。',charHelp:'这是吉加，你的小猫。做题，她就会长大！可以用手指转动她。',
+  note:'吉加醒了！小心心回来了，快来玩吧 🐱'}};
+Object.assign(ZH,ZH_G.boy,{friendTip:'好朋友：把你的号码给朋友看，再输入朋友的号码。你们都输入号码以后，就能看到对方的小猫。不需要名字和邮箱。',
+ myCode:'这是你的号码。给朋友看，让朋友输入它。',friendAdd:'输入朋友的号码。',friendOk:'太好了！现在你们是好朋友了！',
+ friendWait:'好了！等朋友输入你的号码，你们就是好朋友了。',friendBad:'没有这个号码。检查一下数字。',
+ friendNone:'还没有朋友。点加号，输入朋友的号码。',friendLook:'这是你朋友的小猫！可以转动它。',
+ friendOff:'没有网络。等一会儿再试试。',friendAsk:'有人输入了你的号码！输入朋友的号码，你们就是好朋友了。',
+ newWear:'你的小猫有新衣服了！',choosePet:'选一个好朋友吧！小猫咪吉加，还是小猫拜特？'});
+GENDERED.zh=ZH_G;
+const PACKS={ru:RU,kk:KK,en:ENG,zh:ZH};
 let lang='ru';try{lang=localStorage.getItem('schitalochka_lang')||'ru'}catch(e){}
-if(!PACKS[lang])lang='ru';
+if(!PACKS[lang]||(window.VOICE&&!Object.keys(window.VOICE).some(k=>k.startsWith(lang+'|'))))lang='ru';
 let S=PACKS[lang];
 const NUM=new Proxy({},{get:(t,p)=>S.num(+p)});
 const COLORS=['#ff5c8a','#ffb020','#3fc56b','#3d8bff','#a45cff','#ff7a3d','#19c3c3'];
@@ -865,10 +968,20 @@ function pickVoice(){const vs=ruVoices();voice=vs.find(v=>v.name===vset[S.code+'
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 /* recorded voice: audio/phrases.js maps phrase key -> mp3 file */
 const player=new Audio();player.preload='auto';
-function pkey(t){const end=(t.match(/[!?]$/)||[''])[0];return t.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim()+end}
+function pkey(t){const end=(t.match(/[!?！？]$/)||[''])[0];return t.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim()+end}
 function audioFor(t){if(t[0]==='\u0000')return null;const A=window.VOICE;const f=A&&A[S.code+'|'+pkey(t)];return f?'audio/'+f:null}
+/* the list of recordings can come from an old saved copy (slow network at start):
+   fetch the fresh one in the background, so new phrases never fall back to the robot voice */
+function refreshVoiceList(){
+  fetch('audio/phrases.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=/^window\.VOICE=(\{[\s\S]*\});?\s*$/.exec(t);if(!m)return;
+    const v=JSON.parse(m[1]);if(Object.keys(v).length>=Object.keys(window.VOICE||{}).length){window.VOICE=v;renderLangs()}}).catch(()=>{})}
+setTimeout(refreshVoiceList,1500);
+/* a language shows only once its voice is recorded: a device voice reading a whole
+   language sounds like a robot (and some devices have no Kazakh voice at all) */
+const hasVoice=code=>Object.keys(window.VOICE||{}).some(k=>k.startsWith(code+'|'));
 /* split into short phrases and speak them with small pauses: sounds calmer and more natural */
-function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?]+[.!?]*/g).map(t=>t.trim()).filter(Boolean)}
+function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?。！？]+[.!?。！？]*/g).map(t=>t.trim()).filter(Boolean)}
 function say(text,cb){
   const id=++sayId,owl=$('#owl');
   let done=false;
@@ -1023,7 +1136,7 @@ const tierOf=w=>Math.min(3,1+Math.floor((rankOf(xp).lvl-w.lvl)/3));
 function newWear(){const fresh=wearOpen().filter(w=>!wearSt.seen.includes(w.id));
   fresh.forEach(w=>{wearSt.seen.push(w.id);const sl=slotOf(w.id);if(!wearSt.on[sl])wearSt.on[sl]=w.id});if(fresh.length)saveWear();return fresh.length>0}
 const PKEY='schitalochka_pet';let petSt={g:''};try{Object.assign(petSt,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
-function applyGender(){const g=petSt.g==='girl'?'girl':'boy';Object.assign(RU,RU_G[g]);Object.assign(KK,KK_G[g]);Object.assign(ENG,EN_G[g])}
+function applyGender(){const g=petSt.g==='girl'?'girl':'boy';Object.assign(RU,RU_G[g]);Object.assign(KK,KK_G[g]);Object.assign(ENG,EN_G[g]);Object.assign(ZH,ZH_G[g])}
 applyGender();
 function petLook(){
   const wear={};Object.entries(wearSt.on).forEach(([sl,id])=>{const w=wearOpen().find(x=>x.id===id);if(w)wear[sl]={id,tier:tierOf(w)}});
@@ -1053,8 +1166,10 @@ const NICKS={
  kk:[['Көңілді','Батыл','Жылдам','Ақылды','Мейірімді','Күншуақ','Жұлдызды','Кемпірқосақ','Епті','Ер','Тыныш','Үлпілдек','Ширақ','Ұйқышыл','Жарқын','Айлы','Қарлы','Жазғы','Теңіз','Орман','Ғарыш','Сиқырлы','Дана','Көктемгі'],
   ['Жанат','Кірпі','Қоян','Мысық','Пингвин','Дельфин','Түлкі','Аюшық','Піл','Жолбарыс','Арыстан','Тиін','Мысықша','Күшік','Үйрек','Балапан','Жапалақ','Есек','Борсық','Атжалман','Көжек','Тотықұс','Керік','Құндыз']],
  en:[['Happy','Brave','Speedy','Clever','Kind','Sunny','Starry','Rainbow','Nimble','Bold','Quiet','Fluffy','Zippy','Sleepy','Bright','Moony','Snowy','Summer','Ocean','Forest','Cosmic','Magic','Wise','Spring'],
-  ['Raccoon','Hedgehog','Bunny','Kitty','Penguin','Dolphin','Fox','Bear','Elephant','Tiger','Lion','Squirrel','Kitten','Puppy','Duckling','Chick','Owlet','Donkey','Badger','Hamster','Rabbit','Parrot','Giraffe','Beaver']]};
-const nickName=n=>{const [a,b,k]=String(n||'0.0.0').split('.').map(Number),L=NICKS[S.code]||NICKS.ru;return `${L[0][a]||''} ${L[1][b]||''} ${k||''}`.trim()};
+  ['Raccoon','Hedgehog','Bunny','Kitty','Penguin','Dolphin','Fox','Bear','Elephant','Tiger','Lion','Squirrel','Kitten','Puppy','Duckling','Chick','Owlet','Donkey','Badger','Hamster','Rabbit','Parrot','Giraffe','Beaver']],
+ zh:[['快乐的','勇敢的','飞快的','聪明的','善良的','阳光','星星','彩虹','灵巧的','大胆的','安静的','毛茸茸的','活泼的','爱睡觉的','明亮的','月亮','雪花','夏天','大海','森林','太空','魔法','智慧的','春天'],
+  ['浣熊','刺猬','兔宝宝','小猫','企鹅','海豚','小狐狸','小熊','小象','小老虎','小狮子','小松鼠','猫宝宝','小狗','小鸭','小鸡','小猫头鹰','小毛驴','獾','仓鼠','兔子','鹦鹉','长颈鹿','河狸']]};
+const nickName=n=>{const [a,b,k]=String(n||'0.0.0').split('.').map(Number),L=NICKS[S.code]||NICKS.ru,sep=S.code==='zh'?'':' ';return `${L[0][a]||''}${sep}${L[1][b]||''} ${k||''}`.trim()};
 const FKEY='schitalochka_me';let me=null;try{me=JSON.parse(localStorage.getItem(FKEY)||'null')}catch(e){}
 async function api(path,data){
   if(!API)throw new Error('no server');
@@ -1854,7 +1969,7 @@ function allPhrases(){
 /* ---------- language switch ---------- */
 function renderLangs(){
   ['#langs','#langs2'].forEach(id=>{const box=$(id);if(!box)return;box.innerHTML='';
-    Object.values(PACKS).forEach(P=>{const o=offline[P.code],b=el('button',P===S?'sel':'',`${P.flag}<b>${P.label}</b>`+(o?(o.done>=o.total?'<i class="ok">✓</i>':`<i>${Math.floor(o.done*100/o.total)}%</i>`):''));
+    Object.values(PACKS).filter(P=>hasVoice(P.code)||P===S).forEach(P=>{const o=offline[P.code],b=el('button',P===S?'sel':'',`${P.flag}<b>${P.label}</b>`+(o?(o.done>=o.total?'<i class="ok">✓</i>':`<i>${Math.floor(o.done*100/o.total)}%</i>`):''));
       b.onclick=()=>{sfx.pop();setLang(P.code)};box.append(b)})});
   document.querySelectorAll('[data-by]').forEach(e=>e.textContent=S.by);
   document.documentElement.lang=S.code;
@@ -1917,7 +2032,8 @@ const REPO='https://github.com/AntonDATsagolov/schitalochka';
 const STXT={
   ru:{t:'Нравится игра? Поставьте ей звёздочку ⭐ на GitHub — так об игре узнает больше родителей.',note:'Для взрослых · нужен аккаунт GitHub · кнопку нужно удерживать',go:'⭐ Поставить',later:'Позже',done:'Уже поставил(а)',thanks:'Спасибо! 💛'},
   kk:{t:'Ойын ұнай ма? Оған GitHub-та жұлдызша ⭐ қойыңыз — сонда ойын туралы көбірек ата-ана біледі.',note:'Ересектерге арналған · GitHub аккаунты керек · түймені басып тұрыңыз',go:'⭐ Қою',later:'Кейін',done:'Қойдым',thanks:'Рақмет! 💛'},
-  en:{t:'Enjoying the game? Give it a star ⭐ on GitHub so more parents can find it.',note:'For grown-ups · needs a GitHub account · press and hold the button',go:'⭐ Give a star',later:'Later',done:'Already did',thanks:'Thank you! 💛'}};
+  en:{t:'Enjoying the game? Give it a star ⭐ on GitHub so more parents can find it.',note:'For grown-ups · needs a GitHub account · press and hold the button',go:'⭐ Give a star',later:'Later',done:'Already did',thanks:'Thank you! 💛'},
+  zh:{t:'喜欢这个游戏吗？在 GitHub 上给它点一颗星 ⭐，让更多家长知道它。',note:'给大人看 · 需要 GitHub 账号 · 请按住按钮',go:'⭐ 点星',later:'以后',done:'已经点过了',thanks:'谢谢！💛'}};
 const SKEY='schitalochka_star';let starSt={done:false,last:0};try{Object.assign(starSt,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 const saveStar=()=>{try{localStorage.setItem(SKEY,JSON.stringify(starSt))}catch(e){}};
 let justPlayed=false,toast=null;
@@ -1941,7 +2057,7 @@ $('#homeBtn').onclick=()=>{sfx.pop();goMap(false)};
 $('#owl').onclick=()=>{if(cur.prompt)say(cur.prompt)};
 function voicePanel(){
   const ov=$('#overlay');
-  const NAMES={ru:'русский',kk:'казахский',en:'английский'},REC={ru:'«Светлана»',kk:'«Айгуль»',en:'«Ava»'};
+  const NAMES={ru:'русский',kk:'казахский',en:'английский',zh:'китайский'},REC={ru:'«Светлана»',kk:'«Айгуль»',en:'«Ava»',zh:'«Сяосяо»'};
   const ctl=(key,val,lbl)=>`<div class="ctl"><b>${lbl}</b><button data-k="${key}" data-d="-0.05">−</button><span>${Math.round(val*100)}%</span><button data-k="${key}" data-d="0.05">+</button></div>`;
   const render=()=>{
     const vs=ruVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)),rec=recOn();
@@ -1998,7 +2114,15 @@ const INST={
     mac:['In Safari, open the “File” menu.','Choose “Add to Dock”. The kitty appears in the Dock and Launchpad.'],
     android:['Open the browser menu ⋮.','Choose “Add to Home screen” or “Install app”.'],
     other:['Open the game in Chrome or Edge and press this button there.','Or drag the page address onto the desktop to get a plain link shortcut.'],
-    tip:'After the first start, wait for the green ✓ on the language flag — then the game works without internet too.',ok:'Got it'}};
+    tip:'After the first start, wait for the green ✓ on the language flag — then the game works without internet too.',ok:'Got it'},
+  zh:{btn:'快捷方式',title:'把游戏安装成应用',ask:'在浏览器窗口里点“安装”。',
+    ios:['点 Safari 里的 {share} “分享”按钮。','选择 {plus} “添加到主屏幕”。','点“添加”。主屏幕上就会出现窗户里的小猫。'],
+    ios26:['点右下角箭头指着的 {more}。','点 {share} “分享”。','选择 {plus} “添加到主屏幕”（看不到就往下滑），再点“添加”。'],
+    iosOther:'在 iPhone 和 iPad 上只能用 Safari 添加快捷方式。请在 Safari 里打开这个页面，再点一次这个按钮。',
+    mac:['在 Safari 菜单里选择“文件”。','点“添加到程序坞”。小猫会出现在程序坞和启动台里。'],
+    android:['打开浏览器菜单 ⋮。','选择“添加到主屏幕”或“安装应用”。'],
+    other:['用 Chrome 或 Edge 打开游戏，在那里点这个按钮。','或者把网页地址拖到桌面上，做成一个普通的链接。'],
+    tip:'第一次打开以后，等语言旗帜上出现绿色的 ✓，游戏不联网也能玩。',ok:'知道了'}};
 const ICON={share:'<span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#2d8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></span>',
   more:'<span class="k" style="font-size:18px;letter-spacing:1px">•••</span>',
   plus:'<span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>'};
