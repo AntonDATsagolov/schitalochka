@@ -195,6 +195,13 @@ body.storyon .grass,body.storyon .cloudbg{display:none}
 
 #map #levels,#map .maphead,#map .langs{transition:opacity .6s}
 #map.storyview #levels,#map.storyview .maphead,#map.storyview .langs{opacity:.06;pointer-events:none}
+body.taleon #storyBg{opacity:1!important}
+body.taleon .screen.active{opacity:0;pointer-events:none;transition:opacity .6s}
+#tale{position:fixed;inset:0;z-index:50;pointer-events:none}
+#tale .tbtn{position:absolute;pointer-events:auto;width:13vmin;height:13vmin;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:6vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#3a2a55}
+#tale .tbtn b{font-size:3vmin;color:#a45cff}
+#taleClose{right:3vmin;top:3vmin}#taleAgain{left:3vmin;top:3vmin}#talePrev{left:3vmin;bottom:4vmin}#taleNext{right:3vmin;bottom:4vmin}
+#tale .tbtn[hidden]{display:none}
 .vpanel{background:#fff;border-radius:4vmin;padding:4vmin;width:min(92vw,640px);max-height:88vh;overflow:auto;font-size:16px;user-select:auto}
 .vpanel h3{margin:0 0 12px;font-size:20px}
 .vpanel .vl{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
@@ -458,6 +465,7 @@ body.storyon .grass,body.storyon .cloudbg{display:none}
 </head>
 <body>
 <canvas id="storyBg"></canvas>
+<div id="tale" hidden><button id="taleClose" class="tbtn">✕</button><button id="talePrev" class="tbtn">◀</button><button id="taleAgain" class="tbtn">📖<b id="taleDay"></b></button><button id="taleNext" class="tbtn">▶</button></div>
 <div class="grass"></div>
 <div class="cloudbg" style="top:6vh;animation-duration:70s;animation-delay:-20s">☁️</div>
 <div class="cloudbg" style="top:22vh;animation-duration:95s;animation-delay:-60s;font-size:10vmin">☁️</div>
@@ -986,8 +994,8 @@ const hasVoice=code=>Object.keys(window.VOICE||{}).some(k=>k.startsWith(code+'|'
    so a faster voice gets shorter pauses too */
 const gapAfter=t=>/[?!？！]$/.test(t)?420:340;
 /* split into short phrases and speak them with small pauses: sounds calmer and more natural */
-function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?。！？]+[.!?。！？]*/g).map(t=>t.trim()).filter(Boolean)}
-function say(text,cb){
+function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?。！？]+[.!?。！？]*/g).map(t=>t.trim()).filter(t=>/[\p{L}\p{N}]/u.test(t))}
+function say(text,cb,onPart){
   const id=++sayId,owl=$('#owl');
   let done=false;
   const fin=()=>{if(done)return;done=true;if(id===sayId){owl.classList.remove('talk');petTalk(false);cb&&cb()}};
@@ -998,7 +1006,7 @@ function say(text,cb){
   (function next(){
     if(id!==sayId)return;
     if(i>=parts.length){fin();return}
-    const t=parts[i++];
+    const t=parts[i++];onPart&&onPart(i-1);
     const src=recOn()&&audioFor(t);
     if(src){
       let ended=false;
@@ -1252,8 +1260,14 @@ function renderPet(){
   if(talkPet)talkPet.set({...look,headDist:1.35,pitch:.05});
   const key=JSON.stringify(look);
   if(window.Story&&window.Pet3D&&key!==storyCatKey){storyCatKey=key;Story.setCat(Pet3D.shot({...look,yaw:-.55,pitch:.05,dist:4.2},240,280),look.girl)}
+  if(window.Story&&window.Pet3D&&!famDone){famDone=true;const f=(o)=>Pet3D.shot({yaw:.5,pitch:.05,dist:4.2,stage:9,charms:[],...o},240,280);
+    Story.setFamily({mom:f({girl:true,fur:FAM.mom,wear:{neck:{id:'kerchief',tier:2}}}),dad:f({fur:FAM.dad,wear:{eyes:{id:'glasses',tier:1}}}),
+      gran:f({girl:true,fur:FAM.gran,wear:{eyes:{id:'glasses',tier:3},neck:{id:'scarf2',tier:3}}}),push:f({stage:2,fur:FAM.push,wear:{}})})}
 }
-let storyCatKey='';
+let storyCatKey='',famDone=false;
+/* the cat's family in the story: mum, dad, granny Mura and little brother Pushok */
+const FAM={mom:{body:'#b9c1d9',body2:'#e6eaf5',stripe:'#8f98b8',iris:'#3f9f60',p1:'#8f98b8',p2:'#6d7598'},dad:{body:'#b07a52',body2:'#e3c19e',stripe:'#7a4f30',iris:'#c9a227'},
+  gran:{body:'#eeeae4',body2:'#ffffff',stripe:'#c9c2b8',iris:'#6a8fd0',p1:'#d9d2c8',p2:'#b8b0a5'},push:{body:'#c9cbd8',body2:'#eef0f7',stripe:'#a6a9bd',iris:'#4a90e2'}};
 let heroPet=null,talkPet=null;
 /* the cat moves its mouth while the voice speaks */
 function petTalk(on){[talkPet,heroPet,petMini].forEach(v=>v&&v.set({talk:on}))}
@@ -1340,17 +1354,39 @@ function dailyPool(){return unlocked(24)?['mind+','mind-','mindTen','mindHouse',
 /* ---------- navigation ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
   if(window.Story){Story.run(id!=='start',id==='game');document.body.classList.toggle('storyon',id!=='start')}}
-/* the day's piece of the story, told by the cat */
-const storyLine=()=>window.Story?Story.text(S.code,petSt.g==='girl'):'';
-function tellStory(){const b=$('#storyBtn'),m=$('#map');b&&b.classList.add('talk');m.classList.add('storyview');
-  const end=()=>{b&&b.classList.remove('talk');setTimeout(()=>m.classList.remove('storyview'),1500)};say(storyLine(),end);clearTimeout(tellStory.t);tellStory.t=setTimeout(()=>m.classList.remove('storyview'),16000)}
+/* the day's story: about two minutes of voice, the pictures change with it */
+const TALE={};
+const taleOf=lang=>TALE[lang]?Promise.resolve(TALE[lang]):fetch('tale/'+lang+'.json').then(r=>r.ok?r.json():null).then(j=>TALE[lang]=j).catch(()=>null);
+let taleD=0;
+async function tellStory(d){
+  if(!window.Story)return;
+  const max=Story.day();d=Math.max(1,Math.min(max,d||max));taleD=d;
+  const ui=$('#tale');document.body.classList.add('taleon');ui.hidden=false;
+  $('#taleDay').textContent=d;$('#talePrev').hidden=d<=1;$('#taleNext').hidden=d>=max;
+  const [j]=await Promise.all([taleOf(S.code),Story.load()]);
+  if(taleD!==d||!document.body.classList.contains('taleon'))return;
+  Story.show(d,0);
+  if(!j){closeStory();return}
+  const D=j.days[d-1],text=(petSt.g==='girl'?D.g:D.b).join(' ');
+  /* each phrase belongs to one of the six pictures, by how far into the text it is */
+  const ph=phrases(text),tot=ph.reduce((a,p)=>a+p.length,0)||1;let acc=0;
+  const fr=ph.map(p=>{const f=Math.min(5,Math.floor(acc/tot*6));acc+=p.length;return f});
+  let cur=0;$('#storyBtn').classList.add('talk');
+  say(text,()=>{$('#storyBtn').classList.remove('talk');later(closeStory,2500)},i=>{if(taleD===d&&fr[i]!==cur){cur=fr[i];Story.show(d,cur)}});
+}
+function closeStory(){
+  if(!document.body.classList.contains('taleon'))return;
+  sayId++;player.onended=player.onerror=null;player.pause();if(window.speechSynthesis)speechSynthesis.cancel();
+  taleD=0;document.body.classList.remove('taleon');$('#tale').hidden=true;$('#storyBtn').classList.remove('talk');$('#owl').classList.remove('talk');petTalk(false);
+  if(window.Story)Story.idle();
+}
 let lastBubble=null;
 function goMap(greet){
   sess++;sayId++;player.onended=player.onerror=null;player.pause();if(window.speechSynthesis)speechSynthesis.cancel();
   $('#overlay').classList.remove('on');
   const fromGame=$('#game').classList.contains('active');
   const freshDay=window.Story&&Story.advance();
-  $('#map').classList.remove('storyview');
+  $('#map').classList.remove('storyview');if(document.body.classList.contains('taleon'))closeStory();
   renderMap();renderChar();renderPet();renderHearts();show('map');
   if(window.Story)$('#storyDay').textContent=Story.day();
   syncMe();
@@ -1962,7 +1998,7 @@ function allPhrases(){
   for(let a=11;a<=18;a++)for(let b=a-9;b<=9;b++)add(S.eqOk(a,b,false),S.eqAsk(a,b,false));
   S.ranks.forEach(r=>add(S.rankUp(r),S.charNow(r)));
   add(...S.petThanks,S.tired,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
-  if(window.Story)add(...Story.allTexts(code));
+  if(window.TALE_ALL&&TALE_ALL[code])add(...TALE_ALL[code]);
   add(S.myCode,S.friendAdd,S.friendOk,S.friendWait,S.friendBad,S.friendNone,S.friendLook,S.friendOff,S.friendAsk);
   ['boy','girl'].forEach(g=>{const G=GENDERED[code][g];add(...[G.greet,G.sample1,G.tired,G.note,G.charHelp].filter(Boolean));if(code==='ru'){add(...G.petThanks,G.charmNew,G.newWear,G.rankMore);G.ranks.forEach(r=>add(G.rankUp(r),S.charNow(r)))}});
   const seen=new Set();
@@ -2156,7 +2192,9 @@ $('#installBtn').onclick=async()=>{sfx.pop();
   installHelp()};
 showInstallBtn();
 $('#mapOwl').onclick=openPet;
-if(window.Story){Story.mount($('#storyBg'));$('#storyBtn').onclick=tellStory}
+if(window.Story){Story.mount($('#storyBg'));$('#storyBtn').onclick=()=>{sfx.pop();tellStory()};
+  $('#taleClose').onclick=()=>{sfx.pop();closeStory()};$('#talePrev').onclick=()=>{sfx.pop();tellStory(taleD-1)};$('#taleNext').onclick=()=>{sfx.pop();tellStory(taleD+1)};
+  $('#taleAgain').onclick=()=>{sfx.pop();tellStory(taleD)}}
 if(API){$('#friendsBtn').hidden=false;$('#friendsBtn').onclick=()=>{sfx.pop();openFriends()}}
 renderPet();
 </script>

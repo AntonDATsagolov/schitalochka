@@ -7,7 +7,7 @@
      view.burst(spin)   jump with a spin;  view.wave()  wave a paw
      view.v             live parameters: timeScale, glow, dist, yaw, pitch, auto, focus ('body' | 'head')
      view.destroy()
-   Pet3D.shot(look, w, h) -> a still picture (data URL), for lists of friends.                               */
+   Pet3D.shot(look, w, h) -> a still picture (data URL), for lists of friends; look.fur recolours the cat.                               */
 (function () {
   const M4 = {
     id() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
@@ -122,8 +122,14 @@
     watch: { slot: 'wrist', tiers: [['#2b2340'], ['#3d8bff'], ['#ffc93c']] }
   };
 
+  /* another cat's colours (the story's family): v.fur = {body, body2, stripe, iris, p1, p2} as '#rrggbb' */
+  const furs = {};
+  function furOf(v) {
+    const key = JSON.stringify(v.fur) + v.girl; if (furs[key]) return furs[key];
+    const o = Object.assign({}, v.girl ? GIGA : BYTE); for (const k in v.fur) o[k] = hex(v.fur[k]); return furs[key] = o;
+  }
   function cat(v, t) {
-    const K = v.girl ? GIGA : BYTE;
+    const K = v.fur ? furOf(v) : v.girl ? GIGA : BYTE;
     const P = [], st = v.stage, k = Math.min(st, 9), g = k / 9, ch = v.charms || [], wr = v.wear || {};
     const add = (m, c, o) => { P.push(Object.assign({ m, c }, o)); return m; };
     const part = (par, x, y, z, sx, sy, sz, c, rx, ry, rz, o) => {

@@ -1,523 +1,10 @@
-/* Страна знаний: a 100-day story that plays behind the map.
-   One short looping scene per day; the days add up to one journey of the cat
-   (Byte or Giga) and its friends against the Muddle, then home, then round again.
-   Story.text(lang, girl) gives the day's line; the game voices it.            */
+/* Страна знаний: the 100-day story "How the cat brought the light back to the village".
+   Every day has six pictures (tale/frames.json, built from design/narrative/frames.txt).
+   Behind the map the day's first picture plays quietly; when the story is told, the
+   pictures change with the voice (Story.show(day, i)). The texts are in tale/<lang>.json. */
 (function () {
   'use strict';
   const OL = '#3a2a55';
-  const NAMES = { ru: ['Байт', 'Гига'], kk: ['Байт', 'Гига'], en: ['Byte', 'Giga'], zh: ['拜特', '吉加'] };
-
-  /* ---------- the 100 days: biome | event | prop | friends | flags ---------- */
-  const DAYS = `home|window|||
-home|intro|||
-home|find|crystal||
-meadow|walk|||
-meadow|solve|water||
-meadow|find|book||
-forest|walk|||
-forest|meet||h|
-forest|solve|log|h|
-forest|rest||h|night
-forest|find|crystal|h|
-forest|solve|rock|h|
-snow|walk|||wave
-snow|walk|||
-blizzard|walk|||
-snow|solve|ice||
-snow|find|abacus||cave
-snow|rest|||night aurora
-snow|solve|water||
-blizzard|walk|||glow
-snow|find|crystal||
-snow|slide|||
-beach|walk|||
-beach|solve|order||
-sea|sail|||
-seastorm|sail|||
-island|walk|||
-island|find|bottle||
-island|meet||t|
-island|find|scroll|t|
-island|solve|order|t|
-island|rest||t|night
-island|solve|order||
-island|meet||b|
-island|find|crystal|tb|
-sea|sail||b|
-rain|walk||b|
-rain|solve|water|b|
-rain|solve|tornado|b|
-rain|solve|tornado|b|
-meadow|walk||b|rainbow
-meadow|find|crystal|b|rainbow
-rain|solve|water|b|
-rain|rest||b|night
-rain|solve|tornado|b|
-meadow|walk||b|
-jungle|walk|||
-jungle|solve|vines||
-jungle|walk|||
-jungle|solve|water||
-jungle|walk|||temple
-ruins|solve|gate||
-ruins|find|tablet||
-jungle|rest|||night
-jungle|solve|order||
-jungle|find|crystal||waterfall
-jungle|walk|||
-desert|walk|||
-desert|solve|dune||
-sandstorm|walk|||
-desert|walk|||oasis
-desert|rest|||night
-desert|walk|||pyramids
-desert|solve|gate||pyramids
-desert|find|scroll||pyramids
-desert|walk|||
-desert|solve|order||
-desert|find|crystal||
-city|walk|||
-city|meet||r|
-city|find|chip|r|
-city|solve|gate|r|
-city|find|panel|r|
-city|solve|order|r|
-city|rest||r|night
-city|solve|order|r|
-city|fly||r|
-space|fly||r|
-meadow|walk||r|
-forest|meet||rh|
-beach|meet||rht|
-meadow|meet||rhtb|
-muddle|walk||rhtb|
-muddle|solve|gate|rhtb|
-muddle|solve|tornado|rhtb|
-muddle|solve|order|rhtb|
-muddle|rest||rhtb|night
-muddle|solve|ice|rhtb|
-muddle|solve|vines|rhtb|
-muddle|walk||rhtb|shield
-muddle|find|crystals|rhtb|
-muddle|walk||rhtb|tower
-muddle|boss||rhtb|b1
-muddle|boss||rhtb|b2
-muddle|boss|||b3
-muddle|boss||rhtb|b4
-muddle|boss||rhtb|b5
-meadow|win||rhtb|rainbow
-home|find|star|rhtb|
-home|home||rhtb|`.split('\n').map(l => { const [b, e, p, f, fl] = l.split('|'); return { b, e, p, f: f || '', fl: (fl || '').split(' ').filter(Boolean) }; });
-
-  /* ---------- the day's line, {n} is the cat's name ---------- */
-  const T = {
-    ru: [
-      'Это Страна знаний. Здесь живёт {n}. Сегодня начинается большое путешествие!',
-      'Ой! Прилетела серая туча Путаница. Она перепутала все числа!',
-      '{n} находит первый кристалл знаний. Чем больше знаешь, тем ты сильнее!',
-      '{n} собирает рюкзак и отправляется в путь. До свидания, домик!',
-      'На пути ручей. {n} считает камушки: один, два, три — и переходит!',
-      'В траве лежит старая книга. {n} читает её и узнаёт много нового.',
-      '{n} входит в лес. Деревья такие высокие!',
-      'В лесу живёт ёжик Колючка. Теперь они друзья!',
-      'Большое бревно на дороге. {n} и Колючка сдвигают его вместе.',
-      'Ночь. Друзья сидят у костра и считают звёзды.',
-      'За кустами светится кристалл знаний. Ещё один!',
-      'Камень загородил тропинку. Знания помогают найти дорогу.',
-      'Впереди горы. Колючка машет лапкой, а {n} идёт дальше без друзей.',
-      'Становится холодно. Падает первый снег.',
-      'Началась метель! {n} идёт вперёд шаг за шагом.',
-      'Ледяная стена! {n} вспоминает знания, и лёд тает от тёплого света.',
-      'В ледяной пещере — древние счёты. Это древнее знание!',
-      'Ночью в небе северное сияние. {n} отдыхает и мечтает.',
-      'Над пропастью нет моста. {n} строит мост из чисел.',
-      'Метель всё сильнее. Но знания греют лучше шарфа!',
-      'На вершине горы сверкает кристалл знаний.',
-      '{n} катится с горы на санках. Ух, как весело!',
-      'Внизу море. Волны шумят: ш-ш-ш.',
-      '{n} строит плот. Нужно ровно пять брёвен.',
-      'Плот плывёт по морю. Вокруг только вода.',
-      'Буря на море! {n} крепко держится.',
-      'Волна выносит плот на необитаемый остров.',
-      'На песке лежит бутылка с запиской. В ней загадка!',
-      'На острове живёт мудрая Черепаха. Она знает древние тайны.',
-      'Черепаха дарит старинный свиток со знаниями.',
-      '{n} считает кокосы, чтобы хватило всем.',
-      'Ночью Черепаха рассказывает про звёзды.',
-      'Из ракушек {n} выкладывает на песке большие числа.',
-      'Прилетела птичка Чирик. Она видела Путаницу!',
-      'Под пальмой спрятан кристалл знаний.',
-      'Чирик показывает дорогу, и плот плывёт дальше.',
-      'Небо темнеет. Начинается дождь.',
-      'Лужи повсюду! {n} прыгает по камушкам: один, два, три.',
-      'Ой, смерч! Он крутится и гудит.',
-      '{n} считает вслух, и смерч становится всё меньше.',
-      'Дождь закончился. На небе радуга!',
-      'Там, где кончается радуга, — кристалл знаний.',
-      'Речка разлилась. {n} строит мостик.',
-      'Под большим листом сухо и тепло. Спокойной ночи!',
-      'Ещё смерч! Чирик и {n} считают вместе.',
-      'Тучи уходят. Чирик улетает на разведку.',
-      'Начинаются джунгли. Здесь жарко и шумно.',
-      'Лианы перепутались. {n} распутывает их одну за другой.',
-      '{n} идёт по джунглям без друзей. Но знания всегда рядом.',
-      'Через реку можно перейти по камням. Только по порядку!',
-      'В джунглях стоит древний храм.',
-      'На двери храма загадка из чисел. {n} её решает!',
-      'Внутри — каменная табличка. Древние люди тоже умели считать!',
-      'Ночь в джунглях. Светлячки танцуют.',
-      'Обезьянки перепутали бананы. {n} раскладывает их по порядку.',
-      'Водопад, а за ним — кристалл знаний.',
-      '{n} выходит из джунглей. Впереди песок.',
-      'Пустыня. Солнце жаркое, песок горячий.',
-      'Огромная дюна. {n} поднимается шаг за шагом.',
-      'Песчаная буря! {n} закрывает глаза и считает до десяти.',
-      'Оазис! Здесь вода и тень.',
-      'Ночью {n} находит дорогу по звёздам.',
-      'Пирамиды! Их построили древние мастера.',
-      'Чтобы открыть пирамиду, нужно сложить фигуры.',
-      'В пирамиде — древняя карта к замку Путаницы.',
-      '{n} идёт по карте. Путь далёкий, но {n} не сдаётся.',
-      'Мираж! Знания помогают понять, что правда, а что нет.',
-      'Под песком спрятан кристалл знаний.',
-      'Вдали огни. Это Город технологий!',
-      'Здесь живёт робот Бип. Бип-бип, привет!',
-      'Бип показывает компьютер. Он тоже умеет считать!',
-      'Дверь с кодом. {n} набирает правильные цифры.',
-      'Солнечные батареи дают свет. Это современное знание.',
-      'Роботы-помощники запутались. {n} и Бип их чинят.',
-      'Ночной город светится, как ёлка.',
-      'Бип строит ракету. Нужно десять деталей.',
-      'Три, два, один — пуск! Ракета взлетает!',
-      'Из космоса видно: Путаница прячется в замке.',
-      'Ракета приземляется. Пора собирать друзей!',
-      'Колючка снова с нами! Ура!',
-      'Черепаха приплывает на помощь.',
-      'Чирик прилетает последней. Вся команда вместе!',
-      'Друзья идут к замку Путаницы.',
-      'Ворота замка заперты. Друзья вместе подбирают код.',
-      'Путаница посылает смерчи. Друзья держатся вместе.',
-      'Мост из перепутанных чисел. Друзья ставят их по порядку.',
-      'Последняя ночь перед битвой. Друзья не боятся.',
-      'Ледяная стена. Её растопит тёплый свет знаний.',
-      'Колючие кусты. Колючка знает, как пройти!',
-      'Песчаная буря в замке! Бип включает защитный купол.',
-      'Все кристаллы собраны! Они светятся ярко-ярко.',
-      'Друзья поднимаются на самую высокую башню.',
-      'Вот она — Путаница! Огромная серая туча.',
-      'Путаница бросает перепутанные числа. Друзья возвращают их на место.',
-      'Путаница очень сильная. Одному с ней не справиться!',
-      'Все вместе! Колючка, Чирик, Черепаха, Бип и {n}!',
-      'Сила знаний и дружбы! Путаница тает!',
-      'Путаница исчезла! Все числа снова стоят по порядку.',
-      '{n} получает самое главное знание — Звезду знаний!',
-      '{n} возвращается домой и машет из окошка. До новых приключений!'],
-    kk: [
-      'Бұл — Білім елі. Мұнда {n} тұрады. Бүгін үлкен саяхат басталады!',
-      'Ой! Сұр бұлт Шатастырғыш ұшып келді. Ол барлық сандарды шатастырды!',
-      '{n} алғашқы білім кристалын табады. Көп білсең, күшті боласың!',
-      '{n} сөмкесін жинап, жолға шығады. Сау бол, үйшік!',
-      'Жолда бұлақ бар. {n} тастарды санайды: бір, екі, үш — және өтіп кетеді!',
-      'Шөптің арасында ескі кітап жатыр. {n} оны оқып, көп жаңа нәрсе біледі.',
-      '{n} орманға кіреді. Ағаштар қандай биік!',
-      'Орманда Тікен деген кірпі тұрады. Енді олар дос!',
-      'Жолда үлкен бөрене жатыр. {n} мен Тікен оны бірге жылжытады.',
-      'Түн. Достар от басында отырып, жұлдыздарды санайды.',
-      'Бұталардың артында білім кристалы жарқырайды. Тағы біреуі!',
-      'Тас соқпақты жауып тұр. Білім жол табуға көмектеседі.',
-      'Алда таулар. Тікен қол бұлғайды, ал {n} әрі қарай жалғыз барады.',
-      'Күн суып барады. Алғашқы қар жауады.',
-      'Боран басталды! {n} алға қадам басып барады.',
-      'Мұз қабырға! {n} білімін еске алады, мұз жылы жарықтан ериді.',
-      'Мұз үңгірде ежелгі есепшот тұр. Бұл — ежелгі білім!',
-      'Түнде аспанда солтүстік шұғыласы. {n} демалып, армандайды.',
-      'Құздың үстінде көпір жоқ. {n} сандардан көпір салады.',
-      'Боран күшейіп барады. Бірақ білім шарфтан да жақсы жылытады!',
-      'Таудың басында білім кристалы жарқырайды.',
-      '{n} таудан шанамен сырғанайды. Қандай қызық!',
-      'Төменде теңіз. Толқындар шуылдайды: ш-ш-ш.',
-      '{n} сал жасайды. Дәл бес бөрене керек.',
-      'Сал теңізде жүзіп келеді. Айнала тек су.',
-      'Теңізде дауыл! {n} мықтап ұстап тұр.',
-      'Толқын салды елсіз аралға шығарады.',
-      'Құмда хаты бар бөтелке жатыр. Ішінде жұмбақ бар!',
-      'Аралда дана Тасбақа тұрады. Ол ежелгі құпияларды біледі.',
-      'Тасбақа білімі бар көне орама сыйлайды.',
-      '{n} бәріне жетсін деп кокостарды санайды.',
-      'Түнде Тасбақа жұлдыздар туралы әңгімелейді.',
-      '{n} құмға қабыршақтардан үлкен сандар салады.',
-      'Шиқ деген торғай ұшып келді. Ол Шатастырғышты көрген!',
-      'Пальманың астында білім кристалы жасырылған.',
-      'Шиқ жол көрсетеді, сал әрі қарай жүзеді.',
-      'Аспан қараяды. Жаңбыр басталады.',
-      'Барлық жерде шалшық! {n} тастардан секіреді: бір, екі, үш.',
-      'Ой, құйын! Ол айналып, гуілдейді.',
-      '{n} дауыстап санайды, құйын кішірейіп барады.',
-      'Жаңбыр тоқтады. Аспанда кемпірқосақ!',
-      'Кемпірқосақтың соңында білім кристалы жатыр.',
-      'Өзен тасыды. {n} кішкентай көпір салады.',
-      'Үлкен жапырақтың астында құрғақ әрі жылы. Тыныш түн!',
-      'Тағы құйын! Шиқ пен {n} бірге санайды.',
-      'Бұлттар кетеді. Шиқ барлауға ұшады.',
-      'Джунгли басталады. Мұнда ыстық әрі шулы.',
-      'Лианалар шатасып қалды. {n} оларды бірінен соң бірін шешеді.',
-      '{n} джунглиде жалғыз келеді. Бірақ білім әрдайым қасында.',
-      'Өзеннен тастармен өтуге болады. Тек ретімен!',
-      'Джунглиде ежелгі ғибадатхана тұр.',
-      'Ғибадатхана есігінде сан жұмбағы бар. {n} оны шешеді!',
-      'Ішінде тас тақта бар. Ежелгі адамдар да санай білген!',
-      'Джунглидегі түн. Жарқырауық қоңыздар билейді.',
-      'Маймылдар банандарды шатастырды. {n} оларды ретімен қояды.',
-      'Сарқырама, ал оның артында — білім кристалы.',
-      '{n} джунглиден шығады. Алда құм.',
-      'Шөл дала. Күн ыстық, құм қызу.',
-      'Үлкен бархан. {n} қадам басып көтеріледі.',
-      'Құмды дауыл! {n} көзін жұмып, онға дейін санайды.',
-      'Оазис! Мұнда су мен көлеңке бар.',
-      'Түнде {n} жолды жұлдыздар арқылы табады.',
-      'Пирамидалар! Оларды ежелгі шеберлер салған.',
-      'Пирамиданы ашу үшін пішіндерді құрастыру керек.',
-      'Пирамидада Шатастырғыштың қамалына апаратын көне карта бар.',
-      '{n} карта бойынша жүреді. Жол алыс, бірақ {n} берілмейді.',
-      'Сағым! Білім не шын, не жалған екенін түсінуге көмектеседі.',
-      'Құмның астында білім кристалы жасырылған.',
-      'Алыста оттар. Бұл — Технологиялар қаласы!',
-      'Мұнда Бип деген робот тұрады. Бип-бип, сәлем!',
-      'Бип компьютерді көрсетеді. Ол да санай алады!',
-      'Кодты есік. {n} дұрыс цифрларды тереді.',
-      'Күн батареялары жарық береді. Бұл — заманауи білім.',
-      'Көмекші роботтар шатасып қалды. {n} мен Бип оларды жөндейді.',
-      'Түнгі қала шыршадай жарқырайды.',
-      'Бип зымыран жасайды. Он бөлшек керек.',
-      'Үш, екі, бір — ұш! Зымыран көтеріледі!',
-      'Ғарыштан көрінеді: Шатастырғыш қамалда жасырынып жатыр.',
-      'Зымыран жерге қонады. Достарды жинайтын уақыт!',
-      'Тікен қайтадан бізбен! Жасасын!',
-      'Тасбақа көмекке жүзіп келеді.',
-      'Шиқ ең соңында ұшып келеді. Бүкіл команда бірге!',
-      'Достар Шатастырғыштың қамалына барады.',
-      'Қамал қақпасы жабық. Достар бірге кодты табады.',
-      'Шатастырғыш құйындар жібереді. Достар бірге ұстасады.',
-      'Шатасқан сандардан жасалған көпір. Достар оларды ретімен қояды.',
-      'Шайқас алдындағы соңғы түн. Достар қорықпайды.',
-      'Мұз қабырға. Оны білімнің жылы жарығы ерітеді.',
-      'Тікенді бұталар. Тікен қалай өтуді біледі!',
-      'Қамалда құмды дауыл! Бип қорғаныш күмбезін қосады.',
-      'Барлық кристалдар жиналды! Олар жарқырап тұр.',
-      'Достар ең биік мұнараға көтеріледі.',
-      'Міне, Шатастырғыш! Үлкен сұр бұлт.',
-      'Шатастырғыш шатасқан сандарды лақтырады. Достар оларды орнына қояды.',
-      'Шатастырғыш өте күшті. Жалғыз оны жеңу мүмкін емес!',
-      'Бәрі бірге! Тікен, Шиқ, Тасбақа, Бип және {n}!',
-      'Білім мен достықтың күші! Шатастырғыш еріп барады!',
-      'Шатастырғыш жоғалды! Барлық сандар қайтадан ретімен тұр.',
-      '{n} ең басты білімді — Білім жұлдызын алады!',
-      '{n} үйге оралып, терезеден қол бұлғайды. Жаңа шытырман оқиғаларға дейін!'],
-    en: [
-      'This is the Land of Knowledge. {n} lives here. Today a big journey begins!',
-      'Oh no! A grey cloud called the Muddle flew in. It mixed up all the numbers!',
-      '{n} finds the first knowledge crystal. The more you know, the stronger you are!',
-      '{n} packs a backpack and sets off. Goodbye, little house!',
-      'A stream is in the way. {n} counts the stones: one, two, three — and crosses!',
-      'An old book lies in the grass. {n} reads it and learns lots of new things.',
-      '{n} walks into the forest. The trees are so tall!',
-      'Prickle the hedgehog lives in the forest. Now they are friends!',
-      'A big log blocks the road. {n} and Prickle push it away together.',
-      'Night. The friends sit by the fire and count the stars.',
-      'A knowledge crystal glows behind the bushes. One more!',
-      'A rock blocks the path. Knowledge helps to find the way.',
-      'Mountains ahead. Prickle waves goodbye, and {n} goes on alone.',
-      'It is getting cold. The first snow is falling.',
-      'A blizzard! {n} walks on, step by step.',
-      'An ice wall! {n} remembers everything learned, and the ice melts in a warm light.',
-      'In an ice cave there is an ancient abacus. This is ancient knowledge!',
-      'At night the northern lights shine. {n} rests and dreams.',
-      'There is no bridge over the gap. {n} builds a bridge of numbers.',
-      'The blizzard gets stronger. But knowledge keeps you warmer than a scarf!',
-      'A knowledge crystal sparkles on the mountain top.',
-      '{n} slides down the mountain on a sled. Wheee!',
-      'Below is the sea. The waves go shhh.',
-      '{n} builds a raft. It needs exactly five logs.',
-      'The raft sails on the sea. There is only water all around.',
-      'A storm at sea! {n} holds on tight.',
-      'A wave carries the raft to a desert island.',
-      'A bottle with a note lies on the sand. There is a riddle inside!',
-      'A wise Turtle lives on the island. She knows ancient secrets.',
-      'The Turtle gives an old scroll full of knowledge.',
-      '{n} counts the coconuts so there are enough for everyone.',
-      'At night the Turtle tells stories about the stars.',
-      '{n} makes big numbers out of shells on the sand.',
-      'Chirp the bird flies in. She has seen the Muddle!',
-      'A knowledge crystal is hidden under a palm tree.',
-      'Chirp shows the way, and the raft sails on.',
-      'The sky gets dark. The rain begins.',
-      'Puddles everywhere! {n} hops on the stones: one, two, three.',
-      'Oh, a tornado! It spins and roars.',
-      '{n} counts out loud, and the tornado gets smaller and smaller.',
-      'The rain has stopped. There is a rainbow!',
-      'At the end of the rainbow there is a knowledge crystal.',
-      'The river has flooded. {n} builds a little bridge.',
-      'Under a big leaf it is dry and warm. Good night!',
-      'Another tornado! Chirp and {n} count together.',
-      'The clouds go away. Chirp flies off to scout.',
-      'The jungle begins. It is hot and noisy here.',
-      'The vines are tangled. {n} untangles them one by one.',
-      '{n} walks through the jungle alone. But knowledge is always there.',
-      'You can cross the river on the stones. But only in order!',
-      'An ancient temple stands in the jungle.',
-      'There is a number riddle on the temple door. {n} solves it!',
-      'Inside is a stone tablet. People long ago could count too!',
-      'Night in the jungle. The fireflies dance.',
-      'The monkeys mixed up the bananas. {n} puts them in order.',
-      'A waterfall, and behind it a knowledge crystal.',
-      '{n} comes out of the jungle. Sand is ahead.',
-      'The desert. The sun is hot, and so is the sand.',
-      'A huge dune. {n} climbs it step by step.',
-      'A sandstorm! {n} closes both eyes and counts to ten.',
-      'An oasis! There is water and shade here.',
-      'At night {n} finds the way by the stars.',
-      'Pyramids! Ancient builders made them.',
-      'To open the pyramid, the shapes must fit together.',
-      'Inside the pyramid is an old map to the Muddle\'s castle.',
-      '{n} follows the map. The road is long, but {n} never gives up.',
-      'A mirage! Knowledge helps to tell what is real.',
-      'A knowledge crystal is hidden under the sand.',
-      'Lights in the distance. It is the City of Technology!',
-      'Beep the robot lives here. Beep-beep, hello!',
-      'Beep shows a computer. It can count too!',
-      'A door with a code. {n} types the right digits.',
-      'Solar panels make light. This is modern knowledge.',
-      'The helper robots got muddled. {n} and Beep fix them.',
-      'The city shines at night like a holiday tree.',
-      'Beep builds a rocket. It needs ten parts.',
-      'Three, two, one — lift off! The rocket flies up!',
-      'From space you can see it: the Muddle hides in a castle.',
-      'The rocket lands. Time to gather the friends!',
-      'Prickle is back with us! Hooray!',
-      'The Turtle swims over to help.',
-      'Chirp arrives last. The whole team is together!',
-      'The friends walk to the Muddle\'s castle.',
-      'The castle gate is locked. The friends find the code together.',
-      'The Muddle sends tornadoes. The friends hold together.',
-      'A bridge of mixed-up numbers. The friends put them in order.',
-      'The last night before the big battle. The friends are not afraid.',
-      'An ice wall. The warm light of knowledge melts it.',
-      'Thorny bushes. Prickle knows the way through!',
-      'A sandstorm in the castle! Beep turns on a shield.',
-      'All the crystals are collected! They shine so bright.',
-      'The friends climb the highest tower.',
-      'There it is — the Muddle! A huge grey cloud.',
-      'The Muddle throws mixed-up numbers. The friends put them back in place.',
-      'The Muddle is very strong. Nobody can beat it alone!',
-      'All together! Prickle, Chirp, Turtle, Beep and {n}!',
-      'The power of knowledge and friendship! The Muddle is melting!',
-      'The Muddle is gone! All the numbers are in order again.',
-      '{n} receives the greatest knowledge of all — the Star of Knowledge!',
-      '{n} comes home and waves from the window. See you on the next adventure!'],
-    zh: [
-      '这里是知识王国。{n}住在这里。今天，一场大冒险开始了！',
-      '哎呀！一朵灰色的乱乱云飞来了。它把所有的数字都弄乱了！',
-      '{n}找到了第一颗知识水晶。知道得越多，就越强大！',
-      '{n}背上小书包出发了。再见，小房子！',
-      '路上有一条小溪。{n}数着石头：一，二，三，走过去了！',
-      '草地上有一本旧书。{n}读了它，学到了很多新东西。',
-      '{n}走进了森林。树好高啊！',
-      '森林里住着小刺猬刺刺。现在他们是好朋友了！',
-      '一根大木头挡住了路。{n}和刺刺一起把它推开。',
-      '晚上。好朋友们坐在火堆旁数星星。',
-      '灌木丛后面有一颗知识水晶在发光。又一颗！',
-      '一块大石头挡住了小路。知识帮助我们找到路。',
-      '前面是大山。刺刺挥手说再见，{n}一个人继续往前走。',
-      '天气变冷了。第一场雪下起来了。',
-      '暴风雪来了！{n}一步一步往前走。',
-      '一堵冰墙！{n}想起学过的知识，冰在温暖的光里融化了。',
-      '冰洞里有一个古老的算盘。这是古老的知识！',
-      '晚上，天空中出现了北极光。{n}一边休息一边做美梦。',
-      '悬崖上没有桥。{n}用数字搭了一座桥。',
-      '暴风雪越来越大。可是知识比围巾还要温暖！',
-      '山顶上有一颗知识水晶在闪闪发光。',
-      '{n}坐着雪橇从山上滑下来。哇，真好玩！',
-      '山下是大海。海浪哗哗地响。',
-      '{n}做了一个木筏。正好需要五根木头。',
-      '木筏在海上漂。四周只有水。',
-      '海上起风暴了！{n}紧紧抓住木筏。',
-      '海浪把木筏冲到了一座荒岛上。',
-      '沙滩上有一个装着纸条的瓶子。里面有一个谜语！',
-      '岛上住着智慧的乌龟奶奶。她知道古老的秘密。',
-      '乌龟奶奶送来一卷古老的知识卷轴。',
-      '{n}数一数椰子，让每个人都有。',
-      '晚上，乌龟奶奶讲星星的故事。',
-      '{n}用贝壳在沙滩上摆出大大的数字。',
-      '小鸟啾啾飞来了。她见过乱乱云！',
-      '棕榈树下藏着一颗知识水晶。',
-      '啾啾带路，木筏继续往前漂。',
-      '天变暗了。开始下雨了。',
-      '到处都是水坑！{n}在石头上跳：一，二，三。',
-      '哎呀，龙卷风！它转啊转，呼呼地响。',
-      '{n}大声数数，龙卷风变得越来越小。',
-      '雨停了。天上出现了彩虹！',
-      '彩虹的尽头有一颗知识水晶。',
-      '河水涨起来了。{n}搭了一座小桥。',
-      '大叶子下面又干又暖和。晚安！',
-      '又一个龙卷风！啾啾和{n}一起数数。',
-      '乌云散了。啾啾飞去探路了。',
-      '丛林到了。这里又热又热闹。',
-      '藤蔓缠在一起了。{n}一根一根地解开它们。',
-      '{n}一个人走在丛林里。可是知识一直陪着。',
-      '可以踩着石头过河。但是要按顺序！',
-      '丛林里有一座古老的神庙。',
-      '神庙的门上有一个数字谜语。{n}把它解开了！',
-      '里面有一块石板。很久以前的人们也会数数！',
-      '丛林的夜晚。萤火虫在跳舞。',
-      '小猴子把香蕉弄乱了。{n}把它们按顺序摆好。',
-      '一条瀑布，瀑布后面有一颗知识水晶。',
-      '{n}走出了丛林。前面是沙子。',
-      '沙漠。太阳很热，沙子也很热。',
-      '一座大沙丘。{n}一步一步往上爬。',
-      '沙尘暴！{n}闭上眼睛，数到十。',
-      '绿洲！这里有水，也有阴凉。',
-      '晚上，{n}看着星星找到了路。',
-      '金字塔！是古代的工匠建造的。',
-      '要打开金字塔，得把图形拼在一起。',
-      '金字塔里有一张去乱乱云城堡的古老地图。',
-      '{n}跟着地图走。路很远，可是{n}从不放弃。',
-      '海市蜃楼！知识帮助我们分辨什么是真的。',
-      '沙子下面藏着一颗知识水晶。',
-      '远处有灯光。那是科技城！',
-      '这里住着机器人哔哔。哔哔，你好！',
-      '哔哔给大家看电脑。电脑也会数数！',
-      '一扇有密码的门。{n}输入了正确的数字。',
-      '太阳能板能发电。这是现代的知识。',
-      '小帮手机器人们乱套了。{n}和哔哔把它们修好了。',
-      '晚上的城市像一棵亮闪闪的节日树。',
-      '哔哔在造火箭。需要十个零件。',
-      '三，二，一，发射！火箭飞上天了！',
-      '从太空能看到：乱乱云躲在城堡里。',
-      '火箭降落了。该去找朋友们了！',
-      '刺刺又回来了！太好了！',
-      '乌龟奶奶游过来帮忙。',
-      '啾啾最后一个飞来。整个队伍到齐了！',
-      '好朋友们向乱乱云的城堡走去。',
-      '城堡的大门锁住了。好朋友们一起找出密码。',
-      '乱乱云放出了龙卷风。好朋友们紧紧在一起。',
-      '一座用乱七八糟的数字做成的桥。好朋友们把数字按顺序排好。',
-      '大战前的最后一个晚上。好朋友们一点也不害怕。',
-      '一堵冰墙。知识的温暖光芒会把它融化。',
-      '带刺的灌木丛。刺刺知道怎么过去！',
-      '城堡里刮起了沙尘暴！哔哔打开了保护罩。',
-      '所有的水晶都找齐了！它们闪闪发光。',
-      '好朋友们爬上了最高的塔楼。',
-      '它在那里！乱乱云！一朵巨大的灰色云。',
-      '乱乱云扔出乱七八糟的数字。好朋友们把它们放回原位。',
-      '乱乱云非常强大。一个人可打不过它！',
-      '大家一起来！刺刺，啾啾，乌龟奶奶，哔哔，还有{n}！',
-      '知识和友谊的力量！乱乱云融化了！',
-      '乱乱云不见了！所有的数字又排好了顺序。',
-      '{n}得到了最了不起的知识：知识之星！',
-      '{n}回到家，从小窗户里挥手。下次冒险再见！']
-  };
-
-  /* ---------- how each place looks ---------- */
   const BI = {
     home: { sky: ['#7fc9ff', '#c9ecff', '#eafaff'], g: ['#9ad96f', '#78c357'], far: 'hills', fc: ['#c2ecaa', '#a5de8a'], tree: 'round', sun: 1 },
     meadow: { sky: ['#7fc9ff', '#c9ecff', '#eafaff'], g: ['#9ad96f', '#78c357'], far: 'hills', fc: ['#c2ecaa', '#a5de8a'], tree: 'round', wx: 'petals', sun: 1 },
@@ -573,7 +60,14 @@ home|home||rhtb|`.split('\n').map(l => { const [b, e, p, f, fl] = l.split('|'); 
     W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0); u = Math.min(W, H) / 100; GY = H * .84; parts = []; partKind = '';
   }
-  function setCat(url, girl) { catGirl = !!girl; if (!url) return; const im = new Image(); im.onload = () => { catImg = im; }; im.src = url; }
+  /* cut the empty margins off a picture so it stands on the ground at its real size */
+  function trim(im) {
+    const w = im.width, h = im.height, k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return im; const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(k, -x0, -y0); return o;
+  }
+  function setCat(url, girl) { catGirl = !!girl; if (!url) return; const im = new Image(); im.onload = () => { catImg = trim(im); }; im.src = url; }
   function run(v, d) { on = v; dim = !!d; if (cv) cv.style.opacity = v ? (d ? .45 : 1) : 0; if (v) loop(); }
   function loop() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
   function frame(now) {
@@ -886,121 +380,329 @@ home|home||rhtb|`.split('\n').map(l => { const [b, e, p, f, fl] = l.split('|'); 
     c.restore();
   }
 
-  /* ---------- one frame ---------- */
-  let prevT = 0;
-  function draw(t) {
-    const dt = clamp(t - prevT, 0, .1); prevT = t;
-    const D = DAYS[day() - 1], b = BI[D.b], night = D.fl.includes('night');
-    const L = 9, p = (t % L) / L, cy = GY + u * .5, ch = u * 24;
-    c.clearRect(0, 0, W, H);
-    sky(b, night, t); far(b, D, t); extras(b, D, t, p); ground(b, t); trees(b, t);
-    let flash = false;
-    switch (D.e) {
-      case 'window': { house(W * .62, GY, t, true); const wv = Math.sin(t * 6); star(W * .62 + u * 12, GY - u * 24 + wv * u, u * 2, '#ffe066'); break; }
-      case 'home': { const q = sm(.05, .55, p);
-        house(W * .62, GY, t, p > .6);
-        if (p <= .6) { const x = lerp(W * .15, W * .6, q); shadow(x, cy, u * 7); cat(x, cy - Math.abs(Math.sin(t * 8)) * u * 1.5, ch); }
-        team(D.f, W * .45 - (p > .6 ? 0 : (1 - q) * W * .2), t, { jump: p > .6 });
-        if (p > .6) sparkles(W * .62, GY - u * 14, u * 14, t, 6); break; }
-      case 'intro': { const q = sm(0, .4, p), mx = lerp(W * 1.25, W * .68, q);
-        house(W * .25, GY, t, false); muddle(mx, H * .3, 1, t);
-        for (let i = 0; i < 7; i++) { const s = sm(.4 + i * .04, .9, p); if (s > 0) digit(String(i + 1), mx + Math.cos(i * 2.1) * u * 30 * s, H * .3 + Math.sin(i * 1.7) * u * 18 * s + s * u * 20, u * 4, DIG[i], s * 8 + i); }
-        const j = p > .4 && p < .55 ? Math.sin((p - .4) / .15 * Math.PI) * u * 5 : 0; shadow(W * .4, cy, u * 7); cat(W * .4, cy - j, ch); break; }
-      case 'walk': case 'slide': {
-        const q = (p * 1.15) % 1, x = lerp(-W * .05, W * 1.05, q), hop = Math.abs(Math.sin(t * 8)) * u * 1.6;
-        if (D.e === 'slide') { const yy = GY - u * 30 + q * u * 30; c.save(); line(u * .7); c.fillStyle = '#ff6b6b'; c.fillRect(x - u * 9, yy - u * 1, u * 18, u * 2); c.strokeRect(x - u * 9, yy - u * 1, u * 18, u * 2); c.restore(); cat(x, yy - u, ch, { rot: .25 }); for (let i = 0; i < 6; i++) blob(x - u * (10 + i * 3), yy + Math.sin(i + t * 9) * u, u * .8, u * .8, '#fff'); break; }
-        if (D.fl.includes('shield')) { c.save(); c.globalAlpha = .25 + .1 * Math.sin(t * 4); blob(x - u * 20, GY, u * 40, u * 30, '#7fe3ff'); c.restore(); }
-        team(D.f, x, t);
-        if (D.fl.includes('glow')) glow(x, cy - ch * .5, u * 20, 'rgba(255,230,150,.8)');
-        shadow(x, cy, u * 7); cat(x, cy - hop, ch, { sq: Math.sin(t * 16) * .02 });
-        if (D.fl.includes('wave')) hedgehog(W * .2, GY, 1, t, 'wave');
-        break; }
-      case 'solve': {
-        const cx = W * .3, tx = W * .66, r = sm(.55, .8, p) * (1 - sm(.94, 1, p)), j = p > .8 && p < .94 ? Math.abs(Math.sin((p - .8) * 22)) * u * 4 : 0;
-        obstacle(D.p, tx, r, t, b);
-        team(D.f, cx, t, { jump: p > .8 && p < .94 });
-        if (p > .25 && p < .62) { glow(cx, cy - ch * .55, u * 16, 'rgba(255,240,170,.9)'); beam(cx, cy - ch * .7, tx, GY - u * 12, (p - .25) / .37); }
-        shadow(cx, cy, u * 7); cat(cx, cy - j, ch);
-        if (p > .78 && p < .94) sparkles(tx, GY - u * 12, u * 14, t, 7);
-        break; }
-      case 'find': {
-        const ix = W * .66, iy = GY - u * 16 + Math.sin(t * 2) * u, q = sm(.08, .45, p), cx = lerp(W * .22, W * .52, q), take = sm(.5, .66, p), back = sm(.92, 1, p);
-        if (take < 1 || back > 0) { const a = back > 0 ? back : 1; c.save(); c.globalAlpha = a; item(D.p, lerp(ix, cx, take * (1 - back)), lerp(iy, cy - ch * .6, take * (1 - back)), t, 1 - take * .6 * (1 - back)); c.restore(); }
-        team(D.f, cx, t, { jump: p > .66 && p < .92 });
-        if (p > .62 && p < .92) { glow(cx, cy - ch * .55, u * 22 * (1 - sm(.62, .92, p) * .5), 'rgba(255,240,170,.95)'); sparkles(cx, cy - ch * .55, u * 16, t, 8); }
-        const j = p > .66 && p < .92 ? Math.abs(Math.sin((p - .66) * 24)) * u * 4 : Math.abs(Math.sin(t * 8)) * u * (q > 0 && q < 1 ? 1.5 : 0);
-        shadow(cx, cy, u * 7); cat(cx, cy - j, ch);
-        break; }
-      case 'meet': {
-        const cx = W * .32, newb = D.f.slice(-1), old = D.f.slice(0, -1), q = sm(.08, .45, p), fx = lerp(W * 1.1, W * .56, q), happy = p > .48 && p < .95;
-        team(old, cx, t, { jump: happy });
-        shadow(cx, cy, u * 7); cat(cx, cy - (happy ? Math.abs(Math.sin(t * 7)) * u * 4 : 0), ch);
-        if (newb !== 'b') shadow(fx, GY + u * .5, u * 5);
-        c.save(); c.translate(fx, 0); c.scale(-1, 1); FR[newb](0, GY - (happy ? Math.abs(Math.sin(t * 7 + 1)) * u * 3 : 0), newb === 'r' ? .95 : 1, t, ''); c.restore();
-        if (happy) for (let i = 0; i < 3; i++) { const hy = GY - u * (30 + ((t * 10 + i * 7) % 20)); c.globalAlpha = .9; digit('❤', (cx + fx) / 2 + (i - 1) * u * 6, hy, u * 4, '#ff5c8a'); c.globalAlpha = 1; }
-        break; }
-      case 'rest': {
-        const fx = W * .5;
-        glow(fx, GY - u * 4, u * 30, 'rgba(255,170,80,.55)');
-        c.save(); line(u * .6); c.fillStyle = '#8a5a3c'; c.fillRect(fx - u * 6, GY - u * 1.5, u * 12, u * 2); c.strokeRect(fx - u * 6, GY - u * 1.5, u * 12, u * 2); c.restore();
-        for (let i = 0; i < 3; i++) { const f = 1 + .15 * Math.sin(t * 9 + i * 2); c.beginPath(); c.moveTo(fx - u * 3 + i * u * 3 - u * 2, GY - u * 1.5); c.quadraticCurveTo(fx - u * 3 + i * u * 3, GY - u * 9 * f, fx - u * 3 + i * u * 3 + u * 2, GY - u * 1.5); c.fillStyle = ['#ff8a00', '#ffd23f', '#ff5c5c'][i]; c.fill(); }
-        team(D.f, W * .36, t * .3);
-        shadow(W * .36, cy, u * 7); cat(W * .36, cy, ch * .95, { sq: Math.sin(t * 1.5) * .02 });
-        for (let i = 0; i < 3; i++) { const z = (t * .4 + i / 3) % 1; c.globalAlpha = 1 - z; digit('z', W * .36 + u * 6 + z * u * 8, cy - ch - z * u * 10, u * (2 + z * 2), '#cfe3ff'); c.globalAlpha = 1; }
-        break; }
-      case 'sail': {
-        const x = W * .46 + Math.sin(t * .5) * u * 4, bob = Math.sin(t * 2) * u * 1.2, tilt = Math.sin(t * 1.6) * (b.bolt ? .12 : .05);
-        c.save(); c.translate(x, GY + u * 2 + bob); c.rotate(tilt); line(u * .6);
-        c.fillStyle = '#a8693f'; for (let i = 0; i < 5; i++) { c.beginPath(); c.roundRect(-u * 15 + i * u * 6, -u * 2, u * 6, u * 4, u * 2); c.fill(); c.stroke(); }
-        line(u * 1); c.beginPath(); c.moveTo(u * 8, -u * 2); c.lineTo(u * 8, -u * 30); c.stroke(); line(u * .6);
-        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(u * 8.5, -u * 29); c.quadraticCurveTo(u * 20, -u * 18, u * 8.5, -u * 6); c.closePath(); c.fill(); c.stroke();
-        digit('5', u * 12, -u * 17, u * 4, '#3d8bff');
-        cat(-u * 3, -u * 1.5, ch, {}); c.restore();
-        if (D.f.includes('b')) bird(x + u * 14, GY - u * 18, 1, t);
-        if (b.bolt) flash = bolt(W * .72, H * .08, t);
-        break; }
-      case 'fly': {
-        const space = D.b === 'space', q = space ? 0 : (p * 1.2) % 1, rx = space ? lerp(-W * .1, W * 1.1, p) : W * .6, ry = space ? H * .45 + Math.sin(t) * u * 4 : GY - q * q * H * 1.2;
-        if (!space && q < .2) for (let i = 0; i < 8; i++) blob(rx + (i - 4) * u * 3, GY - u, u * (3 + Math.sin(t * 9 + i)), u * 2, 'rgba(255,255,255,.8)');
-        if (!space) { team(D.f, W * .4, t, { jump: true }); }
-        c.save(); c.translate(rx, ry); if (space) c.rotate(Math.PI / 2 - .2); line(u * .7);
-        for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-u * 3 + i * u * 3, u * 10); c.lineTo(-u * 1.5 + i * u * 1.5 - u * 1.5 + u * 1.5, u * (14 + 3 * Math.abs(Math.sin(t * 20 + i)))); c.lineTo(-u * 1.5 + i * u * 3 + u * 1.5 - u * 1.5, u * 10); c.fillStyle = i === 1 ? '#ffd23f' : '#ff8a00'; c.fill(); }
-        c.fillStyle = '#ff5c5c'; c.beginPath(); c.moveTo(-u * 5, u * 4); c.lineTo(-u * 9, u * 11); c.lineTo(-u * 5, u * 10); c.fill(); c.stroke(); c.beginPath(); c.moveTo(u * 5, u * 4); c.lineTo(u * 9, u * 11); c.lineTo(u * 5, u * 10); c.fill(); c.stroke();
-        c.fillStyle = '#eef2ff'; c.beginPath(); c.moveTo(0, -u * 16); c.quadraticCurveTo(u * 7, -u * 6, u * 5, u * 10); c.lineTo(-u * 5, u * 10); c.quadraticCurveTo(-u * 7, -u * 6, 0, -u * 16); c.fill(); c.stroke();
-        c.fillStyle = '#ff5c5c'; c.beginPath(); c.moveTo(0, -u * 16); c.quadraticCurveTo(u * 4, -u * 12, u * 5.6, -u * 9); c.lineTo(-u * 5.6, -u * 9); c.quadraticCurveTo(-u * 4, -u * 12, 0, -u * 16); c.fill(); c.stroke();
-        c.save(); c.beginPath(); c.arc(0, -u * 2, u * 3.6, 0, 7); c.fillStyle = '#bfe6ff'; c.fill(); c.clip(); if (space) c.rotate(-(Math.PI / 2 - .2)); cat(0, u * 3.4, u * 10, {}); c.restore();
-        c.beginPath(); c.arc(0, -u * 2, u * 3.6, 0, 7); c.stroke(); c.restore();
-        break; }
-      case 'boss': {
-        const k = +(D.fl.find(f => /^b\d/.test(f)) || 'b1').slice(1), mx = W * .7, my = H * .32;
-        const melt = k === 5 ? sm(.3, .9, p) : 0, s = (k === 4 ? .95 : 1.1) * (1 - melt * .8);
-        flash = bolt(mx - u * 8, my + u * 8, t * 1.3) && k < 5;
-        c.save(); c.globalAlpha = 1 - melt * .9; muddle(mx, my, s, t); c.restore();
-        const cx = W * .34;
-        team(D.f, cx, t, { jump: k >= 4 && p > .5 });
-        if (k === 2) for (let i = 0; i < 6; i++) { const q = clamp(p * 1.4 - i * .1, 0, 1); digit(String(i + 1), lerp(mx, cx + u * (i - 3) * 6, q), lerp(my, GY - u * 34, q) + (q >= 1 ? 0 : Math.sin(q * 9) * u * 3), u * 4, DIG[i], (1 - q) * 6); }
-        if (k === 3 && p > .2 && p < .7) { const q = (p - .2) / .5; beam(cx, cy - ch * .7, lerp(cx, mx, Math.min(q, .6) * 1.6 > 1 ? 1 : Math.min(q, .6) * 1.6), my, q, 3); }
-        if (k >= 4 && p > .15) { glow(cx, cy - ch * .5, u * 30, 'rgba(255,240,170,.9)'); line(u * (2 + Math.sin(t * 20)), 'rgba(255,240,170,.9)'); c.beginPath(); c.moveTo(cx, cy - ch * .7); c.quadraticCurveTo((cx + mx) / 2, my - u * 20, mx, my); c.stroke(); beam(cx, cy - ch * .7, mx, my, ((p - .15) * 2) % 1, 8); }
-        shadow(cx, cy, u * 7); cat(cx, cy - (k >= 4 ? Math.abs(Math.sin(t * 6)) * u * 2 : 0), ch);
-        if (k === 5 && melt > .6) sparkles(mx, my, u * 26, t, 10);
-        break; }
-      case 'win': {
-        c.save(); c.translate(W * .5, H * .2); c.rotate(t * .2); for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillStyle = 'rgba(255,240,170,.25)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-u * 6, -H); c.lineTo(u * 6, -H); c.fill(); } c.restore();
-        const cx = W * .55; team(D.f, cx, t, { jump: true }); shadow(cx, cy, u * 7); cat(cx, cy - Math.abs(Math.sin(t * 6)) * u * 5, ch);
-        for (let i = 0; i < 9; i++) { const y = ((t * 30 + i * 37) % (H * .8)); c.save(); c.translate((i * 113 % 100) / 100 * W, y); c.rotate(t * 3 + i); c.fillStyle = DIG[i % DIG.length]; c.fillRect(-u, -u * .5, u * 2, u); c.restore(); }
-        break; }
+
+  /* ---------- the story's pictures ----------
+     A picture is a line of words: a place, then who is there, then things and moods, e.g.
+       "village dusk cat mom push 🥧" or "oak cat hold crystal:nature cloud:happy".
+     Emoji stand for animals and things; "🦉@.8,.3*1.4" puts one at 80% across, 30% down, 1.4 times bigger. */
+  const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  BI.sky = { sky: ['#7fc9ff', '#c9ecff', '#f4fbff'], g: null, sun: 1 };
+  const PL = {
+    village: { b: 'home', lm: 'village' }, house: { b: 'home', lm: 'house' }, tower: { b: 'home', lm: 'tower' }, room: { in: 'room' },
+    field: { b: 'meadow' }, stream: { b: 'meadow', lm: 'stream' }, mill: { b: 'meadow', lm: 'mill' }, millin: { in: 'mill' },
+    forest: { b: 'forest' }, oak: { b: 'forest', lm: 'oak' }, mountain: { b: 'snow' }, snow: { b: 'snow' }, blizzard: { b: 'blizzard' },
+    cave: { in: 'cave' }, icecave: { in: 'ice' }, peak: { b: 'snow', lm: 'peak' }, cliff: { b: 'snow', lm: 'cliff' },
+    beach: { b: 'beach' }, sea: { b: 'sea' }, seastorm: { b: 'seastorm' }, island: { b: 'island' }, reef: { in: 'reef' },
+    rainland: { b: 'rain' }, river: { b: 'rain', lm: 'stream' }, jungle: { b: 'jungle' }, temple: { b: 'ruins' }, templein: { in: 'temple' },
+    waterfall: { b: 'jungle', lm: 'waterfall' }, desert: { b: 'desert' }, sandstorm: { b: 'sandstorm' }, oasis: { b: 'desert', lm: 'oasis' },
+    pyramid: { b: 'desert', lm: 'pyramid' }, pyrin: { in: 'pyramid' }, city: { b: 'city' }, clocktower: { in: 'clock' }, lab: { in: 'lab' },
+    roof: { b: 'city', lm: 'rocket' }, space: { b: 'space' }, castle: { b: 'muddle', lm: 'castle' }, castlein: { in: 'castle' }, sky: { b: 'sky' }
+  };
+  const WX = { rain: 1, snow: 1, blizzard: 1, sand: 1, fireflies: 1, leaves: 1, petals: 1, sparks: 1, swirl: 1 };
+  const ACT = { cat: 1, mom: 1, dad: 1, gran: 1, push: 1, h: 1, hs: 1, b: 1, t: 1, r: 1 };
+  /* emoji that live in the air unless told otherwise */
+  const FLY = new Set([...'🦉🐦🦋⭐🌟☀🌙🐝🕊🎈🪁🌈💫✨🦅🐞🌠🛸🪐🎆💡🔔🎵🎶💧❄🍃🍂']);
+  const KIND = { nature: ['#7be36e', '#3f9e4a'], seasons: ['#ffffff', '#9ee37d', '#ffd23f', '#ff9a3c'], animals: ['#5cb8ff', '#2f7fd0'],
+    colors: ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#9775fa'], sound: ['#e8edf7', '#9aa6c0'], shapes: ['#ffb14d', '#e07b1a'],
+    time: ['#ffd23f', '#d9a300'], numbers: ['#ffffff', '#c9d3ea'], friend: ['#ff8fb1', '#ff4f86'] };
+  const ORDER = ['nature', 'seasons', 'animals', 'colors', 'sound', 'shapes', 'time', 'numbers', 'friend'];
+  const FOUND = [19, 28, 39, 49, 59, 69, 78, 89, 97];
+  /* how light the cloud is on a day of the story: grey at first, white at the end */
+  const CL = [[8, .04], [17, .08], [19, .12], [25, .15], [28, .22], [38, .25], [39, .32], [47, .35], [49, .44], [58, .48], [59, .54], [69, .62], [78, .7], [89, .76], [93, .82], [94, .87], [95, .92], [96, .95], [97, 1]];
+  const cloudL = d => CL.reduce((a, [k, v]) => d >= k ? v : a, 0);
+
+  let FRAMES = null, fam = {}, scene = null, sceneAt = 0, snap = null, snapAt = -9;
+  const now = () => performance.now() / 1000;
+  function setFamily(m) { for (const k in m) { if (!m[k]) continue; const im = new Image(); im.onload = () => { fam[k] = trim(im); }; im.src = m[k]; } }
+  function loadFrames() { if (FRAMES) return Promise.resolve(FRAMES); return fetch('tale/frames.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { FRAMES = j; if (!scene) idle(); } return FRAMES; }).catch(() => null); }
+
+  function parse(spec, d) {
+    const S = { d, place: 'village', P: PL.village, mods: new Set(), acts: [], emo: [], props: [] };
+    String(spec || '').trim().split(/\s+/).forEach((w, i) => {
+      if (!w) return;
+      const m = /^(.*?)(?:@([\d.]+)(?:,([\d.]+))?)?(?:\*([\d.]+))?$/u.exec(w), k = m[1], at = m[2] ? [+m[2], m[3] ? +m[3] : null] : null, sc = m[4] ? +m[4] : 1;
+      if (i === 0 && PL[k]) { S.place = k; S.P = PL[k]; return; }
+      const base = k.split(':')[0];
+      if (ACT[k]) S.acts.push({ k, at, sc });
+      else if (base === 'cloud' || base === 'crystal' || base === 'crystals' || base === 'mapwin' || base === 'fire' || base === 'raft' || base === 'rocket' || base === 'tornado'
+        || base === 'ice' || base === 'log' || base === 'gate' || base === 'vines' || base === 'stones' || base === 'digits' || base === 'house' || base === 'tower' || base === 'sled')
+        S.props.push({ k: base, v: k.split(':')[1] || '', at, sc });
+      else if (/^[a-z]+$/.test(k)) S.mods.add(k);
+      else S.emo.push({ ch: k, at, sc });
+    });
+    return S;
+  }
+
+  /* ---------- places ---------- */
+  function smallHouse(x, s, roof, wall) {
+    const y = GY + u; c.save(); line(u * .5);
+    c.fillStyle = wall || '#ffd9a8'; c.fillRect(x - u * 7 * s, y - u * 10 * s, u * 14 * s, u * 10 * s); c.strokeRect(x - u * 7 * s, y - u * 10 * s, u * 14 * s, u * 10 * s);
+    c.fillStyle = roof || '#e85d5d'; c.beginPath(); c.moveTo(x - u * 9 * s, y - u * 9.5 * s); c.lineTo(x, y - u * 17 * s); c.lineTo(x + u * 9 * s, y - u * 9.5 * s); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffe9a8'; c.fillRect(x - u * 2.5 * s, y - u * 7 * s, u * 5 * s, u * 4 * s); c.strokeRect(x - u * 2.5 * s, y - u * 7 * s, u * 5 * s, u * 4 * s);
+    c.restore();
+  }
+  function lamp(x, y, s, on, t) {
+    if (on) glow(x, y, u * 26 * s, 'rgba(255,214,110,.95)', .8 + .15 * Math.sin(t * 2));
+    c.save(); line(u * .6);
+    c.fillStyle = '#8a6a3c'; c.fillRect(x - u * 4 * s, y + u * 3 * s, u * 8 * s, u * 2 * s); c.strokeRect(x - u * 4 * s, y + u * 3 * s, u * 8 * s, u * 2 * s);
+    c.beginPath(); c.ellipse(x, y, u * 4 * s, u * 4.6 * s, 0, 0, 7); c.fillStyle = on ? '#ffe680' : '#8f8aa3'; c.fill(); c.stroke();
+    if (on) { blob(x - u * 1.2 * s, y - u * 1.5 * s, u * 1.2 * s, u * 1.6 * s, 'rgba(255,255,255,.8)'); sparkles(x, y, u * 9 * s, t, 5); }
+    c.beginPath(); c.moveTo(x - u * 3 * s, y - u * 4 * s); c.lineTo(x, y - u * 7 * s); c.lineTo(x + u * 3 * s, y - u * 4 * s); c.fillStyle = '#8a6a3c'; c.fill(); c.stroke();
+    c.restore();
+  }
+  function towerAt(x, s, on, t) {
+    const top = GY - u * 46 * s; c.save(); line(u * .6);
+    c.fillStyle = '#c9b8e6'; c.beginPath(); c.moveTo(x - u * 7 * s, GY + u); c.lineTo(x - u * 5 * s, top); c.lineTo(x + u * 5 * s, top); c.lineTo(x + u * 7 * s, GY + u); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(58,42,85,.25)'; for (let i = 1; i < 6; i++) { const yy = GY - i * u * 8 * s; c.beginPath(); c.moveTo(x - u * 6 * s, yy); c.lineTo(x + u * 6 * s, yy); c.stroke(); }
+    line(u * .6); c.fillStyle = '#ffe9a8'; c.beginPath(); c.roundRect(x - u * 1.8 * s, GY - u * 24 * s, u * 3.6 * s, u * 6 * s, [u * 1.8 * s, u * 1.8 * s, 0, 0]); c.fill(); c.stroke();
+    c.fillStyle = '#a593cc'; c.fillRect(x - u * 7 * s, top - u * 2 * s, u * 14 * s, u * 2.5 * s); c.strokeRect(x - u * 7 * s, top - u * 2 * s, u * 14 * s, u * 2.5 * s);
+    c.restore(); lamp(x, top - u * 7 * s, s, on, t);
+  }
+  function mill(x, t, s) {
+    c.save(); line(u * .6); s = s || 1;
+    c.fillStyle = '#e9d2a8'; c.beginPath(); c.moveTo(x - u * 9 * s, GY + u); c.lineTo(x - u * 6 * s, GY - u * 30 * s); c.lineTo(x + u * 6 * s, GY - u * 30 * s); c.lineTo(x + u * 9 * s, GY + u); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#b5653d'; c.beginPath(); c.moveTo(x - u * 8 * s, GY - u * 29 * s); c.lineTo(x, GY - u * 38 * s); c.lineTo(x + u * 8 * s, GY - u * 29 * s); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#8a5a3c'; c.fillRect(x - u * 2.5 * s, GY - u * 7 * s, u * 5 * s, u * 8 * s);
+    c.translate(x, GY - u * 30 * s); c.rotate(t * .8);
+    for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); c.fillStyle = '#fff6e0'; c.fillRect(-u * 1.6 * s, -u * 22 * s, u * 3.2 * s, u * 18 * s); c.strokeRect(-u * 1.6 * s, -u * 22 * s, u * 3.2 * s, u * 18 * s); }
+    blob(0, 0, u * 1.6 * s, u * 1.6 * s, '#8a5a3c', u * .5); c.restore();
+  }
+  function oak(x, t, glowing) {
+    c.save(); line(u * .7);
+    c.fillStyle = '#8a5a3c'; c.beginPath(); c.moveTo(x - u * 9, GY + u); c.quadraticCurveTo(x - u * 5, GY - u * 18, x - u * 6, GY - u * 32); c.lineTo(x + u * 6, GY - u * 32); c.quadraticCurveTo(x + u * 5, GY - u * 18, x + u * 9, GY + u); c.closePath(); c.fill(); c.stroke();
+    [[-14, -40, 14], [0, -48, 17], [14, -40, 14], [-6, -33, 12], [8, -32, 12]].forEach(([dx, dy, r]) => blob(x + dx * u, GY + dy * u, r * u, r * u * .8, '#4caf50', u * .6));
+    [[-8, -46, 5], [6, -50, 6]].forEach(([dx, dy, r]) => blob(x + dx * u, GY + dy * u, r * u, r * u * .7, '#74cf6a'));
+    blob(x, GY - u * 16, u * 3, u * 4.2, '#3a2a35', u * .5);
+    if (glowing) { glow(x, GY - u * 16, u * 10, 'rgba(140,255,150,.9)'); }
+    blob(x - u * 4, GY + u * .5, u * 3, u * 1.5, '#5a3a28');
+    c.restore();
+  }
+  function stream() {
+    c.save(); c.fillStyle = '#4dc3f0'; c.beginPath(); c.moveTo(0, GY + u * 5); for (let x = 0; x <= W + 10; x += 20) c.lineTo(x, GY + u * 5 + Math.sin(x / 60) * u); for (let x = W; x >= 0; x -= 20) c.lineTo(x, GY + u * 12 + Math.sin(x / 70) * u); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = u * .4; for (let i = 0; i < 10; i++) { const x = (i * 97 % 100) / 100 * W, y = GY + u * (7 + i % 3 * 1.5); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + u * 2, y - u * .6, x + u * 4, y); c.stroke(); }
+    c.restore();
+  }
+  function peak() {
+    c.save(); c.fillStyle = '#e8efff'; line(u * .6); c.beginPath(); c.moveTo(W * .3, GY + u); c.lineTo(W * .68, GY - u * 52); c.lineTo(W * 1.1, GY + u); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#c6d5f4'; c.beginPath(); c.moveTo(W * .68, GY - u * 52); c.lineTo(W * 1.1, GY + u); c.lineTo(W * .78, GY + u); c.closePath(); c.fill(); c.restore();
+  }
+  function cliff() {
+    c.save(); c.fillStyle = '#26214a'; c.beginPath(); c.moveTo(W * .42, GY - u); c.lineTo(W * .45, H); c.lineTo(W * .58, H); c.lineTo(W * .6, GY - u); c.closePath(); c.fill(); c.restore();
+  }
+  function castleBig() {
+    c.save(); c.fillStyle = '#5d4f7e'; line(u * .6); const x = W * .68;
+    c.fillRect(x - u * 20, GY - u * 26, u * 40, u * 27); for (const dx of [-20, 0, 20]) { const h = dx ? 38 : 52; c.fillRect(x + dx * u - u * 5, GY - u * h, u * 10, u * h); c.beginPath(); c.moveTo(x + dx * u - u * 6.5, GY - u * h); c.lineTo(x + dx * u, GY - u * (h + 10)); c.lineTo(x + dx * u + u * 6.5, GY - u * h); c.fill(); }
+    c.fillStyle = '#ffd36b'; [[-20, 30], [0, 44], [20, 30], [0, 14]].forEach(([dx, h]) => c.fillRect(x + dx * u - u * 1.2, GY - u * h, u * 2.4, u * 3.4));
+    c.restore();
+  }
+  function rocketAt(x, y, s, t, fire) {
+    c.save(); c.translate(x, y); c.scale(s, s); line(u * .7);
+    if (fire) for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-u * 3 + i * u * 3, u * 10); c.lineTo(-u * 1.5 + i * u * 1.5, u * (15 + 4 * Math.abs(Math.sin(t * 20 + i)))); c.lineTo(u * i * 1.5, u * 10); c.fillStyle = i === 1 ? '#ffd23f' : '#ff8a00'; c.fill(); }
+    c.fillStyle = '#ff5c5c'; c.beginPath(); c.moveTo(-u * 5, u * 4); c.lineTo(-u * 9, u * 11); c.lineTo(-u * 5, u * 10); c.fill(); c.stroke(); c.beginPath(); c.moveTo(u * 5, u * 4); c.lineTo(u * 9, u * 11); c.lineTo(u * 5, u * 10); c.fill(); c.stroke();
+    c.fillStyle = '#eef2ff'; c.beginPath(); c.moveTo(0, -u * 16); c.quadraticCurveTo(u * 7, -u * 6, u * 5, u * 10); c.lineTo(-u * 5, u * 10); c.quadraticCurveTo(-u * 7, -u * 6, 0, -u * 16); c.fill(); c.stroke();
+    c.fillStyle = '#ff5c5c'; c.beginPath(); c.moveTo(0, -u * 16); c.quadraticCurveTo(u * 4, -u * 12, u * 5.6, -u * 9); c.lineTo(-u * 5.6, -u * 9); c.quadraticCurveTo(-u * 4, -u * 12, 0, -u * 16); c.fill(); c.stroke();
+    c.beginPath(); c.arc(0, -u * 2, u * 3.4, 0, 7); c.fillStyle = '#bfe6ff'; c.fill(); c.stroke(); c.restore();
+  }
+  function cloudFloor(t) {
+    for (let i = 0; i < 9; i++) { const x = ((i * 131 + t * 6) % 120) / 100 * W - W * .1, y = GY + u * (2 + i % 3 * 4); blob(x, y, u * 16, u * 6, 'rgba(255,255,255,.9)'); }
+  }
+  /* rooms and caves: a wall, a floor and a few things that tell where we are */
+  function interior(kind, t) {
+    const WALL = { room: ['#ffe3c2', '#f5cfa4'], mill: ['#d9b98c', '#c9a374'], cave: ['#5b6a9a', '#3f4a75'], ice: ['#cfeaff', '#9fd0f5'], reef: ['#3fb1e8', '#1f6fae'],
+      temple: ['#a9b494', '#7f8a6a'], pyramid: ['#c99a5a', '#9a6f3c'], clock: ['#5a4a8a', '#3a2f63'], lab: ['#c9d6ee', '#9aa9cc'], castle: ['#8c84a8', '#6a6290'] }[kind];
+    const g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, WALL[0]); g.addColorStop(1, WALL[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const fl = { room: '#c98a55', mill: '#a8784a', cave: '#4a4f72', ice: '#e8f6ff', reef: '#f5dca0', temple: '#8e9c78', pyramid: '#b88a50', clock: '#4a3d73', lab: '#8890b8', castle: '#6f6890' }[kind];
+    c.fillStyle = fl; c.fillRect(0, GY, W, H - GY);
+    c.save(); line(u * .5, 'rgba(0,0,0,.12)');
+    if (kind === 'room') {
+      c.fillStyle = '#9fdcff'; c.beginPath(); c.arc(W * .78, H * .32, u * 11, 0, 7); c.fill(); line(u * 1.2, '#a8693f'); c.stroke(); c.beginPath(); c.moveTo(W * .78 - u * 11, H * .32); c.lineTo(W * .78 + u * 11, H * .32); c.moveTo(W * .78, H * .32 - u * 11); c.lineTo(W * .78, H * .32 + u * 11); c.stroke();
+      c.fillStyle = '#a8693f'; c.fillRect(W * .42, GY - u * 12, u * 28, u * 2.4); c.fillRect(W * .42 + u * 2, GY - u * 10, u * 2, u * 10); c.fillRect(W * .42 + u * 24, GY - u * 10, u * 2, u * 10);
     }
-    weather(b.wx || (D.b === 'jungle' && night ? 'fireflies' : ''), t, dt);
-    if (night) { c.fillStyle = 'rgba(20,16,60,.18)'; c.fillRect(0, 0, W, H); }
-    if (flash) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 0, W, H); }
+    if (kind === 'mill') for (let i = 0; i < 3; i++) blob(W * (.7 + i * .08), GY - u * 4, u * 5, u * 5, '#f3e6c8', u * .5);
+    if (kind === 'cave' || kind === 'ice') for (let i = 0; i < 9; i++) { const x = (i * 113 % 100) / 100 * W; c.fillStyle = kind === 'ice' ? '#ffffff' : '#3a4366'; c.beginPath(); c.moveTo(x - u * 2.5, 0); c.lineTo(x, u * (8 + i % 3 * 4)); c.lineTo(x + u * 2.5, 0); c.fill(); }
+    if (kind === 'reef') { for (let i = 0; i < 7; i++) { const x = (i * 89 % 100) / 100 * W; c.fillStyle = ['#ff7aa8', '#ffb14d', '#b47aff'][i % 3]; for (let k = 0; k < 4; k++) blob(x + Math.sin(k * 2 + t) * u, GY - k * u * 3, u * (3 - k * .5), u * 2, c.fillStyle); }
+      for (let i = 0; i < 12; i++) { const y = H - ((t * 30 + i * 47) % H); blob((i * 71 % 100) / 100 * W + Math.sin(t + i) * u * 2, y, u * .7, u * .7, 'rgba(255,255,255,.6)'); } }
+    if (kind === 'temple' || kind === 'pyramid' || kind === 'castle') { c.strokeStyle = 'rgba(0,0,0,.12)'; for (let y = u * 6; y < GY; y += u * 6) for (let x = (y / u / 6 % 2) * u * 6; x < W; x += u * 12) c.strokeRect(x, y, u * 12, u * 6);
+      if (kind !== 'castle') glow(W * .15, GY - u * 30, u * 20, 'rgba(255,190,90,.6)'); else { c.fillStyle = '#bfd8ff'; c.fillRect(W * .74, H * .18, u * 10, u * 16); } }
+    if (kind === 'clock') { c.save(); c.translate(W * .62, H * .38); for (let i = 0; i < 3; i++) { c.save(); c.translate((i - 1) * u * 16, i % 2 * u * 12); c.rotate(t * (i % 2 ? -.4 : .4)); c.fillStyle = '#c9a74a';
+        c.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? u * 7 : u * 9; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); blob(0, 0, u * 2, u * 2, '#5a4a8a'); c.restore(); } c.restore(); }
+    if (kind === 'lab') { c.fillStyle = '#2b2f55'; c.fillRect(W * .5, H * .12, W * .38, H * .4); c.fillStyle = '#5ff3ff'; c.font = `900 ${u * 3}px monospace`; c.textAlign = 'left';
+      for (let r = 0; r < 6; r++) { let s = ''; for (let k = 0; k < 14; k++) s += (Math.sin(r * 9 + k * 3 + Math.floor(t * 4)) > 0) ? '1' : '0'; c.fillText(s, W * .52, H * .17 + r * u * 4); } }
+    c.restore();
   }
 
-  function text(lang, girl) {
-    const L = T[lang] || T.ru, nm = (NAMES[lang] || NAMES.ru)[girl ? 1 : 0];
-    return L[day() - 1].replace(/\{n\}/g, nm);
+  /* ---------- characters ---------- */
+  function pic(img, x, y, h, o) {
+    o = o || {}; const w = h * img.width / img.height;
+    c.save(); c.translate(x, y); if (o.flip) c.scale(-1, 1); if (o.rot) c.rotate(o.rot); c.globalAlpha = o.a == null ? 1 : o.a; c.drawImage(img, -w / 2, -h, w, h); c.restore();
   }
-  /* every line for both cats, for recording the voice */
-  function allTexts(lang) { const L = T[lang] || T.ru, out = []; [0, 1].forEach(g => L.forEach(s => out.push(s.replace(/\{n\}/g, (NAMES[lang] || NAMES.ru)[g])))); return out; }
+  const FAMC = { mom: ['#cfd3e3', 26], dad: ['#9b6b4a', 27], gran: ['#efe6d8', 23], push: ['#c9c9d6', 15] };
+  function relative(k, x, y, s) {
+    const [col, hh] = FAMC[k], h = u * hh * s;
+    if (fam[k]) return pic(fam[k], x, y, h, {});
+    blob(x, y - h * .4, h * .3, h * .4, col, u * .6); blob(x, y - h * .85, h * .26, h * .22, col, u * .6);
+  }
+  function cloud(x, y, s, t, L, mood) {
+    c.save(); c.translate(x + Math.sin(t * 1.3) * u * 2, y + Math.sin(t * 2) * u); c.scale(s, s);
+    const mix = (a, b) => { const p = h => parseInt(h, 16); const A = [1, 3, 5].map(i => p(a.substr(i, 2))), B = [1, 3, 5].map(i => p(b.substr(i, 2))); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * L)).join(',') + ')'; };
+    const puffs = [[-14, 2, 10], [-5, -6, 12], [7, -5, 11], [15, 3, 9], [0, 5, 12]];
+    puffs.forEach(([a, b2, r]) => blob(a * u, b2 * u, r * u, r * u * .9, mix('#3a2a55', '#9fb4d8')));
+    puffs.forEach(([a, b2, r]) => blob(a * u, b2 * u, (r - .8) * u, (r - .8) * u * .9, mix('#8c84a8', '#ffffff')));
+    blob(-6 * u, -9 * u, 5 * u, 3 * u, 'rgba(255,255,255,.3)');
+    const happy = mood === 'happy' || (!mood && L >= .99);
+    blob(-5 * u, 0, 2.6 * u, 3 * u, '#fff', u * .4); blob(5 * u, 0, 2.6 * u, 3 * u, '#fff', u * .4);
+    blob(-5 * u, u * .6, 1.4 * u, 1.7 * u, '#2b2340'); blob(5 * u, u * .6, 1.4 * u, 1.7 * u, '#2b2340');
+    line(u * .7);
+    if (!happy) { c.beginPath(); c.moveTo(-8 * u, -4.6 * u); c.lineTo(-3 * u, -5.6 * u); c.moveTo(8 * u, -4.6 * u); c.lineTo(3 * u, -5.6 * u); c.stroke(); }
+    c.beginPath(); if (happy) c.arc(0, 4.5 * u, 3 * u, .2, Math.PI - .2); else c.arc(0, 8.5 * u, 2.6 * u, Math.PI + .5, -.5); c.stroke();
+    if (happy) { blob(-9 * u, 4 * u, 1.6 * u, 1 * u, 'rgba(255,140,170,.6)'); blob(9 * u, 4 * u, 1.6 * u, 1 * u, 'rgba(255,140,170,.6)'); }
+    if (mood === 'cry') for (let i = 0; i < 6; i++) { const q = ((t * .9 + i / 6) % 1); blob((i - 2.5) * 4 * u, 10 * u + q * 30 * u, .8 * u, 1.3 * u, 'rgba(120,170,230,' + (1 - q) + ')'); }
+    c.restore();
+  }
+  function crystal(kind, x, y, t, s) {
+    const K = KIND[kind] || KIND.nature; s = s || 1;
+    glow(x, y, u * 13 * s, 'rgba(255,248,200,.9)', .7 + .2 * Math.sin(t * 3));
+    c.save(); c.translate(x, y + Math.sin(t * 2) * u * .8); c.scale(s, s); line(u * .5);
+    if (kind === 'friend') { c.beginPath(); c.moveTo(0, u * 5); c.bezierCurveTo(-u * 9, -u * 1, -u * 4, -u * 8, 0, -u * 3.5); c.bezierCurveTo(u * 4, -u * 8, u * 9, -u * 1, 0, u * 5); c.fillStyle = K[0]; c.fill(); c.stroke(); }
+    else {
+      const path = () => { c.beginPath(); c.moveTo(0, -u * 7); c.lineTo(u * 4.2, -u * 1.8); c.lineTo(0, u * 6); c.lineTo(-u * 4.2, -u * 1.8); c.closePath(); };
+      if (K.length > 2) { const g = c.createLinearGradient(-u * 4, -u * 7, u * 4, u * 6); K.forEach((col, i) => g.addColorStop(i / (K.length - 1), col)); c.fillStyle = g; } else c.fillStyle = K[0];
+      path(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0, -u * 7); c.lineTo(0, u * 6); c.moveTo(-u * 4.2, -u * 1.8); c.lineTo(u * 4.2, -u * 1.8); c.strokeStyle = 'rgba(255,255,255,.65)'; c.stroke();
+      if (kind === 'numbers') digit('7', 0, -u * .5, u * 3, '#3d8bff'); if (kind === 'time') { line(u * .4); c.beginPath(); c.moveTo(0, -u * .5); c.lineTo(0, -u * 3); c.moveTo(0, -u * .5); c.lineTo(u * 2, -u * .5); c.stroke(); }
+    }
+    c.restore(); sparkles(x, y, u * 9 * s, t, 4);
+  }
+  function mapwin(t, S) {
+    const w = Math.min(W * .62, u * 120), h = w * .62, x = W * .56 - w / 2, y = H * .42 - h / 2;
+    c.save(); line(u * .7); c.fillStyle = '#f6e3b4'; c.beginPath(); c.roundRect(x, y, w, h, u * 2); c.fill(); c.stroke();
+    line(u * .4, '#b08a55'); c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(x + w * (.1 + i * .08), y + h * .8); c.lineTo(x + w * (.14 + i * .08), y + h * .62); c.lineTo(x + w * (.18 + i * .08), y + h * .8); } c.stroke();
+    c.setLineDash([u, u]); c.beginPath(); c.moveTo(x + w * .08, y + h * .3); c.bezierCurveTo(x + w * .3, y + h * .1, x + w * .4, y + h * .6, x + w * .55, y + h * .45); c.stroke(); c.setLineDash([]);
+    const cx = x + w * .74, cy = y + h * .48, r = h * .4;
+    glow(cx, cy, r * 1.5, 'rgba(255,240,170,.9)', .6 + .2 * Math.sin(t * 3));
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); c.fillStyle = '#ffe3c2'; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+    const who = S.acts.filter(a => FAMC[a.k]); who.forEach((a, i) => relative(a.k, cx + (i - (who.length - 1) / 2) * r * .48, cy + r * .9, r / u / 26 * 1.15)); c.restore();
+    line(u * 1.2, '#a8693f'); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke(); c.restore();
+  }
+  function emo(e, x, y, t, k) {
+    const s = u * 14 * e.sc, fly = FLY.has([...e.ch][0]);
+    let px = e.at ? W * e.at[0] : x, py = e.at && e.at[1] != null ? H * e.at[1] : (fly ? H * .28 : GY + u * 1.5);
+    if (fly) py += Math.sin(t * 2 + k) * u;
+    c.save(); c.font = `${s}px ${EMO}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(e.ch, px, py); c.restore();
+  }
 
-  window.Story = { peek: n => { forced = n; }, mount, run, setCat, advance, day, text, allTexts, DAYS: DAYS.length };
+  /* ---------- one picture ---------- */
+  let prevT = 0;
+  function drawScene(S, t, dt) {
+    const P = S.P, b = BI[P.b] || BI.home, M = S.mods, night = M.has('night'), age = t - sceneAt;
+    const lampOn = M.has('lampon') || (!M.has('lampoff') && (S.d === 1 || S.d >= 99));
+    /* who stands where */
+    const A = S.acts, n = A.length, cx0 = W * .4;
+    A.forEach((a, i) => { a.x = a.at ? W * a.at[0] : n === 1 ? W * .38 : W * (.4 - Math.min(.56, .15 * (n - 1)) / 2 + i * Math.min(.56, .15 * (n - 1)) / (n - 1)); a.y = a.at && a.at[1] != null ? H * a.at[1] : GY; });
+    const hero = A.find(a => a.k === 'cat');
+    let fx = hero ? hero.x : cx0, fy = GY - u * 14, z = M.has('close') ? 1.4 : 1.02;
+    z += .05 * Math.min(1, age / 14);
+    c.save(); c.translate(fx, fy); c.scale(z, z); c.translate(-fx, -fy);
+    if (P.in) interior(P.in, t);
+    else {
+      sky(b, night, t);
+      if (S.place === 'sky') cloudFloor(t); else far(b, {}, t);
+      if (M.has('rainbow') || M.has('greybow')) { c.save(); c.globalAlpha = .75; ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#3d5af1', '#9775fa'].forEach((col, i) => { c.beginPath(); c.arc(W * .55, GY, W * .42 - i * u * 2, Math.PI, 0); c.strokeStyle = M.has('greybow') ? ['#bbb', '#aaa', '#999', '#aaa', '#bbb', '#999', '#aaa'][i] : col; c.lineWidth = u * 2.1; c.stroke(); }); c.restore(); }
+      if (M.has('aurora')) extras(b, { fl: ['aurora'] }, t);
+      if (S.place !== 'sky') ground(b, t);
+      const lm = P.lm;
+      if (lm === 'village') { smallHouse(W * .1, .9); smallHouse(W * .26, 1.05, '#ff8a5c'); towerAt(W * .52, 1, lampOn, t); smallHouse(W * .78, 1.1); smallHouse(W * .94, .85, '#ff8a5c'); }
+      if (lm === 'house') house(W * .7, GY + u, t, M.has('window'));
+      if (lm === 'tower') towerAt(W * .62, 1.25, lampOn, t);
+      if (lm === 'stream') stream();
+      if (lm === 'mill') mill(W * .72, t);
+      if (lm === 'oak') oak(W * .7, t, S.props.some(p => p.k === 'crystal') && !hero);
+      if (lm === 'peak') peak();
+      if (lm === 'cliff') cliff();
+      if (lm === 'castle') castleBig();
+      if (lm === 'waterfall' || lm === 'oasis') extras(b, { fl: [lm] }, t);
+      if (lm === 'pyramid') extras(b, { fl: ['pyramids'] }, t);
+      if (lm === 'rocket') rocketAt(W * .68, GY - u * 10, 1.4, t, M.has('launch'));
+      if (S.place !== 'sky' && !P.in) trees(b, t);
+    }
+    /* the cloud and things in the air */
+    S.props.filter(p => p.k === 'cloud').forEach(p => cloud(p.at ? W * p.at[0] : W * .72, p.at && p.at[1] != null ? H * p.at[1] : H * .26, (p.sc || 1) * (p.v === 'big' ? 1.6 : 1), t, cloudL(S.d), p.v));
+    S.emo.forEach((e, i) => { if (FLY.has([...e.ch][0]) || (e.at && e.at[1] != null && e.at[1] < .6)) emo(e, W * (.55 + i * .1), 0, t, i); });
+    if (S.props.some(p => p.k === 'mapwin')) mapwin(t, S);
+    /* the things on the ground */
+    let ex = W * .6;
+    S.props.forEach(p => {
+      const x = p.at ? W * p.at[0] : ex, y = p.at && p.at[1] != null ? H * p.at[1] : GY - u * 16; ex = Math.min(W * .9, ex + W * .12);
+      if (p.k === 'fire') { glow(x, GY - u * 4, u * 26, 'rgba(255,170,80,.5)'); for (let i = 0; i < 3; i++) { const f = 1 + .15 * Math.sin(t * 9 + i * 2); c.beginPath(); c.moveTo(x - u * 5 + i * u * 3, GY); c.quadraticCurveTo(x - u * 3 + i * u * 3, GY - u * 9 * f, x - u + i * u * 3, GY); c.fillStyle = ['#ff8a00', '#ffd23f', '#ff5c5c'][i]; c.fill(); } }
+      if (p.k === 'raft') { c.save(); c.translate(x, GY + u * 2 + Math.sin(t * 2) * u); c.rotate(Math.sin(t * 1.6) * (S.place === 'seastorm' ? .12 : .04)); line(u * .6); c.fillStyle = '#a8693f';
+        for (let i = 0; i < 5; i++) { c.beginPath(); c.roundRect(-u * 15 + i * u * 6, -u * 2, u * 6, u * 4, u * 2); c.fill(); c.stroke(); }
+        line(u); c.beginPath(); c.moveTo(u * 8, -u * 2); c.lineTo(u * 8, -u * 28); c.stroke(); line(u * .6); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(u * 8.5, -u * 27); c.quadraticCurveTo(u * 19, -u * 17, u * 8.5, -u * 6); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+      if (p.k === 'rocket') rocketAt(x, p.at ? y : H * .45, 1.2, t, true);
+      if (p.k === 'tornado') obstacle('tornado', x, 0, t, b);
+      if (p.k === 'ice') obstacle('ice', x, 0, t, b);
+      if (p.k === 'log') obstacle('log', x, 0, t, b);
+      if (p.k === 'gate') obstacle('gate', x, p.v === 'open' ? 1 : 0, t, b);
+      if (p.k === 'vines') obstacle('vines', x, p.v === 'open' ? 1 : 0, t, b);
+      if (p.k === 'stones') obstacle('water', x, 1, t, b);
+      if (p.k === 'digits') obstacle('order', x, p.v === 'mixed' ? 0 : 1, t, b);
+      if (p.k === 'house') house(x, GY + u, t, false);
+      if (p.k === 'tower') towerAt(x, .8, lampOn, t);
+      if (p.k === 'sled') { c.save(); line(u * .6); c.fillStyle = '#ff6b6b'; c.fillRect(x - u * 9, GY - u * 3, u * 18, u * 2); c.strokeRect(x - u * 9, GY - u * 3, u * 18, u * 2); c.restore(); }
+    });
+    S.emo.forEach((e, i) => { if (!(FLY.has([...e.ch][0]) || (e.at && e.at[1] != null && e.at[1] < .6))) emo(e, W * (.58 + (i % 4) * .1), 0, t, i); });
+    /* the cat, the family and the friends */
+    const jump = M.has('jump'), walk = M.has('walk');
+    A.forEach((a, i) => {
+      let x = a.x, j = jump ? Math.abs(Math.sin(t * 6 + i)) * u * 3 : 0;
+      if (S.props.some(p => p.k === 'mapwin') && FAMC[a.k]) return;
+      if (a.k === 'cat') {
+        if (walk) { x += (Math.min(1, age / 14) - .5) * W * .3; j = Math.abs(Math.sin(t * 8)) * u * 1.4; }
+        const h = u * 24 * a.sc * (M.has('sleep') ? .9 : 1);
+        if (S.props.some(p => p.k === 'raft')) { const r = S.props.find(p => p.k === 'raft'), rx = r.at ? W * r.at[0] : W * .6; x = rx - u * 3; }
+        if (M.has('glow')) glow(x, GY - h * .5, u * 22, 'rgba(255,230,150,.85)');
+        if (a.y === GY) shadow(x, GY + u * .5, u * 7);
+        if (catImg) pic(catImg, x, a.y + u * .5 - j, h, {}); else blob(x, GY - h * .45, h * .35, h * .45, catGirl ? '#fff6ea' : '#ffa552', u * .6);
+        if (M.has('sleep')) for (let k = 0; k < 3; k++) { const q = (t * .4 + k / 3) % 1; c.globalAlpha = 1 - q; digit('z', x + u * 6 + q * u * 8, GY - h - q * u * 10, u * (2 + q * 2), '#cfe3ff'); c.globalAlpha = 1; }
+        if (M.has('hold')) { const cr = S.props.find(p => p.k === 'crystal'); if (cr) crystal(cr.v, x, GY - h - u * 8, t, .9); }
+        return;
+      }
+      if (FAMC[a.k]) { if (a.y === GY) shadow(x, GY + u * .5, u * 6 * a.sc); return relative(a.k, x, a.y + u * .5 - j, a.sc); }
+      if (a.k === 'hs') { hedgehog(x, GY - j, 1.2, t, ''); for (let k = 0; k < 3; k++) hedgehog(x + u * (16 + k * 9), GY - Math.abs(Math.sin(t * 7 + k)) * u * 2, .6, t + k, ''); return; }
+      if (a.k !== 'b' && a.y === GY) shadow(x, GY + u * .5, u * 5);
+      FR[a.k](x, a.y - j, (a.k === 'r' ? .95 : 1) * a.sc, t + i, M.has('wave') && i === 1 ? 'wave' : '');
+    });
+    /* crystals: one on the ground (or in a paw), or the row found so far */
+    S.props.filter(p => p.k === 'crystal' && !M.has('hold')).forEach(p => {
+      const inOak = P.lm === 'oak' && !hero; crystal(p.v || 'nature', p.at ? W * p.at[0] : inOak ? W * .7 : W * .62, p.at && p.at[1] != null ? H * p.at[1] : GY - u * 16, t, p.sc); });
+    S.props.filter(p => p.k === 'crystals').forEach(p => { const k = +p.v || FOUND.filter(f => S.d >= f).length; for (let i = 0; i < k; i++) crystal(ORDER[i], W * .5 + (i - (k - 1) / 2) * u * 9, H * .3 + Math.sin(i) * u * 2, t + i, .6); });
+    if (M.has('hearts')) for (let i = 0; i < 4; i++) { const hy = GY - u * (30 + ((t * 10 + i * 7) % 24)); c.globalAlpha = .9; digit('❤', fx + (i - 1.5) * u * 8, hy, u * 4, '#ff5c8a'); c.globalAlpha = 1; }
+    if (M.has('confetti')) for (let i = 0; i < 14; i++) { const y = ((t * 30 + i * 37) % (H * .9)); c.save(); c.translate((i * 113 % 100) / 100 * W, y); c.rotate(t * 3 + i); c.fillStyle = DIG[i % DIG.length]; c.fillRect(-u, -u * .5, u * 2, u); c.restore(); }
+    /* weather and light */
+    let wx = [...M].find(m => WX[m]) || (M.has('clear') || P.in ? '' : b.wx || '');
+    if (M.has('fireflies')) wx = 'fireflies';
+    weather(wx, t, dt);
+    if (M.has('bolt') && bolt(W * .75, H * .06, t)) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 0, W, H); }
+    c.restore();
+    if (M.has('grey')) { c.save(); c.globalCompositeOperation = 'saturation'; c.globalAlpha = .9; c.fillStyle = '#808080'; c.fillRect(0, 0, W, H); c.restore(); }
+    if (night) { c.fillStyle = 'rgba(20,16,60,.22)'; c.fillRect(0, 0, W, H); }
+    if (M.has('dusk')) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,120,90,.28)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    if (M.has('dawn')) { c.fillStyle = 'rgba(255,200,170,.18)'; c.fillRect(0, 0, W, H); }
+    if (M.has('dark')) { c.fillStyle = 'rgba(10,8,30,.45)'; c.fillRect(0, 0, W, H); if (hero) glow(hero.x + u * 8, GY - u * 14, u * 30, 'rgba(255,240,170,.8)'); }
+  }
+  function draw(t) {
+    const dt = clamp(t - prevT, 0, .1); prevT = t; t = now();
+    c.clearRect(0, 0, W, H);
+    if (!scene) { sky(BI.home, false, t); far(BI.home, {}, t); ground(BI.home, t); return; }
+    drawScene(scene, t, dt);
+    if (snap && t - snapAt < .8) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1 - (t - snapAt) / .8; c.drawImage(snap, 0, 0); c.restore(); }
+  }
+  /* show picture i (0..5) of day d; cut: no cross-fade */
+  function show(d, i, cut) {
+    if (!FRAMES) return;
+    if (!cut && cv && scene && cv.width) { snap = snap || document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); snapAt = now(); }
+    scene = parse((FRAMES[d - 1] || [])[i] || FRAMES[0][0], d); sceneAt = now(); parts = []; partKind = '';
+  }
+  function idle() { if (FRAMES) { scene = parse(FRAMES[day() - 1][0], day()); sceneAt = now(); } }
+
+  window.Story = { peek: n => { forced = n; idle(); }, mount: cvs => { mount(cvs); loadFrames(); }, run, setCat, setFamily, advance, day, show, idle, load: loadFrames, DAYS: 100 };
 })();

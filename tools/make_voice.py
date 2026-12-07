@@ -34,7 +34,7 @@ newly = set()
 
 
 async def main():
-    sem, done, failed = asyncio.Semaphore(3), [0], []
+    sem, done, failed = asyncio.Semaphore(int(__import__("os").environ.get("VOICE_JOBS", "12"))), [0], []
 
     async def one(p):
         path = audio / rel(p)
@@ -43,7 +43,7 @@ async def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         voice, rate = VOICES[p["lang"]]
         async with sem:
-            for attempt in range(5):
+            for attempt in range(15):  # the service drops about half the requests at random
                 try:
                     tmp = path.with_suffix(".part")
                     await edge_tts.Communicate(p["t"], voice, rate=rate).save(str(tmp))
@@ -52,11 +52,11 @@ async def main():
                         newly.add(rel(p))
                     break
                 except Exception as e:  # network hiccup or throttling: wait and retry
-                    if attempt == 0:
+                    if attempt == 5:
                         print("retry:", p["t"], "->", type(e).__name__, str(e)[:100], flush=True)
-                    if attempt == 4:
+                    if attempt == 14:
                         failed.append((p["t"], str(e)))
-                    await asyncio.sleep(2 + attempt * 3)
+                    await asyncio.sleep(1 + attempt)
         done[0] += 1
         if done[0] % 100 == 0:
             print(f"  {done[0]} recorded", flush=True)
