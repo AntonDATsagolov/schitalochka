@@ -178,6 +178,12 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .vpanel .ptabs button{padding:8px 12px;border-radius:12px;background:#eef;font-size:15px}
 .vpanel .ptabs button.sel{background:#6c63ff;color:#fff}
 .vpanel .tip{font-size:14px;color:#666;line-height:1.45;background:#fff8e0;padding:10px 12px;border-radius:12px}
+.installbtn{position:absolute;right:3vmin;top:3vmin;z-index:2;display:flex;align-items:center;gap:1vmin;padding:1.2vmin 2.4vmin;border-radius:3vmin;background:rgba(255,255,255,.85);font-size:5vmin;font-weight:700;box-shadow:0 .8vmin 0 rgba(0,0,0,.12)}
+.installbtn b{font-size:2.6vmin;color:#6c63ff}
+.vpanel .steps{margin:0 0 8px;padding-left:22px;line-height:1.6}
+.vpanel .steps li{margin:6px 0}
+.vpanel .k{display:inline-flex;align-items:center;gap:4px;background:#f2f1ff;border-radius:8px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.vpanel .k svg{width:18px;height:18px}
 .vpanel .close{display:block;margin:16px auto 0;padding:12px 40px;border-radius:14px;background:#2fb04a;color:#fff;font-size:18px}
 /* equations */
 .eq{display:flex;align-items:flex-start;gap:3vmin}
@@ -271,6 +277,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   <div class="bigowl">🦉</div>
   <div class="langs" id="langs"></div>
   <button class="play" id="playBtn">▶</button>
+  <button class="installbtn" id="installBtn" hidden>📲<b></b></button>
   <div class="credit" data-by></div>
 </section>
 
@@ -1048,7 +1055,7 @@ function renderLangs(){
   document.querySelectorAll('[data-by]').forEach(e=>e.textContent=S.by);
   document.documentElement.lang=S.code;
 }
-function setLang(code,quiet){lang=code;S=PACKS[code];try{localStorage.setItem('schitalochka_lang',code)}catch(e){}pickVoice();renderLangs();saveOffline();if(!quiet)say(S.greet)}
+function setLang(code,quiet){lang=code;S=PACKS[code];try{localStorage.setItem('schitalochka_lang',code)}catch(e){}pickVoice();renderLangs();saveOffline();showInstallBtn();if(!quiet)say(S.greet)}
 /* offline: a service worker keeps the game and the chosen language's voice on the device.
    Each language button shows how much of its voice is saved (✓ = plays without internet). */
 const offline={};
@@ -1092,6 +1099,53 @@ function voicePanel(){
   render();
 }
 $('#gearBtn').onclick=()=>{sfx.pop();voicePanel()};
+/* "make a shortcut" button: Chrome/Edge/Android install at once; Safari and others get
+   short picture steps for the parent. Hidden when the game already runs as an app. */
+const INST={
+  ru:{btn:'Ярлык',title:'Поставить игру как приложение',ask:'Нажмите «Установить» в окошке браузера.',
+    ios:['Нажмите кнопку {share} «Поделиться» внизу или вверху Safari.','Выберите {plus} «На экран Домой».','Нажмите «Добавить». На экране появится сова.'],
+    iosOther:'На iPhone и iPad ярлык ставится только из Safari. Откройте эту страницу в Safari и нажмите эту кнопку снова.',
+    mac:['В меню Safari выберите «Файл».','Нажмите «Добавить в Dock». Сова появится в Dock и в Launchpad.'],
+    android:['Откройте меню браузера ⋮.','Выберите «Добавить на главный экран» или «Установить приложение».'],
+    other:['Откройте игру в Chrome или Edge и нажмите эту кнопку там.','Или перетащите адрес страницы на рабочий стол — получится обычный ярлык-ссылка.'],
+    tip:'После первого запуска дождитесь зелёной галочки ✓ на флажке языка — тогда игра работает и без интернета.',ok:'Понятно'},
+  kk:{btn:'Белгіше',title:'Ойынды қосымша ретінде орнату',ask:'Браузер терезесінде «Орнату» түймесін басыңыз.',
+    ios:['Safari-дегі {share} «Бөлісу» түймесін басыңыз.','{plus} «Басты экранға қосу» тармағын таңдаңыз.','«Қосу» түймесін басыңыз. Экранда жапалақ пайда болады.'],
+    iosOther:'iPhone мен iPad-та белгіше тек Safari арқылы қойылады. Бұл бетті Safari-де ашып, осы түймені қайта басыңыз.',
+    mac:['Safari мәзірінен «Файл» бөлімін таңдаңыз.','«Dock-қа қосу» түймесін басыңыз.'],
+    android:['Браузер мәзірін ⋮ ашыңыз.','«Басты экранға қосу» немесе «Қолданбаны орнату» тармағын таңдаңыз.'],
+    other:['Ойынды Chrome немесе Edge браузерінде ашып, осы түймені сонда басыңыз.','Немесе бет мекенжайын жұмыс үстеліне сүйреңіз.'],
+    tip:'Алғашқы іске қосудан кейін тіл жалаушасында жасыл белгі ✓ пайда болғанын күтіңіз — сонда ойын интернетсіз де жұмыс істейді.',ok:'Түсінікті'},
+  en:{btn:'Shortcut',title:'Install the game as an app',ask:'Press “Install” in the browser window.',
+    ios:['Tap the {share} Share button in Safari.','Choose {plus} “Add to Home Screen”.','Tap “Add”. The owl appears on the Home Screen.'],
+    iosOther:'On iPhone and iPad a shortcut can only be added from Safari. Open this page in Safari and press this button again.',
+    mac:['In Safari, open the “File” menu.','Choose “Add to Dock”. The owl appears in the Dock and Launchpad.'],
+    android:['Open the browser menu ⋮.','Choose “Add to Home screen” or “Install app”.'],
+    other:['Open the game in Chrome or Edge and press this button there.','Or drag the page address onto the desktop to get a plain link shortcut.'],
+    tip:'After the first start, wait for the green ✓ on the language flag — then the game works without internet too.',ok:'Got it'}};
+const ICON={share:'<span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#2d8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></span>',
+  plus:'<span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>'};
+let installEvt=null;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function showInstallBtn(){const b=$('#installBtn');b.hidden=isApp();b.querySelector('b').textContent=(INST[S.code]||INST.ru).btn}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstallBtn()});
+addEventListener('appinstalled',()=>{installEvt=null;showInstallBtn()});
+function installHelp(){
+  const T=INST[S.code]||INST.ru,ua=navigator.userAgent,ov=$('#overlay');
+  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const safari=/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg|OPR|Firefox/.test(ua);
+  const steps=ios?(safari?T.ios:null):/Android/.test(ua)?T.android:safari&&/Mac/.test(ua)?T.mac:T.other;
+  const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>ICON[k]);
+  ov.innerHTML=`<div class="vpanel"><h3>📲 ${T.title}</h3>
+    ${steps?`<ol class="steps">${steps.map(t=>`<li>${fill(t)}</li>`).join('')}</ol>`:`<p>${T.iosOther}</p>`}
+    <div class="tip">${T.tip}</div><button class="close">${T.ok}</button></div>`;
+  ov.classList.add('on');
+  ov.querySelector('.close').onclick=()=>{ov.classList.remove('on');ov.innerHTML=''};
+}
+$('#installBtn').onclick=async()=>{sfx.pop();
+  if(installEvt){const e=installEvt;installEvt=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome!=='accepted')installEvt=e;showInstallBtn();return}
+  installHelp()};
+showInstallBtn();
 $('#mapOwl').onclick=()=>say(S.mapHelp);
 </script>
 </body>

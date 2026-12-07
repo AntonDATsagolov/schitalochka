@@ -12,6 +12,7 @@ const ctx = {
   localStorage: { getItem: () => null, setItem() {} },
   location: { search: '' },
   navigator: {},
+  addEventListener() {}, matchMedia: () => ({ matches: false }),
   Audio: function () { return stubEl(); },
   setTimeout, clearTimeout, console,
 };
