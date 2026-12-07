@@ -29,6 +29,10 @@ def rel(p):
     return f'{p["lang"]}/{hashlib.md5(p["k"].encode()).hexdigest()[:10]}.mp3'
 
 
+from trim_voice import trim, done_set, mark  # cut the silence around each new file
+newly = set()
+
+
 async def main():
     sem, done, failed = asyncio.Semaphore(3), [0], []
 
@@ -44,6 +48,8 @@ async def main():
                     tmp = path.with_suffix(".part")
                     await edge_tts.Communicate(p["t"], voice, rate=rate).save(str(tmp))
                     tmp.replace(path)
+                    if trim(path):
+                        newly.add(rel(p))
                     break
                 except Exception as e:  # network hiccup or throttling: wait and retry
                     if attempt == 0:
@@ -65,6 +71,7 @@ async def main():
             f.unlink()
     for f in audio.glob("**/*.part"):
         f.unlink()
+    mark((done_set() | newly) & used)
     (audio / "phrases.js").write_text(
         "window.VOICE=" + json.dumps(mapping, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(f"{len(mapping)} of {len(phrases)} phrases ready, {done[0]} recorded, {len(failed)} failed")

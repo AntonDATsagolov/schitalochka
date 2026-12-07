@@ -980,6 +980,9 @@ setTimeout(refreshVoiceList,1500);
 /* a language shows only once its voice is recorded: a device voice reading a whole
    language sounds like a robot (and some devices have no Kazakh voice at all) */
 const hasVoice=code=>Object.keys(window.VOICE||{}).some(k=>k.startsWith(code+'|'));
+/* pause after a sentence (ms at normal speed); the recordings have no silence of their own,
+   so a faster voice gets shorter pauses too */
+const gapAfter=t=>/[?!？！]$/.test(t)?420:340;
 /* split into short phrases and speak them with small pauses: sounds calmer and more natural */
 function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?。！？]+[.!?。！？]*/g).map(t=>t.trim()).filter(Boolean)}
 function say(text,cb){
@@ -997,7 +1000,7 @@ function say(text,cb){
     const src=recOn()&&audioFor(t);
     if(src){
       let ended=false;
-      const go=ok=>{if(ended)return;ended=true;clearTimeout(guard);if(id!==sayId)return;if(ok===false){i--;parts[i]='\u0000'+t;next()}else setTimeout(next,/[?!]$/.test(t)?200:120)};
+      const go=ok=>{if(ended)return;ended=true;clearTimeout(guard);if(id!==sayId)return;if(ok===false){i--;parts[i]='\u0000'+t;next()}else setTimeout(next,gapAfter(t)/recRate())};
       const guard=setTimeout(go,(2500+t.length*150)/recRate());
       player.onended=()=>go();player.onerror=()=>go(false);
       player.src=src;player.preservesPitch=player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=recRate();const pr=player.play();if(pr&&pr.catch)pr.catch(()=>go(false));
@@ -1009,7 +1012,7 @@ function say(text,cb){
     const u=new SpeechSynthesisUtterance(tt);
     u.lang=S.tts;if(voice)u.voice=voice;u.rate=devRate();u.pitch=devPitch();u.volume=1;
     let ended=false;
-    const go=()=>{if(ended)return;ended=true;clearTimeout(guard);setTimeout(next,/[?!]$/.test(t)?320:240)};
+    const go=()=>{if(ended)return;ended=true;clearTimeout(guard);setTimeout(next,gapAfter(t)*.7/devRate())};
     u.onend=go;u.onerror=go;
     const guard=setTimeout(go,1500+tt.length*140/devRate());
     setTimeout(()=>{if(id===sayId)speechSynthesis.speak(u)},i===1?60:0);
