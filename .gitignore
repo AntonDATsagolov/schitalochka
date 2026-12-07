@@ -4,3 +4,15 @@ voice-samples/
 voice-samples.html
 *.part
 .DS_Store
+concept/ref-*
+server/.vapid.json
+server/.wrangler/
+server/node_modules/
+server/.dev.vars
+# Claude Code Game Studios (local tooling, not part of the published game)
+CLAUDE.md
+project.yaml
+project.local.yaml
+design/
+docs/
+production/

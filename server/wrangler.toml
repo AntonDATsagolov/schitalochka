@@ -1,0 +1,20 @@
+name = "schitalochka-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Reminders "the hearts are back" go out from here every 5 minutes.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "schitalochka"
+database_id = "PUT-DATABASE-ID-HERE"
+
+[vars]
+# who may call the API (the game on GitHub Pages and a local copy)
+ORIGINS = "https://antondatsagolov.github.io,http://localhost:8765"
+VAPID_SUBJECT = "https://antondatsagolov.github.io/schitalochka/"
+# VAPID_PUBLIC is set by tools/vapid.mjs; VAPID_PRIVATE is a secret:
+#   npx wrangler secret put VAPID_PRIVATE
+VAPID_PUBLIC = "BAN0J8ZwjLU26pOByggG_cNhs11zRutdLUf_wg9QkPXtfQaLWz0cBbnzJn5zDYMtPwp50MQCPYPNSFNesTnMNR4"

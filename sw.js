@@ -3,8 +3,8 @@
      from the saved copy when offline. So updates arrive on their own.
    - Voice recordings: file names never change for the same phrase, so a saved copy
      is always right. The page asks to save all recordings of the chosen language. */
-const SHELL = 'shell-v2', VOICE = 'voice';
-const SHELL_FILES = ['./', 'index.html', 'audio/phrases.js', 'pet3d.js', 'manifest.webmanifest',
+const SHELL = 'shell-v3', VOICE = 'voice', META = 'meta';
+const SHELL_FILES = ['./', 'index.html', 'audio/phrases.js', 'pet3d.js', 'story.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-32.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(k => k !== SHELL && k !== VOICE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+    keys.filter(k => k !== SHELL && k !== VOICE && k !== META).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 /* Safari plays audio with Range requests and refuses a whole-file answer from the
@@ -89,4 +89,17 @@ self.addEventListener('message', e => {
     await Promise.all(Array.from({ length: 6 }, worker));
     await report();
   })());
+});
+
+/* "the hearts are back": the server sends an empty push at the right time,
+   the text (in the child's language) was saved by the page */
+self.addEventListener('push', e => {
+  e.waitUntil(caches.open(META).then(c => c.match('note')).then(r => r ? r.json() : null).catch(() => null).then(n =>
+    self.registration.showNotification((n && n.title) || 'Считалочка', { body: (n && n.body) || '❤️', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'hearts' })));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const w = list.find(c => 'focus' in c); return w ? w.focus() : self.clients.openWindow('./');
+  }));
 });

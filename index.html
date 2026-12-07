@@ -32,7 +32,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .title span{display:inline-block;animation:hop 1.6s ease-in-out infinite;text-shadow:0 1vmin 0 rgba(0,0,0,.12)}
 .title span:nth-child(2){animation-delay:.2s}.title span:nth-child(3){animation-delay:.4s}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3vmin)}}
-.bigowl{font-size:26vmin;animation:bob 2s ease-in-out infinite}
+.bigowl{width:40vmin;height:44vmin;margin:-4vmin 0}
+.bigowl canvas{width:100%;height:100%;display:block}
+.bigowl .fb{font-size:26vmin;text-align:center}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2vmin) rotate(3deg)}}
 .play{width:26vmin;height:26vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ff08a,#2fb04a);color:#fff;font-size:12vmin;box-shadow:0 1.6vmin 0 #1f8a37,0 0 0 2vmin rgba(255,255,255,.5);animation:pulse 1.4s ease-in-out infinite;padding-left:2vmin}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -59,9 +61,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #progress i{width:5vmin;height:5vmin;border-radius:50%;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:4vmin;transition:.3s}
 #progress i.done{background:#ffd23f;transform:scale(1.15)}
 #progress i.now{box-shadow:0 0 0 .6vmin #6c63ff}
-.owlbtn{position:relative;margin-right:4vmin;font-size:10vmin;background:none;line-height:1}
-.owlbtn.talk{animation:talk .35s ease-in-out infinite alternate}
-.owlbtn::after{content:"🔊";position:absolute;right:-4vmin;top:-1vmin;font-size:4vmin;opacity:.5}
+.owlbtn{position:relative;margin-right:4vmin;width:14vmin;height:14vmin;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#e6f4ff);box-shadow:0 .8vmin 0 rgba(0,0,0,.12);padding:0;overflow:hidden;font-size:10vmin;line-height:1}
+.owlbtn canvas{width:100%;height:100%;display:block}
+.owlbtn .fb{font-size:10vmin}
+.owlbtn::after{content:"🔊";position:absolute;right:0;top:0;font-size:3.4vmin;opacity:.5}
 .owlbtn.talk::after{opacity:1}
 @keyframes talk{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.08)}}
 #stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;position:relative;min-height:0}
@@ -165,6 +168,33 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .tree .cover{inset:-6vmin -4vmin 2vmin;font-size:42vmin;z-index:3}
 
 .gear{position:absolute;right:3vmin;top:3vmin;opacity:.7}
+/* the 100-day story behind the map */
+#storyBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
+body.storyon .grass,body.storyon .cloudbg{display:none}
+.storybtn{position:absolute;right:3vmin;top:16vmin;width:11vmin;height:11vmin;border-radius:3vmin;background:#fff;font-size:5.4vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.storybtn b{font-size:3.2vmin;color:#a45cff}
+.storybtn.talk{animation:pulse 1s infinite}
+/* friends: my code, a keypad for a friend's code, friends' cats */
+.friendsbtn{top:29vmin}
+.storybtn[hidden]{display:none}
+.fpanel{width:min(92vw,150vmin);max-height:92vh;overflow:auto;background:#fff;border-radius:5vmin;padding:3vmin;display:flex;flex-direction:column;align-items:center;gap:2.4vmin;box-shadow:0 2vmin 0 rgba(0,0,0,.12)}
+.fme{display:flex;align-items:center;gap:3vmin;background:#f3efff;border-radius:4vmin;padding:2vmin 3vmin}
+.fme img{width:16vmin;height:19vmin;object-fit:contain}
+.fcode{font-size:9vmin;font-weight:900;letter-spacing:1.2vmin;color:#6c63ff}
+.fnick{font-size:3.6vmin;color:#7a74a8}
+.flist{display:flex;flex-wrap:wrap;gap:2.4vmin;justify-content:center}
+.fcard{width:24vmin;border-radius:4vmin;background:linear-gradient(#e8f7ff,#fff);box-shadow:0 1vmin 0 rgba(0,0,0,.1);padding:1.4vmin;display:flex;flex-direction:column;align-items:center;font-size:3vmin;color:#5b5590}
+.fcard img{width:20vmin;height:23vmin;object-fit:contain}
+.fcard.add{justify-content:center;font-size:12vmin;color:#2fb04a;min-height:28vmin}
+.fcard.wait{opacity:.55}
+.fpad{display:flex;flex-direction:column;align-items:center;gap:2vmin}
+.fpad .paddisp{width:62vmin;height:15vmin;font-size:10vmin;letter-spacing:1.5vmin}
+.frow{display:flex;gap:2vmin}
+.fpanel .close{font-size:5vmin;padding:1.6vmin 6vmin;border-radius:4vmin;background:#6c63ff;color:#fff}
+.ftip{font-size:2.8vmin;color:#8a84b8;text-align:center;max-width:120vmin}
+
+#map #levels,#map .maphead,#map .langs{transition:opacity .6s}
+#map.storyview #levels,#map.storyview .maphead,#map.storyview .langs{opacity:.06;pointer-events:none}
 .vpanel{background:#fff;border-radius:4vmin;padding:4vmin;width:min(92vw,640px);max-height:88vh;overflow:auto;font-size:16px;user-select:auto}
 .vpanel h3{margin:0 0 12px;font-size:20px}
 .vpanel .vl{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
@@ -219,7 +249,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .hintbox .abacus{width:24vmin}
 .bigcard{font-size:16vmin;font-weight:900;color:#6c63ff;background:#fff;border-radius:5vmin;min-width:24vmin;text-align:center;line-height:1.3;box-shadow:0 1.2vmin 0 rgba(0,0,0,.12);animation:popin .35s}
 .bigcard.minus{color:#ff8a00}.bigcard.plus{color:#2d8cff}
-/* the growing owl */
+/* the growing cat */
 .char{position:relative;display:inline-block;line-height:1}
 .char .cx{position:absolute;right:-.25em;top:-.2em;font-size:.48em;filter:drop-shadow(0 .05em 0 rgba(0,0,0,.2))}
 .char .cs{position:absolute;left:50%;bottom:-.32em;transform:translateX(-50%);font-size:.24em;white-space:nowrap;background:#fff;border-radius:1em;padding:0 .35em;box-shadow:0 .05em .1em rgba(0,0,0,.2)}
@@ -339,11 +369,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .petview .charms button{width:10vmin;height:10vmin;font-size:5.6vmin;border-radius:3vmin}
 .petview .wardrobe button b{font-size:2vmin;padding:0 .6vmin;background:#ffb020}
 .card.choose .row{gap:5vmin}
-.card.choose .pick{width:36vmin;height:44vmin;border-radius:6vmin;background:linear-gradient(#e8f7ff,#fff);box-shadow:0 1.4vmin 0 rgba(0,0,0,.12);position:relative;padding:0}
-.card.choose .pick:nth-child(2){background:linear-gradient(#ffe8f3,#fff)}
+.card.choose .pick{width:36vmin;height:44vmin;border-radius:6vmin;background:linear-gradient(#ffe8f3,#fff);box-shadow:0 1.4vmin 0 rgba(0,0,0,.12);position:relative;padding:0}
+.card.choose .pick:nth-child(2){background:linear-gradient(#e8f7ff,#fff)}
 .card.choose .pick canvas{width:100%;height:100%}
-.card.choose .pick b{position:absolute;left:0;right:0;bottom:1.5vmin;font-size:8vmin;color:#3d8bff}
-.card.choose .pick:nth-child(2) b{color:#ff5c8a}
+.card.choose .pick b{position:absolute;left:0;right:0;bottom:1.5vmin;font-size:7vmin;color:#ff5c8a}
+.card.choose .pick:nth-child(2) b{color:#3d8bff}
 .vpanel .close{display:block;margin:16px auto 0;padding:12px 40px;border-radius:14px;background:#2fb04a;color:#fff;font-size:18px}
 /* equations */
 .eq{display:flex;align-items:flex-start;gap:3vmin}
@@ -427,6 +457,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 </style>
 </head>
 <body>
+<canvas id="storyBg"></canvas>
 <div class="grass"></div>
 <div class="cloudbg" style="top:6vh;animation-duration:70s;animation-delay:-20s">☁️</div>
 <div class="cloudbg" style="top:22vh;animation-duration:95s;animation-delay:-60s;font-size:10vmin">☁️</div>
@@ -435,7 +466,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 <section id="start" class="screen active">
   <div class="world" aria-hidden="true"><div class="rig" id="rig"><div class="cam" id="cam"></div></div></div>
   <div class="title"><span style="color:#ff4f8b">1</span><span style="color:#2d8cff">2</span><span style="color:#ff8a00">3</span></div>
-  <div class="bigowl">🦉</div>
+  <div class="bigowl"><canvas id="heroPet"></canvas></div>
   <div class="langs" id="langs"></div>
   <button class="play" id="playBtn">▶</button>
   <button class="installbtn" id="installBtn" hidden>📲<b></b></button>
@@ -447,6 +478,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   <div class="langs small" id="langs2"></div>
   <div class="credit small" data-by></div>
   <button class="iconbtn gear" id="gearBtn">⚙️</button>
+  <button class="storybtn" id="storyBtn">📖<b id="storyDay"></b></button>
+  <button class="storybtn friendsbtn" id="friendsBtn" hidden>👫</button>
   <div id="levels"></div>
 </section>
 
@@ -455,7 +488,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
     <button class="iconbtn" id="homeBtn">🏠</button>
     <div id="progress"></div>
     <div class="hearts" id="hearts"></div>
-    <button class="owlbtn" id="owl">🦉</button>
+    <button class="owlbtn" id="owl"><canvas id="talkPet"></canvas></button>
   </div>
   <div id="stage"></div>
   <div id="answers"></div>
@@ -465,6 +498,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 <div id="fx"></div>
 
 <script src="pet3d.js"></script>
+<script src="story.js"></script>
 <script src="audio/phrases.js"></script>
 <script>
 /* ---------- helpers ---------- */
@@ -498,14 +532,14 @@ const RU_FOOD=[{g:'n',f:['яблоко','яблока','яблок']},{g:'m',f:[
 const SF=['палочку','палочки','палочек'],BIRD=['птичка','птички','птичек'];
 
 const RU={code:'ru',tts:'ru-RU',label:'RU',flag:'🇷🇺',by:'Разработано DAtech',num:n=>RN[n],
- greet:'Привет! Я сова. Давай играть с числами! Нажми на светящийся кружок.',
+ greet:'Привет! Я котик Байт. Давай играть с числами! Нажми на светящийся кружок.',
  mapHelp:'Выбирай игру! Нажми на светящийся кружок.',
  instShare:'Нажми на кнопку, куда показывает стрелочка. Потом выбери: на экран Домой.',
  instMore:'Нажми на три точки, куда показывает стрелочка. Потом нажми: поделиться. И выбери: на экран Домой.',
  instMac:'Нажми Файл в самом верху экрана. Потом выбери: добавить в Док.',
  locked:'Этот уровень пока закрыт. Сначала пройди предыдущий.',
  fin3:'Ура! Три звезды! Ты большая молодец!',fin:'Ура! Уровень пройден! Молодец!',sticker:'Тебе новая наклейка!',
- sample1:'Привет! Я сова. Давай считать: один, два, три!',sample2:'Молодец! Это пять.',
+ sample1:'Привет! Я котик Байт. Давай считать: один, два, три!',sample2:'Молодец! Это пять.',
  praise:['Молодец!','Умница!','Отлично!','Здорово!','Супер!','Правильно!','Ты настоящая математик!'],
  oops:['Попробуй ещё разок!','Почти! Давай ещё раз.','Подумай ещё немножко.'],
  intros:['Привет! Давай учиться считать.','Посмотри на ладошку. Каждый поднятый пальчик — это один.','Это счётные палочки.','Теперь ты показываешь число на пальчиках.',
@@ -563,14 +597,14 @@ const KK_ITEMS=['алма','құлпынай','қоңыз','балық','жұл�
 const KK_FOOD=['алма','апельсин','лимон','қызанақ','жұмыртқа','қияр'];
 const KC=n=>cap(KN[n]);
 const KK={code:'kk',tts:'kk-KZ',label:'KZ',flag:'🇰🇿',by:'DAtech әзірлеген',num:n=>KN[n],
- greet:'Сәлем! Мен үкімін. Сандармен ойнайық! Жарқыраған дөңгелекті бас.',
+ greet:'Сәлем! Мен Байт мысықпын. Сандармен ойнайық! Жарқыраған дөңгелекті бас.',
  mapHelp:'Ойын таңда! Жарқыраған дөңгелекті бас.',
  instShare:'Көрсеткі көрсетіп тұрған түймені бас. Содан кейін басты экранға қосуды таңда.',
  instMore:'Көрсеткі көрсетіп тұрған үш нүктені бас. Содан кейін бөлісуді бас. Сосын басты экранға қосуды таңда.',
  instMac:'Экранның ең жоғарғы жағындағы Файл мәзірін бас. Содан кейін Докқа қосуды таңда.',
  locked:'Бұл деңгей әлі жабық. Алдымен алдыңғысын өт.',
  fin3:'Ура! Үш жұлдыз! Сен нағыз жұлдызсың!',fin:'Ура! Деңгей өтілді! Жарайсың!',sticker:'Саған жаңа жапсырма!',
- sample1:'Сәлем! Мен үкімін. Бірге санайық: бір, екі, үш!',sample2:'Жарайсың! Бұл бес.',
+ sample1:'Сәлем! Мен Байт мысықпын. Бірге санайық: бір, екі, үш!',sample2:'Жарайсың! Бұл бес.',
  praise:['Жарайсың!','Керемет!','Тамаша!','Өте жақсы!','Дұрыс!','Ақылдым!','Сен нағыз математиксің!'],
  oops:['Тағы бір рет байқап көр!','Сәл қалды! Тағы бір рет.','Тағы аздап ойлан.'],
  intros:['Сәлем! Санауды үйренейік.','Алақанға қара. Әр көтерілген саусақ — бұл бір.','Бұл санауға арналған таяқшалар.','Енді санды саусақтарыңмен өзің көрсетесің.',
@@ -628,14 +662,14 @@ const EN_ITEMS=[['apple','apples'],['strawberry','strawberries'],['ladybug','lad
 const EN_FOOD=[['apple','apples'],['orange','oranges'],['lemon','lemons'],['tomato','tomatoes'],['egg','eggs'],['cucumber','cucumbers']];
 const EC=n=>cap(EN[n]),en1=(n,w)=>n===1?w[0]:w[1];
 const ENG={code:'en',tts:'en-US',label:'EN',flag:'🇬🇧',by:'Developed by DAtech',num:n=>EN[n],
- greet:'Hi! I am Owl. Let\'s play with numbers! Tap the shining circle.',
+ greet:'Hi! I am Byte, your kitty. Let\'s play with numbers! Tap the shining circle.',
  mapHelp:'Choose a game! Tap the shining circle.',
  instShare:'Tap the button the arrow is pointing at. Then choose: Add to Home Screen.',
  instMore:'Tap the three dots the arrow is pointing at. Then tap Share. And choose: Add to Home Screen.',
  instMac:'Click File at the very top of the screen. Then choose: Add to Dock.',
  locked:'This level is still closed. Finish the one before it first.',
  fin3:'Hooray! Three stars! You are a superstar!',fin:'Hooray! Level complete! Well done!',sticker:'You got a new sticker!',
- sample1:'Hi! I am Owl. Let\'s count: one, two, three!',sample2:'Well done! That is five.',
+ sample1:'Hi! I am Byte, your kitty. Let\'s count: one, two, three!',sample2:'Well done! That is five.',
  praise:['Well done!','Great job!','Excellent!','Awesome!','Super!','That\'s right!','You are a real mathematician!'],
  oops:['Try again!','Almost! One more time.','Think a little more.'],
  intros:['Hi! Let\'s learn to count.','Look at the hand. Each finger that is up means one.','These are counting sticks.','Now you show the number on your fingers.',
@@ -687,7 +721,7 @@ const ENG={code:'en',tts:'en-US',label:'EN',flag:'🇬🇧',by:'Developed by DAt
  nowNeed:(c,n)=>`Now there are ${EN[c]}. We need ${EN[n]}.`,tensAsk:n=>`Build the number ${EN[n]}. A bundle is ten.`,
  tie:'Ten sticks make one ten!',tensAddWrong:'Count the bundles by tens.'
 };
-/* texts for the mental-math levels, the growing owl and the keypad */
+/* texts for the mental-math levels, the growing cat and the keypad */
 RU.intros.push('Теперь считаем совсем в уме! Картинок нет. Набери ответ на кнопках с цифрами и нажми зелёную галочку.',
  'Вычитаем в уме! Представь картинки в голове.','Домик числа, но без точек! Представь кружочки в уме.',
  'Друзья десятки! Какое число дружит с этим, чтобы вместе было десять?',
@@ -704,9 +738,6 @@ Object.assign(RU,{
  chainStart:'Слушай внимательно и считай в уме!',chainPlus:b=>`Плюс ${RN[b]}.`,chainMinus:b=>`Минус ${RN[b]}.`,
  first10:'Сначала дойдём до десяти.',to10a:(a,k)=>`${cap(RN[a])} и ${RN[k]} — это десять.`,to10s:(a,k)=>`${cap(RN[a])} минус ${RN[k]} — это десять.`,
  thenMore:r=>`Потом ещё ${RN[r]}.`,thenLess:r=>`Потом ещё минус ${RN[r]}.`,
- ranks:['яичко','птенчик','пушистый совёнок','совёнок-школьник','умная сова','сова-учёный','мастер счёта','сова-чемпион','сова-космонавт','звёздная сова'],
- rankUp:name=>`Ура! Твой совёнок вырос! Теперь это — ${name}!`,rankMore:'Ура! Твоя сова стала ещё мудрее!',
- charHelp:'Это твой совёнок. Решай задания, и он будет расти!',charNow:name=>`Сейчас это — ${name}.`
 });
 KK.intros.push('Енді мүлде ойша санаймыз! Суреттер жоқ. Жауапты цифрлы түймелермен тер де, жасыл белгіні бас.',
  'Ойша алып тастаймыз! Суреттерді ойыңда елестет.','Санның үйі, бірақ нүктелерсіз! Дөңгелектерді ойша елестет.',
@@ -724,9 +755,6 @@ Object.assign(KK,{
  chainStart:'Мұқият тыңда да, ойша сана!',chainPlus:b=>`Қосу ${KN[b]}.`,chainMinus:b=>`Алу ${KN[b]}.`,
  first10:'Алдымен онға дейін жетейік.',to10a:(a,k)=>`${KC(a)} және ${KN[k]} — он.`,to10s:(a,k)=>`${KC(a)} алу ${KN[k]} — он.`,
  thenMore:r=>`Сосын тағы ${KN[r]}.`,thenLess:r=>`Сосын тағы алу ${KN[r]}.`,
- ranks:['жұмыртқа','балапан','үлпілдек балапан','мектеп оқушысы үкі','ақылды үкі','ғалым үкі','санау шебері','чемпион үкі','ғарышкер үкі','жұлдызды үкі'],
- rankUp:name=>`Жасасын! Сенің балапаның өсті! Енді ол — ${name}!`,rankMore:'Жасасын! Сенің үкің одан да ақылды болды!',
- charHelp:'Бұл сенің балапаның. Тапсырмаларды шеш, сонда ол өседі!',charNow:name=>`Қазір ол — ${name}.`
 });
 ENG.intros.push('Now we count only in our heads! No pictures. Type the answer with the number buttons and press the green tick.',
  'Taking away in your head! Imagine the pictures.','A number house with no dots! Imagine the circles in your head.',
@@ -744,51 +772,58 @@ Object.assign(ENG,{
  chainStart:'Listen carefully and count in your head!',chainPlus:b=>`Plus ${EN[b]}.`,chainMinus:b=>`Minus ${EN[b]}.`,
  first10:'First, let\'s get to ten.',to10a:(a,k)=>`${EC(a)} and ${EN[k]} make ten.`,to10s:(a,k)=>`${EC(a)} minus ${EN[k]} is ten.`,
  thenMore:r=>`Then ${EN[r]} more.`,thenLess:r=>`Then take away ${EN[r]} more.`,
- ranks:['an egg','a baby chick','a fluffy owlet','a school owl','a clever owl','a scientist owl','a counting master','a champion owl','a space owl','a star owl'],
- rankUp:name=>`Hooray! Your owl has grown! Now it is ${name}!`,rankMore:'Hooray! Your owl got even wiser!',
- charHelp:'This is your owl. Solve the tasks and it will grow!',charNow:name=>`Now it is ${name}.`
 });
-/* the pet is a little dragon; the owl stays the teacher */
+/* the pet is a cat (Byte the boy or Giga the girl); it is also the one who speaks */
 Object.assign(RU,{
- ranks:['яичко','малыш-дракончик','дракончик с рожками','крылатый дракончик','дракончик с шипами','смелый дракончик','умный дракончик','дракончик-учёный','мастер счёта','дракон-чемпион','звёздный дракон'],
- rankUp:name=>`Ура! Твой дракончик вырос! Теперь это — ${name}!`,rankMore:'Ура! Твой дракон стал ещё сильнее!',
- charHelp:'Это твой дракончик. Решай задания, и он будет расти! Его можно покрутить пальцем.',charNow:name=>`Сейчас это — ${name}.`,
- petThanks:['Спасибо! Я стал сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу! Ты мой лучший друг!'],
- tired:'Дракончик устал и уснул. Давай отдохнём, пока сердечки восстановятся.',heartsBack:'Сердечко вернулось! Можно играть.',
+ ranks:['котёнок в клубочке','маленький котёнок','пушистый котик','любопытный котик','ловкий котик','смелый котик','умный котик','котик-учёный','мастер счёта','кот-чемпион','звёздный кот'],
+ rankUp:name=>`Ура! Байт вырос! Теперь он — ${name}!`,rankMore:'Ура! Байт стал ещё сильнее!',
+ charHelp:'Это Байт, твой котик. Решай задания, и он будет расти! Его можно покрутить пальцем.',charNow:name=>`Сейчас это — ${name}.`,
+ petThanks:['Спасибо! Я стал сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу знаний! Ты мой лучший друг!'],
+ tired:'Байт устал и уснул. Давай отдохнём, пока сердечки восстановятся.',heartsBack:'Сердечко вернулось! Можно играть.',
  dailyIntro:'Задание дня! Пять разных примеров.',dailyDone:'Задание дня уже выполнено. Приходи завтра!',dailyWin:'Задание дня выполнено! Ты молодец!',
- charmNew:'У дракончика новый брелок!'
+ charmNew:'У Байта новый брелок!'
 });
 Object.assign(KK,{
- ranks:['жұмыртқа','кішкентай айдаһар','мүйізді айдаһар','қанатты айдаһар','тікенді айдаһар','батыл айдаһар','ақылды айдаһар','ғалым айдаһар','санау шебері','чемпион айдаһар','жұлдызды айдаһар'],
- rankUp:name=>`Жасасын! Айдаһарың өсті! Енді ол — ${name}!`,rankMore:'Жасасын! Айдаһарың одан да күшті болды!',
- charHelp:'Бұл сенің айдаһарың. Тапсырмаларды шеш, сонда ол өседі! Оны саусақпен айналдыруға болады.',charNow:name=>`Қазір ол — ${name}.`,
- petThanks:['Рақмет! Мен күштірек болдым!','Ойпырмай, қандай күш! Саған рақмет!','Жасасын! Күшімді сеземін! Сен менің ең жақсы досымсың!'],
- tired:'Айдаһар шаршап, ұйықтап қалды. Жүрекшелер қалпына келгенше демалайық.',heartsBack:'Жүрекше қайтып келді! Ойнауға болады.',
+ ranks:['шумақтағы мысық','кішкентай мысық','үлпілдек мысық','қызығушы мысық','епті мысық','батыл мысық','ақылды мысық','ғалым мысық','санау шебері','чемпион мысық','жұлдызды мысық'],
+ rankUp:name=>`Жасасын! Мысығың өсті! Енді ол — ${name}!`,rankMore:'Жасасын! Мысығың одан да күшті болды!',
+ charHelp:'Бұл сенің мысығың. Тапсырмаларды шеш, сонда ол өседі! Оны саусақпен айналдыруға болады.',charNow:name=>`Қазір ол — ${name}.`,
+ petThanks:['Рақмет! Мен күштірек болдым!','Ойпырмай, қандай күш! Саған рақмет!','Жасасын! Білімнің күшін сеземін! Сен менің ең жақсы досымсың!'],
+ tired:'Байт шаршап, ұйықтап қалды. Жүрекшелер қалпына келгенше демалайық.',heartsBack:'Жүрекше қайтып келді! Ойнауға болады.',
  dailyIntro:'Күн тапсырмасы! Бес түрлі мысал.',dailyDone:'Күн тапсырмасы орындалды. Ертең кел!',dailyWin:'Күн тапсырмасы орындалды! Жарайсың!',
- charmNew:'Айдаһарда жаңа әшекей бар!'
+ charmNew:'Мысығыңда жаңа әшекей бар!'
 });
 Object.assign(ENG,{
- ranks:['an egg','a baby dragon','a dragon with horns','a dragon with wings','a dragon with spikes','a brave dragon','a clever dragon','a scientist dragon','a counting master','a champion dragon','a star dragon'],
- rankUp:name=>`Hooray! Your dragon has grown! Now it is ${name}!`,rankMore:'Hooray! Your dragon got even stronger!',
- charHelp:'This is your dragon. Solve the tasks and it will grow! You can spin it with your finger.',charNow:name=>`Now it is ${name}.`,
- petThanks:['Thank you! I feel stronger!','Wow, so much power! Thank you!','Hooray! I can feel the power! You are my best friend!'],
- tired:'Your dragon is tired and fell asleep. Let\'s rest while the hearts come back.',heartsBack:'A heart is back! You can play.',
+ ranks:['a kitten in a yarn ball','a little kitten','a fluffy kitty','a curious kitty','a nimble kitty','a brave kitty','a clever kitty','a scientist kitty','a counting master','a champion kitty','a star kitty'],
+ rankUp:name=>`Hooray! Your kitty has grown! Now it is ${name}!`,rankMore:'Hooray! Your kitty got even stronger!',
+ charHelp:'This is Byte, your kitty. Solve the tasks and he will grow! You can spin him with your finger.',charNow:name=>`Now it is ${name}.`,
+ petThanks:['Thank you! I feel stronger!','Wow, so much power! Thank you!','Hooray! I can feel the power of knowledge! You are my best friend!'],
+ tired:'Byte is tired and fell asleep. Let\'s rest while the hearts come back.',heartsBack:'A heart is back! You can play.',
  dailyIntro:'Task of the day! Five different examples.',dailyDone:'Today\'s task is done. Come back tomorrow!',dailyWin:'Task of the day complete! Well done!',
- charmNew:'Your dragon has a new charm!'
+ charmNew:'Your kitty has a new charm!'
 });
-/* the pet can be a boy or a girl: only Russian grammar changes */
+/* the pet is Byte (a boy cat) or Giga (a girl cat): names everywhere, grammar in Russian */
 const RU_G={
- boy:{ranks:RU.ranks,rankUp:RU.rankUp,rankMore:RU.rankMore,charHelp:RU.charHelp,petThanks:RU.petThanks,tired:RU.tired,charmNew:RU.charmNew,newWear:'У дракончика обновка!',
-  note:'Дракончик проснулся! Сердечки вернулись — пора играть 🐉'},
- girl:{ranks:['яичко','малышка-дракоша','дракоша с рожками','крылатая дракоша','дракоша с шипами','смелая дракоша','умная дракоша','дракоша-учёная','мастерица счёта','дракоша-чемпионка','звёздная дракоша'],
-  rankUp:name=>`Ура! Твоя дракоша выросла! Теперь это — ${name}!`,rankMore:'Ура! Твоя дракоша стала ещё сильнее!',
-  charHelp:'Это твоя дракоша. Решай задания, и она будет расти! Её можно покрутить пальцем.',
-  petThanks:['Спасибо! Я стала сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу! Ты мой лучший друг!'],
-  tired:'Дракоша устала и уснула. Давай отдохнём, пока сердечки восстановятся.',charmNew:'У дракоши новый брелок!',newWear:'У дракоши обновка!',
-  note:'Дракоша проснулась! Сердечки вернулись — пора играть 🐉'}};
-Object.assign(RU,RU_G.boy,{choosePet:'Выбери себе друга! Дракончик-мальчик или дракоша-девочка?'});
-Object.assign(KK,{newWear:'Айдаһарда жаңа киім бар!',choosePet:'Өзіңе дос таңда! Ұл айдаһар ма, әлде қыз айдаһар ма?',note:'Айдаһар оянды! Жүрекшелер қайтты — ойнайық 🐉'});
-Object.assign(ENG,{newWear:'Your dragon has new clothes!',choosePet:'Choose your friend! A boy dragon or a girl dragon?',note:'Your dragon woke up! Hearts are back — time to play 🐉'});
+ boy:{greet:RU.greet,sample1:RU.sample1,ranks:RU.ranks,rankUp:RU.rankUp,rankMore:RU.rankMore,charHelp:RU.charHelp,petThanks:RU.petThanks,tired:RU.tired,charmNew:RU.charmNew,newWear:'У Байта обновка!',
+  note:'Байт проснулся! Сердечки вернулись — пора играть 🐱'},
+ girl:{greet:'Привет! Я кошечка Гига. Давай играть с числами! Нажми на светящийся кружок.',sample1:'Привет! Я кошечка Гига. Давай считать: один, два, три!',ranks:['кошечка в клубочке','маленькая кошечка','пушистая кошечка','любопытная кошечка','ловкая кошечка','смелая кошечка','умная кошечка','кошечка-учёная','мастерица счёта','кошечка-чемпионка','звёздная кошечка'],
+  rankUp:name=>`Ура! Гига выросла! Теперь она — ${name}!`,rankMore:'Ура! Гига стала ещё сильнее!',
+  charHelp:'Это Гига, твоя кошечка. Решай задания, и она будет расти! Её можно покрутить пальцем.',
+  petThanks:['Спасибо! Я стала сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу знаний! Ты мой лучший друг!'],
+  tired:'Гига устала и уснула. Давай отдохнём, пока сердечки восстановятся.',charmNew:'У Гиги новый брелок!',newWear:'У Гиги обновка!',
+  note:'Гига проснулась! Сердечки вернулись — пора играть 🐱'}};
+const KK_G={
+ boy:{greet:KK.greet,sample1:KK.sample1,tired:KK.tired,note:'Байт оянды! Жүрекшелер қайтты — ойнайық 🐱'},
+ girl:{greet:'Сәлем! Мен Гига мысықпын. Сандармен ойнайық! Жарқыраған дөңгелекті бас.',sample1:'Сәлем! Мен Гига мысықпын. Бірге санайық: бір, екі, үш!',
+  tired:'Гига шаршап, ұйықтап қалды. Жүрекшелер қалпына келгенше демалайық.',note:'Гига оянды! Жүрекшелер қайтты — ойнайық 🐱'}};
+const EN_G={
+ boy:{greet:ENG.greet,sample1:ENG.sample1,tired:ENG.tired,charHelp:ENG.charHelp,note:'Byte woke up! Hearts are back — time to play 🐱'},
+ girl:{greet:'Hi! I am Giga, your kitty. Let\'s play with numbers! Tap the shining circle.',sample1:'Hi! I am Giga, your kitty. Let\'s count: one, two, three!',
+  tired:'Giga is tired and fell asleep. Let\'s rest while the hearts come back.',charHelp:'This is Giga, your kitty. Solve the tasks and she will grow! You can spin her with your finger.',
+  note:'Giga woke up! Hearts are back — time to play 🐱'}};
+const GENDERED={ru:RU_G,kk:KK_G,en:EN_G};
+Object.assign(RU,RU_G.boy,{friendTip:'Друзья: покажи свой код другу, а сам набери его код. Когда вы оба наберёте коды, увидите котиков друг друга. Имена и почта не нужны.',myCode:'Это твой код. Покажи его другу, и пусть друг его наберёт.',friendAdd:'Набери код друга.',friendOk:'Ура! Теперь вы друзья!',friendWait:'Готово! Когда друг наберёт твой код, вы станете друзьями.',friendBad:'Такого кода нет. Проверь цифры.',friendNone:'Пока друзей нет. Нажми плюс и набери код друга.',friendLook:'Это котик твоего друга! Его можно покрутить.',friendOff:'Нет связи с интернетом. Попробуй позже.',friendAsk:'Кто-то набрал твой код! Набери код друга, и вы станете друзьями.',choosePet:'Выбери себе друга! Кошечка Гига или котик Байт?'});
+Object.assign(KK,KK_G.boy,{friendTip:'Достар: өз кодыңды досыңа көрсет, ал өзің оның кодын тер. Екеуің де кодтарды терген соң, бір-біріңнің мысықтарыңды көресіңдер. Аты мен поштасы керек емес.',myCode:'Бұл сенің кодың. Оны досыңа көрсет, ол терсін.',friendAdd:'Досыңның кодын тер.',friendOk:'Жасасын! Енді сендер доссыңдар!',friendWait:'Дайын! Досың сенің кодыңды терген соң, сендер дос боласыңдар.',friendBad:'Мұндай код жоқ. Цифрларды тексер.',friendNone:'Әзірге достар жоқ. Қосу белгісін басып, досыңның кодын тер.',friendLook:'Бұл досыңның мысығы! Оны айналдыруға болады.',friendOff:'Интернет жоқ. Кейінірек көр.',friendAsk:'Біреу сенің кодыңды терді! Досыңның кодын тер, сонда дос боласыңдар.',newWear:'Мысығыңда жаңа киім бар!',choosePet:'Өзіңе дос таңда! Гига мысық па, әлде Байт мысық па?'});
+Object.assign(ENG,EN_G.boy,{friendTip:'Friends: show your code to a friend and type the friend\'s code. When you both have typed the codes, you will see each other\'s cats. No names or emails needed.',myCode:'This is your code. Show it to a friend so the friend can type it.',friendAdd:'Type your friend\'s code.',friendOk:'Hooray! Now you are friends!',friendWait:'Done! When your friend types your code, you will be friends.',friendBad:'There is no such code. Check the digits.',friendNone:'No friends yet. Tap plus and type a friend\'s code.',friendLook:'This is your friend\'s cat! You can spin it.',friendOff:'No internet connection. Try again later.',friendAsk:'Someone typed your code! Type your friend\'s code and you will be friends.',newWear:'Your kitty has new clothes!',choosePet:'Choose your friend! Giga the girl kitty or Byte the boy kitty?'});
 const PACKS={ru:RU,kk:KK,en:ENG};
 let lang='ru';try{lang=localStorage.getItem('schitalochka_lang')||'ru'}catch(e){}
 if(!PACKS[lang])lang='ru';
@@ -837,11 +872,11 @@ function phrases(text){return text.replace(/\s+—\s+/g,', ').match(/[^.!?]+[.!?
 function say(text,cb){
   const id=++sayId,owl=$('#owl');
   let done=false;
-  const fin=()=>{if(done)return;done=true;if(id===sayId){owl.classList.remove('talk');cb&&cb()}};
+  const fin=()=>{if(done)return;done=true;if(id===sayId){owl.classList.remove('talk');petTalk(false);cb&&cb()}};
   player.onended=player.onerror=null;player.pause();
   if('speechSynthesis' in window)speechSynthesis.cancel();
   const parts=phrases(text);let i=0;
-  owl.classList.add('talk');
+  owl.classList.add('talk');petTalk(true);
   (function next(){
     if(id!==sayId)return;
     if(i>=parts.length){fin();return}
@@ -881,13 +916,13 @@ const KEY='schitalochka_stars';
 let stars=[];try{stars=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 function saveStars(){try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
 const ALL=/[?&]all/.test(location.search);
-/* the owl grows with every right answer. Ranks go on forever: after the last named
-   one the owl keeps earning stars, so new levels never hit a ceiling. */
+/* the cat grows with every right answer. Ranks go on forever: after the last named
+   one the cat keeps earning stars, so new levels never hit a ceiling. */
 const XKEY='schitalochka_xp';
 let xp=0;try{const v=localStorage.getItem(XKEY);xp=v==null?stars.reduce((t,x)=>t+(x||0),0)*2:(+v||0)}catch(e){}
 function saveXp(){try{localStorage.setItem(XKEY,String(xp))}catch(e){}}
-const RANKS=[{at:0,e:'🥚'},{at:5,e:'🐣'},{at:15,e:'🐥'},{at:30,e:'🦉'},{at:50,e:'🦉',x:'🎒'},{at:75,e:'🦉',x:'📚'},
- {at:105,e:'🦉',x:'🎓'},{at:140,e:'🦉',x:'🧮'},{at:180,e:'🦉',x:'🏆'},{at:225,e:'🦉',x:'🚀'},{at:275,e:'🦉',x:'🌟'}];
+const RANKS=[{at:0,e:'🧶'},{at:5,e:'🐱'},{at:15,e:'🐱'},{at:30,e:'🐈'},{at:50,e:'🐈',x:'🎒'},{at:75,e:'🐈',x:'📚'},
+ {at:105,e:'🐈',x:'🎓'},{at:140,e:'🐈',x:'🧮'},{at:180,e:'🐈',x:'🏆'},{at:225,e:'🐈',x:'🚀'},{at:275,e:'🐈',x:'🌟'}];
 const RSTEP=60;
 function rankOf(x){
   let i=0;while(i+1<RANKS.length&&x>=RANKS[i+1].at)i++;
@@ -967,7 +1002,7 @@ const MIX={'mind+':{type:'mind',op:'+'},'mind-':{type:'mind',op:'-'},mindTen:{ty
 const DAILY={icon:'📅',type:'mix',daily:true};
 const ROUNDS=5;
 
-/* ---------- the pet (3D dragon) ---------- */
+/* ---------- the pet (3D cat) ---------- */
 const CHARMS=[{id:'bow',at:3,e:'🎀'},{id:'scarf',at:5,e:'🧣'},{id:'hat',at:7,e:'🥳'},{id:'star',at:9,e:'⭐'}];
 const CKEY='schitalochka_charms';let charmSt={on:[],seen:[]};try{Object.assign(charmSt,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 const saveCharms=()=>{try{localStorage.setItem(CKEY,JSON.stringify(charmSt))}catch(e){}};
@@ -977,8 +1012,8 @@ const equipped=()=>charmSt.on.filter(id=>charmsOpen().some(c=>c.id===id));
 /* a charm that just opened is put on at once */
 function newCharms(){const fresh=charmsOpen().filter(c=>!charmSt.seen.includes(c.id));fresh.forEach(c=>{charmSt.seen.push(c.id);charmSt.on.push(c.id)});if(fresh.length)saveCharms();return fresh.length>0}
 /* clothes: each opens at a growth level, is put on if its place is free, and gets better (tiers) as the pet keeps growing */
-const WEAR_OPEN=[['sneakers',2,'👟'],['shorts',3,'🩳'],['tshirt',4,'👕'],['cap',4,'🧢'],['belt',5,'➰'],['glasses',5,'👓'],['backpack',6,'🎒'],['bandana',6,'🌀'],
- ['kerchief',7,'🔻'],['headphones',7,'🎧'],['sweater',8,'🧶'],['pants',8,'👖'],['beanie',9,'❄️'],['jacket',9,'🧥'],['watch',10,'⌚'],['shades',10,'🕶️'],
+const WEAR_OPEN=[['sneakers',2,'👟'],['tshirt',4,'👕'],['cap',4,'🧢'],['belt',5,'➰'],['glasses',5,'👓'],['backpack',6,'🎒'],['bandana',6,'🌀'],
+ ['kerchief',7,'🔻'],['headphones',7,'🎧'],['sweater',8,'🧶'],['beanie',9,'❄️'],['jacket',9,'🧥'],['watch',10,'⌚'],['shades',10,'🕶️'],
  ['bowtie',11,'🦋'],['tank',11,'🎽'],['scarf2',12,'🧣']].map(([id,lvl,e])=>({id,lvl,e}));
 const WKEY='schitalochka_wear';let wearSt={on:{},seen:[]};try{Object.assign(wearSt,JSON.parse(localStorage.getItem(WKEY)||'{}'))}catch(e){}
 const saveWear=()=>{try{localStorage.setItem(WKEY,JSON.stringify(wearSt))}catch(e){}};
@@ -988,7 +1023,7 @@ const tierOf=w=>Math.min(3,1+Math.floor((rankOf(xp).lvl-w.lvl)/3));
 function newWear(){const fresh=wearOpen().filter(w=>!wearSt.seen.includes(w.id));
   fresh.forEach(w=>{wearSt.seen.push(w.id);const sl=slotOf(w.id);if(!wearSt.on[sl])wearSt.on[sl]=w.id});if(fresh.length)saveWear();return fresh.length>0}
 const PKEY='schitalochka_pet';let petSt={g:''};try{Object.assign(petSt,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
-function applyGender(){Object.assign(RU,RU_G[petSt.g==='girl'?'girl':'boy'])}
+function applyGender(){const g=petSt.g==='girl'?'girl':'boy';Object.assign(RU,RU_G[g]);Object.assign(KK,KK_G[g]);Object.assign(ENG,EN_G[g])}
 applyGender();
 function petLook(){
   const wear={};Object.entries(wearSt.on).forEach(([sl,id])=>{const w=wearOpen().find(x=>x.id===id);if(w)wear[sl]={id,tier:tierOf(w)}});
@@ -997,29 +1032,112 @@ function petLook(){
 }
 function choosePet(done){
   const ov=$('#overlay');
-  ov.innerHTML=`<div class="card choose"><div class="row"><button class="pick" data-g="boy"><canvas></canvas><b>♂</b></button><button class="pick" data-g="girl"><canvas></canvas><b>♀</b></button></div></div>`;
+  ov.innerHTML=`<div class="card choose"><div class="row"><button class="pick" data-g="girl"><canvas></canvas><b>Гига</b></button><button class="pick" data-g="boy"><canvas></canvas><b>Байт</b></button></div></div>`;
   ov.classList.add('on');
-  const views=[...ov.querySelectorAll('.pick')].map(b=>{const v=petView(b.querySelector('canvas'));v&&v.set({stage:1,girl:b.dataset.g==='girl',wear:b.dataset.g==='girl'?{}:{},charms:b.dataset.g==="girl"?["bow"]:[],dist:4.4});return v});
+  const views=[...ov.querySelectorAll('.pick')].map(b=>{const v=petView(b.querySelector('canvas'));v&&v.set({stage:1,girl:b.dataset.g==='girl',wear:{},charms:b.dataset.g==='girl'?['bow']:[],dist:4.4});return v});
   say(S.choosePet);
   ov.querySelectorAll('.pick').forEach((b,i)=>b.onclick=()=>{petSt.g=b.dataset.g;try{localStorage.setItem(PKEY,JSON.stringify(petSt))}catch(e){}
     applyGender();sfx.ok();confetti(80);views[i]&&views[i].burst();
     setTimeout(()=>{views.forEach(v=>v&&v.destroy());ov.classList.remove('on');ov.innerHTML='';renderPet();done&&done()},900)});
 }
+
+/* ---------- friends (server: server/worker.js on Cloudflare) ----------
+   No names or emails: the server gives a random secret token kept here, a nickname
+   made of two words, and a 6-digit code. A friendship appears only when both
+   children typed each other's code, so a stranger cannot add itself. */
+const API=(()=>{try{const m=/[?&]api=([^&]+)/.exec(location.search);if(m)return decodeURIComponent(m[1])}catch(e){}return ''})(); /* put the Worker address here after `npm run deploy` in server/, e.g. https://schitalochka-api.NAME.workers.dev */
+const PUSH_KEY='BAN0J8ZwjLU26pOByggG_cNhs11zRutdLUf_wg9QkPXtfQaLWz0cBbnzJn5zDYMtPwp50MQCPYPNSFNesTnMNR4';
+const NICKS={
+ ru:[['Весёлый','Смелый','Быстрый','Умный','Добрый','Солнечный','Звёздный','Радужный','Ловкий','Храбрый','Тихий','Пушистый','Шустрый','Сонный','Яркий','Лунный','Снежный','Летний','Морской','Лесной','Космический','Волшебный','Мудрый','Весенний'],
+  ['Енот','Ёжик','Зайчик','Котик','Пингвин','Дельфин','Лисёнок','Медвежонок','Слонёнок','Тигрёнок','Львёнок','Бельчонок','Котёнок','Щенок','Утёнок','Цыплёнок','Совёнок','Ослик','Барсук','Хомяк','Кролик','Попугай','Жираф','Бобёр']],
+ kk:[['Көңілді','Батыл','Жылдам','Ақылды','Мейірімді','Күншуақ','Жұлдызды','Кемпірқосақ','Епті','Ер','Тыныш','Үлпілдек','Ширақ','Ұйқышыл','Жарқын','Айлы','Қарлы','Жазғы','Теңіз','Орман','Ғарыш','Сиқырлы','Дана','Көктемгі'],
+  ['Жанат','Кірпі','Қоян','Мысық','Пингвин','Дельфин','Түлкі','Аюшық','Піл','Жолбарыс','Арыстан','Тиін','Мысықша','Күшік','Үйрек','Балапан','Жапалақ','Есек','Борсық','Атжалман','Көжек','Тотықұс','Керік','Құндыз']],
+ en:[['Happy','Brave','Speedy','Clever','Kind','Sunny','Starry','Rainbow','Nimble','Bold','Quiet','Fluffy','Zippy','Sleepy','Bright','Moony','Snowy','Summer','Ocean','Forest','Cosmic','Magic','Wise','Spring'],
+  ['Raccoon','Hedgehog','Bunny','Kitty','Penguin','Dolphin','Fox','Bear','Elephant','Tiger','Lion','Squirrel','Kitten','Puppy','Duckling','Chick','Owlet','Donkey','Badger','Hamster','Rabbit','Parrot','Giraffe','Beaver']]};
+const nickName=n=>{const [a,b,k]=String(n||'0.0.0').split('.').map(Number),L=NICKS[S.code]||NICKS.ru;return `${L[0][a]||''} ${L[1][b]||''} ${k||''}`.trim()};
+const FKEY='schitalochka_me';let me=null;try{me=JSON.parse(localStorage.getItem(FKEY)||'null')}catch(e){}
+async function api(path,data){
+  if(!API)throw new Error('no server');
+  const r=await fetch(API+path,{method:data===undefined?'GET':'POST',headers:{'content-type':'application/json',...(me?{authorization:'Bearer '+me.token}:{})},body:data===undefined?undefined:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http');e.code=j.error;throw e}return j;
+}
+async function ensureMe(){if(me)return me;const r=await api('/reg',{});me=r;try{localStorage.setItem(FKEY,JSON.stringify(me))}catch(e){}return me}
+const myLook=()=>({stage:stageOf(rankOf(xp)),...petLook()});
+let lastSync=0;
+function syncMe(force){if(!API||!me||!navigator.onLine||(!force&&Date.now()-lastSync<60000))return;lastSync=Date.now();
+  api('/me',{look:myLook(),xp,day:window.Story?Story.day():1,lang:S.code}).catch(()=>{})}
+const shotOf=look=>window.Pet3D?Pet3D.shot({...look,yaw:-.3,pitch:.05,dist:4.6},240,280):'';
+function openFriends(){
+  const ov=$('#overlay');ov.classList.add('on');
+  ov.innerHTML=`<div class="fpanel"><div class="fme"><img alt=""><div><div class="fcode">······</div><div class="fnick"></div></div></div><div class="flist"></div>
+    <div class="ftip">${S.friendTip}</div><button class="close">✓</button></div>`;
+  const panel=ov.querySelector('.fpanel'),list=ov.querySelector('.flist');
+  ov.querySelector('.fme img').src=shotOf(myLook());
+  ov.querySelector('.close').onclick=()=>{sfx.pop();sayId++;player.pause();ov.classList.remove('on');ov.innerHTML=''};
+  ov.querySelector('.fme').onclick=()=>say(S.myCode);
+  const draw=d=>{list.innerHTML='';
+    d.friends.forEach(f=>{const c=el('button','fcard',`<img alt=""><span>${nickName(f.nick)}</span><span>⬆${rankOf(f.xp||0).lvl}</span>`);c.querySelector('img').src=shotOf(f.look||{});c.onclick=()=>friendView(f);list.append(c)});
+    d.waiting.forEach(code=>{const c=el('div','fcard wait',`<span style="font-size:8vmin">⏳</span><span>${code}</span>`);list.append(c)});
+    const add=el('button','fcard add','➕');add.onclick=()=>friendPad(panel,load);list.append(add);
+    if(d.asks.length)say(S.friendAsk);else if(!d.friends.length)say(S.friendNone);};
+  const load=()=>ensureMe().then(m=>{ov.querySelector('.fcode').textContent=m.code;ov.querySelector('.fnick').textContent=nickName(m.nick);syncMe(true);return api('/friends')}).then(draw)
+    .catch(()=>{list.innerHTML='';say(S.friendOff)});
+  if(!me)say(S.myCode);load();
+}
+function friendPad(panel,reload){
+  const box=el('div','fpad'),disp=el('div','paddisp empty','······'),keys=el('div','padkeys'),row=el('div','frow');let val='';
+  const show=()=>{disp.textContent=(val+'······').slice(0,6);disp.classList.toggle('empty',!val)};
+  [1,2,3,4,5,6,7,8,9,0].forEach(d=>{const b=el('button','pk',d);b.onclick=()=>{if(val.length>=6)return;sfx.pop();val+=d;show();say(NUM[d])};keys.append(b)});
+  const del=el('button','pk del','⌫'),ok=el('button','pk ok','✓'),back=el('button','pk','✕');
+  del.onclick=()=>{sfx.pop();val=val.slice(0,-1);show()};
+  back.onclick=()=>{sfx.pop();box.remove();panel.querySelector('.flist').hidden=false};
+  ok.onclick=()=>{if(val.length<6)return;sfx.pop();ok.disabled=true;
+    api('/friend',{code:val}).then(r=>{if(r.friend){sfx.ok();confetti(80);say(S.friendOk)}else say(S.friendWait);box.remove();panel.querySelector('.flist').hidden=false;reload()})
+      .catch(e=>{ok.disabled=false;disp.classList.add('shake');setTimeout(()=>disp.classList.remove('shake'),500);sfx.no();val='';show();say(e.code==='nocode'?S.friendBad:S.friendOff)})};
+  row.append(back,del,ok);box.append(disp,keys,row);panel.querySelector('.flist').hidden=true;panel.querySelector('.flist').after(box);say(S.friendAdd);
+}
+function friendView(f){
+  sfx.pop();const pv=el('div','petview on');pv.innerHTML='<canvas></canvas><button class="iconbtn" style="position:absolute;right:3vmin;top:3vmin">✕</button>';document.body.append(pv);
+  const v=petView(pv.querySelector('canvas'),{interactive:true,onTap:()=>sfx.pop()});v&&v.set({...(f.look||{}),dist:5});say(S.friendLook);
+  pv.querySelector('button').onclick=()=>{sfx.pop();v&&v.destroy();pv.remove()};
+}
+/* push reminder through the server: works even when the game is closed */
+async function planPush(){
+  if(!API||!me||!vset.notify||!('PushManager' in window)||!navigator.serviceWorker)return false;
+  try{const reg=await navigator.serviceWorker.ready;
+    if(!livesOn()||heartsNow()>0){await api('/push',{at:null});return true}
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PUSH_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+    (await caches.open('meta')).put('note',new Response(JSON.stringify({title:'Считалочка',body:S.note})));
+    await api('/push',{sub:sub.toJSON(),at:Date.now()+nextHeartIn()+500});return true}catch(e){return false}
+}
 /* a reminder when the hearts are back (works while the game is open in the background; see README) */
 let noteTimer=null;
 function planNote(){
-  clearTimeout(noteTimer);
+  clearTimeout(noteTimer);planPush();
   if(!vset.notify||!livesOn()||heartsNow()>0||!('Notification' in window)||Notification.permission!=='granted')return;
   noteTimer=setTimeout(()=>{if(!document.hidden)return;navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('Считалочка',{body:S.note,icon:'icons/icon-192.png',tag:'hearts'}))},nextHeartIn()+500);
 }
-function petView(canvas,o){const v=window.Pet3D&&Pet3D.create(canvas,o||{});if(!v){const f=el('div','fb','🐉');canvas.replaceWith(f)}return v}
+function petView(canvas,o){const v=window.Pet3D&&Pet3D.create(canvas,o||{});if(!v){const f=el('div','fb','🐱');canvas.replaceWith(f)}return v}
 let petMini=null;
 function renderPet(){
   const k=rankOf(xp),sleep=livesOn()&&heartsNow()<=0;
   if(!petMini&&$('#petMini')&&$('#petMini').getContext)petMini=petView($('#petMini'));
   if(petMini)petMini.set({stage:stageOf(k),...petLook(),sleep,glow:k.i>=10?.15:0,timeScale:sleep?.45:1});
   const b=$('#petMiniBox');b&&b.classList.toggle('sleepy',sleep);
+  const look={stage:Math.max(1,stageOf(k)),...petLook()};
+  if(!heroPet&&$('#heroPet')&&$('#heroPet').getContext)heroPet=petView($('#heroPet'),{interactive:true,onTap:()=>sfx.pop()});
+  if(heroPet)heroPet.set({...look,dist:4.6,pitch:.05});
+  if(!talkPet&&$('#talkPet')&&$('#talkPet').getContext)talkPet=petView($('#talkPet'),{focus:'head'});
+  if(talkPet)talkPet.set({...look,headDist:1.35,pitch:.05});
+  const key=JSON.stringify(look);
+  if(window.Story&&window.Pet3D&&key!==storyCatKey){storyCatKey=key;Story.setCat(Pet3D.shot({...look,yaw:-.55,pitch:.05,dist:4.2},240,280),look.girl)}
 }
+let storyCatKey='';
+let heroPet=null,talkPet=null;
+/* the cat moves its mouth while the voice speaks */
+function petTalk(on){[talkPet,heroPet,petMini].forEach(v=>v&&v.set({talk:on}))}
+setInterval(()=>{if(heroPet&&$('#start').classList.contains('active')&&Math.random()<.5)heroPet.wave()},4000);
 function openPet(){
   sfx.pop();const k=rankOf(xp);
   const pv=el('div','petview',`<div class="pvtop"><div class="pvlv">⬆ ${k.lvl}</div><button class="iconbtn" id="pvClose">✕</button></div><canvas></canvas><div class="charms wardrobe"></div><div class="charms"></div>`);
@@ -1100,16 +1218,25 @@ const streakNow=()=>daily.last===today()||daily.last===yesterday()?daily.streak:
 function dailyPool(){return unlocked(24)?['mind+','mind-','mindTen','mindHouse','anzan','chain','doubles','over10+','over10-']:['count','fingers','sticks','flash','house']}
 
 /* ---------- navigation ---------- */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  if(window.Story){Story.run(id!=='start',id==='game');document.body.classList.toggle('storyon',id!=='start')}}
+/* the day's piece of the story, told by the cat */
+const storyLine=()=>window.Story?Story.text(S.code,petSt.g==='girl'):'';
+function tellStory(){const b=$('#storyBtn'),m=$('#map');b&&b.classList.add('talk');m.classList.add('storyview');
+  const end=()=>{b&&b.classList.remove('talk');setTimeout(()=>m.classList.remove('storyview'),1500)};say(storyLine(),end);clearTimeout(tellStory.t);tellStory.t=setTimeout(()=>m.classList.remove('storyview'),16000)}
 let lastBubble=null;
 function goMap(greet){
   sess++;sayId++;player.onended=player.onerror=null;player.pause();if(window.speechSynthesis)speechSynthesis.cancel();
   $('#overlay').classList.remove('on');
   const fromGame=$('#game').classList.contains('active');
+  const freshDay=window.Story&&Story.advance();
+  $('#map').classList.remove('storyview');
   renderMap();renderChar();renderPet();renderHearts();show('map');
+  if(window.Story)$('#storyDay').textContent=Story.day();
+  syncMe();
   const m=$('#map');m.classList.remove('zoomin');
   if(fromGame&&lastBubble){m.style.transformOrigin=lastBubble;m.classList.remove('back');void m.offsetWidth;m.classList.add('back');setTimeout(()=>m.classList.remove('back'),900)}
-  if(greet)say(S.mapHelp);
+  if(greet)say(S.mapHelp,freshDay?()=>setTimeout(tellStory,400):null);else if(freshDay)setTimeout(tellStory,700);
   if(justPlayed){justPlayed=false;setTimeout(maybeAskStar,1800)}
 }
 function unlocked(i){return ALL||i===0||(stars[i-1]||0)>0}
@@ -1263,7 +1390,7 @@ function epic(info,done){
   T(end,14000);
 }
 
-/* (kept for old saves) the owl grows: old look shakes, new look pops in, the owl says what it is now */
+/* (kept for old saves) the cat grows: old look shakes, new look pops in, the cat says what it is now */
 function growUp(before,after){
   const st=$('#overlay .sticker');if(!st)return;
   st.className='grow';st.innerHTML=charHTML(before);
@@ -1287,7 +1414,7 @@ function keypad(){
     else{disp.classList.add('shake');setTimeout(()=>disp.classList.remove('shake'),500);val='';show();padWrong(n)}};
   side.append(del,ok);box.append(disp,keys,side);
 }
-/* first mistake: a picture hint; second: the owl tells the answer and gives a new example (the round is not counted) */
+/* first mistake: a picture hint; second: the cat tells the answer and gives a new example (the round is not counted) */
 function padWrong(n){
   mistakes++;sfx.no();cur.tries=(cur.tries||0)+1;if(loseHeart())return;
   if(cur.tries<2){cur.hint&&cur.hint();say(S.thisIs(n)+(cur.wrongMsg?cur.wrongMsg():S.padHint))}
@@ -1680,7 +1807,7 @@ const TYPES={
  }
 };
 
-/* ---------- every phrase the owl can say, in every language (used to record the voice files) ---------- */
+/* ---------- every phrase the cat can say, in every language (used to record the voice files) ---------- */
 function allPhrases(){
  const res=[],keep=S;
  for(const code of Object.keys(PACKS)){
@@ -1715,7 +1842,9 @@ function allPhrases(){
   for(let a=11;a<=18;a++)for(let b=a-9;b<=9;b++)add(S.eqOk(a,b,false),S.eqAsk(a,b,false));
   S.ranks.forEach(r=>add(S.rankUp(r),S.charNow(r)));
   add(...S.petThanks,S.tired,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
-  if(code==='ru')['boy','girl'].forEach(g=>{const G=RU_G[g];add(...G.petThanks,G.tired,G.charmNew,G.newWear,G.rankMore,G.charHelp);G.ranks.forEach(r=>add(G.rankUp(r),S.charNow(r)))});
+  if(window.Story)add(...Story.allTexts(code));
+  add(S.myCode,S.friendAdd,S.friendOk,S.friendWait,S.friendBad,S.friendNone,S.friendLook,S.friendOff,S.friendAsk);
+  ['boy','girl'].forEach(g=>{const G=GENDERED[code][g];add(...[G.greet,G.sample1,G.tired,G.note,G.charHelp].filter(Boolean));if(code==='ru'){add(...G.petThanks,G.charmNew,G.newWear,G.rankMore);G.ranks.forEach(r=>add(G.rankUp(r),S.charNow(r)))}});
   const seen=new Set();
   out.flatMap(phrases).forEach(t=>{const k=pkey(t);if(!seen.has(k)){seen.add(k);res.push({lang:code,k,t})}});
  }
@@ -1816,7 +1945,7 @@ function voicePanel(){
   const ctl=(key,val,lbl)=>`<div class="ctl"><b>${lbl}</b><button data-k="${key}" data-d="-0.05">−</button><span>${Math.round(val*100)}%</span><button data-k="${key}" data-d="0.05">+</button></div>`;
   const render=()=>{
     const vs=ruVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)),rec=recOn();
-    ov.innerHTML=`<div class="vpanel"><h3>Голос совы (для родителей)</h3>
+    ov.innerHTML=`<div class="vpanel"><h3>Голос котика (для родителей)</h3>
     <div class="ptabs">${Object.values(PACKS).map(P=>`<button data-l="${P.code}" class="${P===S?'sel':''}">${P.flag} ${NAMES[P.code]}</button>`).join('')}</div>
     <div class="vl"><button data-rec="1" class="${rec?'sel':''}">🎙 Записанный голос ${REC[S.code]} (звучит одинаково на всех устройствах)</button>
     ${vs.length?vs.map((v,i)=>`<button data-i="${i}" class="${!rec&&voice&&v.name===voice.name?'sel':''}">Голос устройства: ${v.name}${v.localService===false?' · онлайн':''}</button>`).join(''):`<i>На этом устройстве нет голосов на языке «${NAMES[S.code]}», поэтому только записанный голос.</i>`}</div>
@@ -1826,7 +1955,7 @@ function voicePanel(){
     <div class="hset"><button data-hon="1" class="${vset.hearts!==false?'sel':''}">Включены</button><button data-hon="0" class="${vset.hearts===false?'sel':''}">Выключены</button></div>
     <div class="hset">${[5,10,20,30].map(m=>`<button data-hm="${m}" class="${(vset.heartMin||10)===m?'sel':''}">+1 ❤️ за ${m} мин</button>`).join('')}</div>
     <div class="hset"><button data-nt="1" class="${vset.notify?'sel':''}">🔔 Напоминать, когда сердечки вернутся</button>${vset.notify?'<button data-nt="0">Не напоминать</button>':''}</div>
-    <div class="tip">За ошибку уходит одно сердечко из пяти. Когда они кончаются, дракончик спит, пока сердечко не восстановится. Это мягко ограничивает время игры и учит не нажимать наугад.</div>
+    <div class="tip">За ошибку уходит одно сердечко из пяти. Когда они кончаются, котик спит, пока сердечко не восстановится. Это мягко ограничивает время игры и учит не нажимать наугад.</div>
     <a class="ghstar" href="${REPO}" target="_blank" rel="noopener">⭐ Нравится игра? Поставьте ей звёздочку на GitHub (нужен аккаунт GitHub)</a>
     <button class="close">Готово</button></div>`;
     ov.classList.add('on');
@@ -1847,15 +1976,15 @@ $('#gearBtn').onclick=()=>{sfx.pop();voicePanel()};
    short picture steps for the parent. Hidden when the game already runs as an app. */
 const INST={
   ru:{btn:'Ярлык',title:'Поставить игру как приложение',ask:'Нажмите «Установить» в окошке браузера.',
-    ios:['Нажмите кнопку {share} «Поделиться» внизу или вверху Safari.','Выберите {plus} «На экран Домой».','Нажмите «Добавить». На экране появится сова.'],
+    ios:['Нажмите кнопку {share} «Поделиться» внизу или вверху Safari.','Выберите {plus} «На экран Домой».','Нажмите «Добавить». На экране появится котик в окошке.'],
     ios26:['Нажмите {more} внизу справа, куда показывает стрелка.','Нажмите {share} «Поделиться».','Выберите {plus} «На экран Домой» (если не видно — прокрутите список вниз) и нажмите «Добавить».'],
     iosOther:'На iPhone и iPad ярлык ставится только из Safari. Откройте эту страницу в Safari и нажмите эту кнопку снова.',
-    mac:['В меню Safari выберите «Файл».','Нажмите «Добавить в Dock». Сова появится в Dock и в Launchpad.'],
+    mac:['В меню Safari выберите «Файл».','Нажмите «Добавить в Dock». Котик появится в Dock и в Launchpad.'],
     android:['Откройте меню браузера ⋮.','Выберите «Добавить на главный экран» или «Установить приложение».'],
     other:['Откройте игру в Chrome или Edge и нажмите эту кнопку там.','Или перетащите адрес страницы на рабочий стол — получится обычный ярлык-ссылка.'],
     tip:'После первого запуска дождитесь зелёной галочки ✓ на флажке языка — тогда игра работает и без интернета.',ok:'Понятно'},
   kk:{btn:'Белгіше',title:'Ойынды қосымша ретінде орнату',ask:'Браузер терезесінде «Орнату» түймесін басыңыз.',
-    ios:['Safari-дегі {share} «Бөлісу» түймесін басыңыз.','{plus} «Басты экранға қосу» тармағын таңдаңыз.','«Қосу» түймесін басыңыз. Экранда жапалақ пайда болады.'],
+    ios:['Safari-дегі {share} «Бөлісу» түймесін басыңыз.','{plus} «Басты экранға қосу» тармағын таңдаңыз.','«Қосу» түймесін басыңыз. Экранда терезедегі мысық пайда болады.'],
     ios26:['Көрсеткі көрсеткен {more} түймесін басыңыз (төменгі оң жақта).','{share} «Бөлісу» түймесін басыңыз.','{plus} «Басты экранға қосу» тармағын таңдап, «Қосу» түймесін басыңыз.'],
     iosOther:'iPhone мен iPad-та белгіше тек Safari арқылы қойылады. Бұл бетті Safari-де ашып, осы түймені қайта басыңыз.',
     mac:['Safari мәзірінен «Файл» бөлімін таңдаңыз.','«Dock-қа қосу» түймесін басыңыз.'],
@@ -1863,10 +1992,10 @@ const INST={
     other:['Ойынды Chrome немесе Edge браузерінде ашып, осы түймені сонда басыңыз.','Немесе бет мекенжайын жұмыс үстеліне сүйреңіз.'],
     tip:'Алғашқы іске қосудан кейін тіл жалаушасында жасыл белгі ✓ пайда болғанын күтіңіз — сонда ойын интернетсіз де жұмыс істейді.',ok:'Түсінікті'},
   en:{btn:'Shortcut',title:'Install the game as an app',ask:'Press “Install” in the browser window.',
-    ios:['Tap the {share} Share button in Safari.','Choose {plus} “Add to Home Screen”.','Tap “Add”. The owl appears on the Home Screen.'],
+    ios:['Tap the {share} Share button in Safari.','Choose {plus} “Add to Home Screen”.','Tap “Add”. The kitty appears on the Home Screen.'],
     ios26:['Tap {more} at the bottom right, where the arrow points.','Tap {share} Share.','Choose {plus} “Add to Home Screen” (scroll down if you don’t see it) and tap “Add”.'],
     iosOther:'On iPhone and iPad a shortcut can only be added from Safari. Open this page in Safari and press this button again.',
-    mac:['In Safari, open the “File” menu.','Choose “Add to Dock”. The owl appears in the Dock and Launchpad.'],
+    mac:['In Safari, open the “File” menu.','Choose “Add to Dock”. The kitty appears in the Dock and Launchpad.'],
     android:['Open the browser menu ⋮.','Choose “Add to Home screen” or “Install app”.'],
     other:['Open the game in Chrome or Edge and press this button there.','Or drag the page address onto the desktop to get a plain link shortcut.'],
     tip:'After the first start, wait for the green ✓ on the language flag — then the game works without internet too.',ok:'Got it'}};
@@ -1900,6 +2029,9 @@ $('#installBtn').onclick=async()=>{sfx.pop();
   installHelp()};
 showInstallBtn();
 $('#mapOwl').onclick=openPet;
+if(window.Story){Story.mount($('#storyBg'));$('#storyBtn').onclick=tellStory}
+if(API){$('#friendsBtn').hidden=false;$('#friendsBtn').onclick=()=>{sfx.pop();openFriends()}}
+renderPet();
 </script>
 </body>
 </html>
