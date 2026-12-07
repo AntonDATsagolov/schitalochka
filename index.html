@@ -951,11 +951,13 @@ const VKEY='schitalochka_voice';
 let vset={name:'',rate:.82,pitch:1};
 try{Object.assign(vset,JSON.parse(localStorage.getItem(VKEY)||'{}'))}catch(e){}
 function saveV(){try{localStorage.setItem(VKEY,JSON.stringify(vset))}catch(e){}}
-if(vset.rec===false&&vset.rec_ru===undefined)vset.rec_ru=false;
+
 if(vset.rate_ru===undefined&&vset.rate)vset.rate_ru=vset.rate;
 if(vset.pitch_ru===undefined&&vset.pitch)vset.pitch_ru=vset.pitch;
 /* voice settings are kept separately for each language */
-const recOn=()=>vset['rec_'+S.code]!==false;
+/* only the recorded voice: device voices (Milena, Samantha...) sound like a robot.
+   The device voice is kept only as a fallback for a phrase that has no recording. */
+const recOn=()=>true;
 const recRate=()=>vset['recRate_'+S.code]||1;
 const devRate=()=>vset['rate_'+S.code]||.85;
 const devPitch=()=>vset['pitch_'+S.code]||1;
@@ -2063,13 +2065,11 @@ function voicePanel(){
   const NAMES={ru:'русский',kk:'казахский',en:'английский',zh:'китайский'},REC={ru:'«Светлана»',kk:'«Айгуль»',en:'«Ava»',zh:'«Сяосяо»'};
   const ctl=(key,val,lbl)=>`<div class="ctl"><b>${lbl}</b><button data-k="${key}" data-d="-0.05">−</button><span>${Math.round(val*100)}%</span><button data-k="${key}" data-d="0.05">+</button></div>`;
   const render=()=>{
-    const vs=ruVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)),rec=recOn();
     ov.innerHTML=`<div class="vpanel"><h3>Голос котика (для родителей)</h3>
     <div class="ptabs">${Object.values(PACKS).map(P=>`<button data-l="${P.code}" class="${P===S?'sel':''}">${P.flag} ${NAMES[P.code]}</button>`).join('')}</div>
-    <div class="vl"><button data-rec="1" class="${rec?'sel':''}">🎙 Записанный голос ${REC[S.code]} (звучит одинаково на всех устройствах)</button>
-    ${vs.length?vs.map((v,i)=>`<button data-i="${i}" class="${!rec&&voice&&v.name===voice.name?'sel':''}">Голос устройства: ${v.name}${v.localService===false?' · онлайн':''}</button>`).join(''):`<i>На этом устройстве нет голосов на языке «${NAMES[S.code]}», поэтому только записанный голос.</i>`}</div>
-    ${rec?ctl('recRate_'+S.code,recRate(),'Скорость'):ctl('rate_'+S.code,devRate(),'Скорость')+ctl('pitch_'+S.code,devPitch(),'Высота')}
-    <div class="tip">${rec?'У записанного голоса можно менять скорость: 100% — как записано, меньше — медленнее и спокойнее. Высота у записи не меняется: голос стал бы «мультяшным».':'Скорость и высота меняют голос устройства. Он звучит по-разному на разных телефонах и компьютерах, поэтому для ребёнка лучше записанный голос.'} Настройки запоминаются отдельно для каждого языка.</div>
+    <div class="vl"><button data-rec="1" class="sel">🎙 Голос ${REC[S.code]} (звучит одинаково на всех устройствах)</button></div>
+    ${ctl('recRate_'+S.code,recRate(),'Скорость')}
+    <div class="tip">Скорость: 100% — как записано, меньше — медленнее и спокойнее, больше — быстрее (паузы тоже короче). Скорость запоминается отдельно для каждого языка.</div>
     <h4>❤️ Сердечки (жизни)</h4>
     <div class="hset"><button data-hon="1" class="${vset.hearts!==false?'sel':''}">Включены</button><button data-hon="0" class="${vset.hearts===false?'sel':''}">Выключены</button></div>
     <div class="hset">${[5,10,20,30].map(m=>`<button data-hm="${m}" class="${(vset.heartMin||10)===m?'sel':''}">+1 ❤️ за ${m} мин</button>`).join('')}</div>
@@ -2079,7 +2079,7 @@ function voicePanel(){
     <button class="close">Готово</button></div>`;
     ov.classList.add('on');
     ov.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l,true);render();say(S.sample1)});
-    ov.querySelectorAll('.vl button').forEach(b=>b.onclick=()=>{if(b.dataset.rec){vset['rec_'+S.code]=true}else{voice=vs[+b.dataset.i];vset[S.code+'Name']=voice.name;vset['rec_'+S.code]=false}saveV();render();say(S.sample1)});
+    ov.querySelectorAll('.vl button').forEach(b=>b.onclick=()=>say(S.sample1));
     ov.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,cur=k.startsWith('recRate')?recRate():k.startsWith('rate')?devRate():devPitch();
       const lo=k.startsWith('recRate')?.7:.5,hi=k.startsWith('recRate')?1.3:1.4;vset[k]=Math.min(hi,Math.max(lo,+(cur+ +b.dataset.d).toFixed(2)));saveV();render();say(S.sample2)});
     ov.querySelectorAll('[data-hon]').forEach(b=>b.onclick=()=>{vset.hearts=b.dataset.hon==='1';saveV();render();renderHearts();renderPet()});
