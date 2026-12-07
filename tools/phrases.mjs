@@ -11,6 +11,7 @@ const ctx = {
   document: { documentElement: {}, querySelector: stubEl, querySelectorAll: () => [], createElement: stubEl, createElementNS: stubEl },
   localStorage: { getItem: () => null, setItem() {} },
   location: { search: '' },
+  navigator: {},
   Audio: function () { return stubEl(); },
   setTimeout, clearTimeout, console,
 };

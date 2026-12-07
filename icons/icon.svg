@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc9ff"/><stop offset=".6" stop-color="#c9ecff"/><stop offset="1" stop-color="#eafaff"/></linearGradient>
+<radialGradient id="g" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#a6e67f"/><stop offset="1" stop-color="#6cc24a"/></radialGradient>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a4f"/><stop offset="1" stop-color="#8a5a36"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<ellipse cx="512" cy="1080" rx="760" ry="260" fill="url(#g)"/>
+<!-- owl -->
+<path d="M330 330 L360 220 L440 300 Z" fill="#8a5a36"/>
+<path d="M694 330 L664 220 L584 300 Z" fill="#8a5a36"/>
+<ellipse cx="512" cy="560" rx="220" ry="270" fill="url(#body)"/>
+<ellipse cx="512" cy="640" rx="140" ry="170" fill="#f3dcc0"/>
+<g fill="#d9b994"><path d="M450 600 q15 20 30 0"/><path d="M500 640 q15 20 30 0"/><path d="M550 600 q15 20 30 0"/><path d="M470 690 q15 20 30 0"/><path d="M530 690 q15 20 30 0"/></g>
+<ellipse cx="300" cy="590" rx="60" ry="150" fill="#7a4c2c" transform="rotate(12 300 590)"/>
+<ellipse cx="724" cy="590" rx="60" ry="150" fill="#7a4c2c" transform="rotate(-12 724 590)"/>
+<circle cx="430" cy="420" r="92" fill="#fff"/><circle cx="594" cy="420" r="92" fill="#fff"/>
+<circle cx="430" cy="420" r="92" fill="none" stroke="#f2a33a" stroke-width="18"/><circle cx="594" cy="420" r="92" fill="none" stroke="#f2a33a" stroke-width="18"/>
+<circle cx="440" cy="428" r="46" fill="#3b2a1e"/><circle cx="584" cy="428" r="46" fill="#3b2a1e"/>
+<circle cx="456" cy="410" r="15" fill="#fff"/><circle cx="600" cy="410" r="15" fill="#fff"/>
+<path d="M512 470 L486 505 Q512 540 538 505 Z" fill="#f2a33a"/>
+<ellipse cx="400" cy="520" rx="26" ry="14" fill="#ff9fb0" opacity=".7"/><ellipse cx="624" cy="520" rx="26" ry="14" fill="#ff9fb0" opacity=".7"/>
+<g fill="#f2a33a"><ellipse cx="460" cy="830" rx="40" ry="18"/><ellipse cx="564" cy="830" rx="40" ry="18"/></g>
+<g font-family="Arial Rounded MT Bold, Arial" font-weight="bold" font-size="170" text-anchor="middle" stroke="#fff" stroke-width="14" paint-order="stroke">
+<text x="190" y="290" fill="#ff6b8b">1</text><text x="512" y="200" fill="#ffb020">2</text><text x="834" y="290" fill="#4caf50">3</text></g>
+</svg>

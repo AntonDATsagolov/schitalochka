@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Считалочка">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#7fc9ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="author" content="DAtech">
 <title>Считалочка</title>
 <style>
@@ -224,6 +232,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .langs{display:flex;gap:3vmin;z-index:2}
 .langs button{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.75);border-radius:3vmin;padding:1.2vmin 2.4vmin;font-size:6vmin;line-height:1.1;box-shadow:0 .8vmin 0 rgba(0,0,0,.12);transition:transform .15s}
 .langs button b{font-size:2.8vmin;color:#6c63ff}
+.langs button{position:relative}
+.langs button i{position:absolute;right:-1.2vmin;top:-1.2vmin;font-style:normal;font-size:2.2vmin;font-weight:700;background:#fff;color:#6c63ff;border-radius:2vmin;padding:.2vmin .8vmin;box-shadow:0 .3vmin .6vmin rgba(0,0,0,.15)}
+.langs button i.ok{background:#4caf50;color:#fff}
+.langs.small button i{font-size:1.6vmin}
 .langs button.sel{background:#fff;box-shadow:0 0 0 .8vmin #6c63ff,0 .8vmin 0 rgba(0,0,0,.12);transform:scale(1.08)}
 .langs.small{position:absolute;left:3vmin;top:3vmin;gap:1.5vmin}
 .langs.small button{font-size:4vmin;padding:.6vmin 1.4vmin;border-radius:2vmin}
@@ -1031,12 +1043,26 @@ function allPhrases(){
 /* ---------- language switch ---------- */
 function renderLangs(){
   ['#langs','#langs2'].forEach(id=>{const box=$(id);if(!box)return;box.innerHTML='';
-    Object.values(PACKS).forEach(P=>{const b=el('button',P===S?'sel':'',`${P.flag}<b>${P.label}</b>`);
+    Object.values(PACKS).forEach(P=>{const o=offline[P.code],b=el('button',P===S?'sel':'',`${P.flag}<b>${P.label}</b>`+(o?(o.done>=o.total?'<i class="ok">✓</i>':`<i>${Math.floor(o.done*100/o.total)}%</i>`):''));
       b.onclick=()=>{sfx.pop();setLang(P.code)};box.append(b)})});
   document.querySelectorAll('[data-by]').forEach(e=>e.textContent=S.by);
   document.documentElement.lang=S.code;
 }
-function setLang(code,quiet){lang=code;S=PACKS[code];try{localStorage.setItem('schitalochka_lang',code)}catch(e){}pickVoice();renderLangs();if(!quiet)say(S.greet)}
+function setLang(code,quiet){lang=code;S=PACKS[code];try{localStorage.setItem('schitalochka_lang',code)}catch(e){}pickVoice();renderLangs();saveOffline();if(!quiet)say(S.greet)}
+/* offline: a service worker keeps the game and the chosen language's voice on the device.
+   Each language button shows how much of its voice is saved (✓ = plays without internet). */
+const offline={};
+function saveOffline(){
+  const sw=navigator.serviceWorker&&navigator.serviceWorker.controller,A=window.VOICE;
+  if(!sw||!A)return;
+  const all=[...new Set(Object.values(A))];
+  sw.postMessage({lang:S.code,save:all.filter(f=>f.startsWith(S.code+'/')),keep:all});
+}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(!d.lang)return;offline[d.lang]=d;renderLangs()});
+  navigator.serviceWorker.addEventListener('controllerchange',saveOffline);
+  navigator.serviceWorker.register('sw.js').then(()=>{saveOffline();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}).catch(()=>{});
+}
 renderLangs();
 
 /* ---------- wiring ---------- */
