@@ -39,15 +39,11 @@
 <path d="M512 590 C600 590 650 680 656 800 L368 800 C374 680 424 590 512 590 Z" fill="url(#belly)"/>
 <!-- cheeks -->
 <ellipse cx="410" cy="540" rx="34" ry="20" fill="#ff8fae" opacity=".7"/><ellipse cx="614" cy="540" rx="34" ry="20" fill="#ff8fae" opacity=".7"/>
-<!-- eyes -->
-<g><ellipse cx="444" cy="470" rx="44" ry="52" fill="#2b2340"/><ellipse cx="580" cy="470" rx="44" ry="52" fill="#2b2340"/>
- <ellipse cx="444" cy="484" rx="30" ry="34" fill="#b8742a"/><ellipse cx="580" cy="484" rx="30" ry="34" fill="#b8742a"/>
- <ellipse cx="444" cy="486" rx="18" ry="24" fill="#2b2340"/><ellipse cx="580" cy="486" rx="18" ry="24" fill="#2b2340"/>
- <circle cx="460" cy="452" r="15" fill="#fff"/><circle cx="596" cy="452" r="15" fill="#fff"/><circle cx="432" cy="500" r="6" fill="#fff"/><circle cx="568" cy="500" r="6" fill="#fff"/></g>
+<!-- eyes: happy squint -->
+<g stroke="#2b2340" stroke-width="18" stroke-linecap="round" fill="none"><path d="M406 484 Q444 436 482 484"/><path d="M542 484 Q580 436 618 484"/></g>
 <!-- nose, open calling mouth, whiskers -->
 <path d="M498 520 h28 l-14 14 Z" fill="#ff6f91" stroke="#3a2a55" stroke-width="6" stroke-linejoin="round"/>
-<path d="M480 548 Q512 540 544 548 Q540 596 512 598 Q484 596 480 548 Z" fill="#8a2b4a" stroke="#3a2a55" stroke-width="10" stroke-linejoin="round"/>
-<path d="M494 580 Q512 566 530 580 Q522 594 512 594 Q502 594 494 580 Z" fill="#ff7a9a"/>
+<path d="M476 552 q18 20 36 0 q18 20 36 0" stroke="#3a2a55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <g stroke="#3a2a55" stroke-width="7" stroke-linecap="round" fill="none"><path d="M392 516 l-74 -12 M392 536 l-74 10 M632 516 l74 -12 M632 536 l74 10"/></g>
 <!-- waving paw -->
 <path d="M664 650 C720 610 744 540 752 470" stroke="#3a2a55" stroke-width="96" stroke-linecap="round" fill="none"/>

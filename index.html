@@ -168,6 +168,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .tree .cover{inset:-6vmin -4vmin 2vmin;font-size:42vmin;z-index:3}
 
 .gear{position:absolute;right:3vmin;top:3vmin;opacity:.7}
+/* music on/off: a note or a crossed speaker, no words */
+.musicbtn{position:absolute;z-index:2}
+#start .musicbtn{left:3vmin;top:3vmin}
+#map .musicbtn{right:16vmin;top:3vmin}
+.musicbtn.off{opacity:.55}
 /* the 100-day story behind the map */
 #storyBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
 body.storyon .grass,body.storyon .cloudbg{display:none}
@@ -329,9 +334,18 @@ body.taleon .screen.active{opacity:0;pointer-events:none;transition:opacity .6s}
 .heartfly{position:fixed;font-size:7vmin;z-index:30;pointer-events:none;animation:hfly 1.1s ease-in forwards}
 @keyframes hfly{0%{transform:scale(.5)}25%{transform:scale(1.4)}100%{transform:translateY(18vmin) rotate(25deg) scale(.6);opacity:0}}
 /* full-screen pet */
-.petview{position:fixed;inset:0;z-index:35;background:radial-gradient(circle at 50% 45%,#fff6d8,#ffd9ec 45%,#b9c8ff 100%);display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .35s}
+.petview{position:fixed;inset:0;z-index:35;isolation:isolate;background:#ffe2bf;display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .35s}
 .petview.on{opacity:1}
-.petview canvas{flex:1;width:100%;min-height:0;cursor:grab}
+.petview canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab}
+.petview .pvtop{z-index:3}
+.petview .pvwear{position:absolute;inset:0;z-index:2;pointer-events:none}
+.petview .pvwear button{position:absolute;left:0;top:0;pointer-events:auto;border-radius:28%;background:#fff;box-shadow:0 .7vmin 0 rgba(0,0,0,.14);line-height:1}
+.petview .pvwear button.on{box-shadow:0 0 0 .7vmin #6c63ff,0 .7vmin 0 rgba(0,0,0,.14)}
+.petview .pvwear button.lock{filter:grayscale(1);opacity:.55}
+.petview .pvwear button b{position:absolute;right:-12%;bottom:-12%;font-size:.38em;background:#6c63ff;color:#fff;border-radius:1em;padding:0 .35em;line-height:1.4}
+.petview .pvwear button.w b{background:#ffb020}
+.petview .pvwear.flat{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:1.6vmin;padding:3vmin}
+.petview .pvwear.flat button{position:relative;width:11vmin;height:11vmin;font-size:6vmin}
 .petview .pvtop{position:absolute;top:3vmin;left:3vmin;right:3vmin;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 .petview .pvtop>*{pointer-events:auto}
 .petview .pvlv{font-size:4vmin;font-weight:900;color:#6c63ff;background:#fff;border-radius:3vmin;padding:1vmin 3vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.1)}
@@ -339,6 +353,19 @@ body.taleon .screen.active{opacity:0;pointer-events:none;transition:opacity .6s}
 .petview .charms button{position:relative;width:14vmin;height:14vmin;border-radius:4vmin;background:#fff;font-size:8vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.12)}
 .petview .charms button.on{box-shadow:0 0 0 1vmin #6c63ff,0 1vmin 0 rgba(0,0,0,.12)}
 .petview .charms button.lock{filter:grayscale(1);opacity:.5}
+/* the cat's room behind the 3D cat: wall, window, shelf, floor, rug. --floor and --feet are set from the canvas size */
+.petview{--floor:62vh}
+.petview .pvroom{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#ffe9c9,#ffd9b0);pointer-events:none}
+.petview .pvroom .paper{position:absolute;inset:0;background:radial-gradient(circle,#ffffff80 .9vmin,transparent 1vmin) 0 0/7vmin 7vmin,radial-gradient(circle,#ffb8c880 .7vmin,transparent .8vmin) 3.5vmin 3.5vmin/7vmin 7vmin}
+.petview .pvroom .floor{position:absolute;left:0;right:0;top:var(--floor);bottom:0;background:linear-gradient(#b77a4c,#d29466 40%,#c98a5a);box-shadow:inset 0 1.6vmin 1.4vmin -.6vmin rgba(90,50,20,.35)}
+.petview .pvroom .board{position:absolute;left:0;right:0;top:calc(var(--floor) - 3.4vmin);height:3.4vmin;background:linear-gradient(#fffaf2,#f3dcc0);box-shadow:0 -.4vmin .8vmin rgba(122,74,42,.12)}
+.petview .pvroom svg{position:absolute}
+.petview .pvroom .win{left:5vw;top:9vmin;width:30vmin;height:34vmin}
+.petview .pvroom .shelf{right:4vw;top:10vmin;width:34vmin;height:22vmin}
+.petview .pvroom .flags{left:0;right:0;top:0;width:100%;height:9vmin}
+.petview .pvroom .floor svg{position:absolute;inset:0;width:100%;height:100%}
+.petview .pvroom .win,.petview .pvroom .shelf{filter:drop-shadow(1.2vmin 1.6vmin 0 rgba(122,74,42,.18))}
+.petview .pvroom .flags{filter:drop-shadow(0 1vmin .6vmin rgba(122,74,42,.2))}
 .petview .charms button b{position:absolute;right:-1vmin;bottom:-1vmin;font-size:3vmin;background:#6c63ff;color:#fff;border-radius:2vmin;padding:0 1vmin}
 /* epic slow-motion power-up after a level */
 .epic{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 55%,#6a46d0 0%,#2a1650 55%,#120a28 100%);opacity:0;transition:opacity .45s;overflow:hidden;cursor:pointer}
@@ -478,6 +505,7 @@ body.taleon .screen.active{opacity:0;pointer-events:none;transition:opacity .6s}
   <div class="langs" id="langs"></div>
   <button class="play" id="playBtn">▶</button>
   <button class="installbtn" id="installBtn" hidden>📲<b></b></button>
+  <button class="iconbtn musicbtn">🎵</button>
   <div class="credit" data-by></div>
 </section>
 
@@ -486,6 +514,7 @@ body.taleon .screen.active{opacity:0;pointer-events:none;transition:opacity .6s}
   <div class="langs small" id="langs2"></div>
   <div class="credit small" data-by></div>
   <button class="iconbtn gear" id="gearBtn">⚙️</button>
+  <button class="iconbtn musicbtn">🎵</button>
   <button class="storybtn" id="storyBtn">📖<b id="storyDay"></b></button>
   <button class="storybtn friendsbtn" id="friendsBtn" hidden>👫</button>
   <div id="levels"></div>
@@ -953,6 +982,73 @@ const sfx={
   whoosh:()=>{for(let i=0;i<6;i++)tone(900-i*90,.08,'sine',.06,i*.03)}
 };
 
+/* ---------- music ----------
+   Our own bouncy quiz-show tune (no recording, no file), played by WebAudio:
+   16 bars in F major at 124 bpm, melody + offbeat chords + bass + light drums.
+   It gets quiet while the cat talks and stops when the page is hidden. */
+const MUS=(()=>{
+  const BPM=124,ST=60/BPM/4;            // one 16th note, s
+  const N={A2:45,Bb2:46,C3:48,D3:50,F3:53,G4:67,A4:69,Bb4:70,C5:72,D5:74,E5:76,F5:77,G5:79,A5:81,Bb5:82,C6:84};
+  const CH={F:[53,65,69,72],Dm:[50,62,65,69],Bb:[46,62,65,70],C:[48,64,67,72],Am:[45,64,69,72]};
+  const BARS='F Dm Bb C F Dm Bb C Bb C Am Dm Bb C F C'.split(' ');
+  // melody: "note:length in 16ths", "-" is a rest; every bar is 16 steps
+  const MEL=['C5:2 A4:2 C5:2 F5:4 E5:2 D5:2 C5:2','D5:2 A4:2 D5:2 F5:2 E5:4 D5:4','D5:2 Bb4:2 D5:2 F5:4 G5:2 F5:2 D5:2','E5:2 C5:2 G4:2 C5:2 E5:6 -:2',
+    'A5:2 G5:2 F5:2 C5:2 F5:2 G5:2 A5:4','F5:2 E5:2 D5:2 A4:2 D5:4 F5:4','D5:2 F5:2 Bb5:2 A5:2 G5:2 F5:2 D5:4','C5:2 E5:2 G5:2 E5:2 F5:6 -:2',
+    'F5:1 -:1 F5:1 -:1 D5:2 F5:2 G5:4 F5:4','E5:1 -:1 E5:1 -:1 C5:2 E5:2 G5:8','E5:1 -:1 E5:1 -:1 C5:2 E5:2 A5:4 G5:4','F5:2 E5:2 D5:2 F5:2 A5:8',
+    'Bb5:2 A5:2 G5:2 F5:2 D5:4 F5:4','G5:2 F5:2 E5:2 D5:2 C5:4 E5:4','F5:2 C5:2 A4:2 C5:2 F5:2 A5:2 C6:4','-:4 G5:2 E5:2 C5:4 -:4'];
+  const melAt=MEL.map(b=>{const m={};let s=0;b.split(' ').forEach(t=>{const[n,l]=t.split(':');if(n!=='-')m[s]=[N[n],+l];s+=+l});return m});
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  let out,noise,timer=null,step=0,next=0,on=false;
+  function setup(c){
+    out=c.createGain();out.gain.value=0;out.connect(c.destination);
+    noise=c.createBuffer(1,c.sampleRate*.3,c.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  function note(c,f,t,dur,type,vol,cut){
+    const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+    if(cut){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl).connect(g)}else o.connect(g);
+    g.connect(out);o.start(t);o.stop(t+dur+.02);
+  }
+  function hit(c,t,dur,vol,type,freq){
+    const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+dur+.02);
+  }
+  function kick(c,t){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(50,t+.12);
+    g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(out);o.start(t);o.stop(t+.2)}
+  /* everything that sounds at one 16th step i (of 256) */
+  function play(c,i,t){
+    const bar=i>>4,s=i&15,ch=CH[BARS[bar]],m=melAt[bar][s];
+    if(m){note(c,hz(m[0]),t,m[1]*ST*.9+.05,'square',.075,2600);note(c,hz(m[0]+12),t,m[1]*ST*.6+.04,'triangle',.05)}
+    if(s%2===0)note(c,hz(ch[0]+(s%4===2?12:0)),t,ST*1.7,'triangle',.3);
+    if(s%4===2)for(const k of ch.slice(1))note(c,hz(k),t,ST*1.4,'sawtooth',.03,1800);
+    if(s%8===0)kick(c,t);
+    if(s%8===4)hit(c,t,.12,.22,'bandpass',1800);
+    hit(c,t,.03,s%2?.05:.09,'highpass',7000);
+  }
+  function tick(){
+    if(!ac||!out)return;
+    const want=on&&!document.hidden?(vset.musicVol??.5)*(document.querySelector('.talk')?.3:1):0;
+    if(Math.abs(out.gain.value-want)>.001)out.gain.setTargetAtTime(want,ac.currentTime,want<out.gain.value?.06:.35);
+    if(document.hidden){next=0;return}
+    if(next<ac.currentTime)next=ac.currentTime+.05;
+    while(next<ac.currentTime+.2){play(ac,step,next);step=(step+1)%256;next+=ST}
+  }
+  return{
+    get on(){return on},
+    start(){if(vset.music===false)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+      if(!out)setup(ac);on=true;if(!timer)timer=setInterval(tick,30);tick()}catch(e){}},
+    stop(){on=false;tick()},
+    toggle(){vset.music=vset.music===false;saveV();vset.music?this.start():this.stop();musicBtns();document.removeEventListener('pointerdown',firstTouch,true)},
+    /* the same tune rendered to a buffer, for checks */
+    render(sec,rate=44100){const c=new OfflineAudioContext(1,rate*sec,rate),keep=[out,noise];setup(c);out.gain.value=.5;let t=0,i=0;while(t<sec){play(c,i,t);i=(i+1)%256;t+=ST}[out,noise]=keep;return c.startRendering()}
+  };
+})();
+function musicBtns(){document.querySelectorAll('.musicbtn').forEach(b=>{b.textContent=vset.music===false?'🔇':'🎵';b.classList.toggle('off',vset.music===false)})}
+/* browsers allow sound only after a touch: start the music on the first one */
+function firstTouch(e){if(e.target.closest&&e.target.closest('.musicbtn'))return;document.removeEventListener('pointerdown',firstTouch,true);if(!MUS.on)MUS.start()}
+document.addEventListener('pointerdown',firstTouch,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MUS.on)MUS.start()});
+
 /* ---------- speech ---------- */
 let voice=null,sayId=0;
 const VKEY='schitalochka_voice';
@@ -1138,18 +1234,27 @@ const equipped=()=>charmSt.on.filter(id=>charmsOpen().some(c=>c.id===id));
 /* a charm that just opened is put on at once */
 function newCharms(){const fresh=charmsOpen().filter(c=>!charmSt.seen.includes(c.id));fresh.forEach(c=>{charmSt.seen.push(c.id);charmSt.on.push(c.id)});if(fresh.length)saveCharms();return fresh.length>0}
 /* clothes: each opens at a growth level, is put on if its place is free, and gets better (tiers) as the pet keeps growing */
-const WEAR_OPEN=[['sneakers',2,'👟'],['tshirt',4,'👕'],['cap',4,'🧢'],['belt',5,'➰'],['glasses',5,'👓'],['backpack',6,'🎒'],['bandana',6,'🌀'],
+/* Byte's and Giga's wardrobes: item n of one list sits on the same place of the body as item n of the other */
+const WEAR_BOY=[['sneakers',2,'👟'],['tshirt',4,'👕'],['cap',4,'🧢'],['belt',5,'➰'],['glasses',5,'👓'],['backpack',6,'🎒'],['bandana',6,'🌀'],
  ['kerchief',7,'🔻'],['headphones',7,'🎧'],['sweater',8,'🧶'],['beanie',9,'❄️'],['jacket',9,'🧥'],['watch',10,'⌚'],['shades',10,'🕶️'],
  ['bowtie',11,'🦋'],['tank',11,'🎽'],['scarf2',12,'🧣']].map(([id,lvl,e])=>({id,lvl,e}));
+const WEAR_GIRL=[['flats',2,'🩰'],['dress',4,'👗'],['headband',4,'🎀'],['ribbon',5,'➿'],['hearts',5,'💗'],['purse',6,'👛'],['wreath',6,'🌸'],
+ ['beads',7,'📿'],['kittyphones',7,'🎧'],['cardigan',8,'💖'],['pomhat',9,'❄️'],['coat',9,'🧥'],['bracelet',10,'💫'],['stars',10,'🌟'],
+ ['neckbow',11,'🎗️'],['sundress',11,'👚'],['fluffy',12,'🧣']].map(([id,lvl,e])=>({id,lvl,e}));
+const wearList=()=>petSt.g==='girl'?WEAR_GIRL:WEAR_BOY;
 const WKEY='schitalochka_wear';let wearSt={on:{},seen:[]};try{Object.assign(wearSt,JSON.parse(localStorage.getItem(WKEY)||'{}'))}catch(e){}
 const saveWear=()=>{try{localStorage.setItem(WKEY,JSON.stringify(wearSt))}catch(e){}};
 const slotOf=id=>window.Pet3D&&Pet3D.WEAR[id]?Pet3D.WEAR[id].slot:id;
-const wearOpen=()=>WEAR_OPEN.filter(w=>rankOf(xp).lvl>=w.lvl);
+const wearOpen=()=>wearList().filter(w=>rankOf(xp).lvl>=w.lvl);
 const tierOf=w=>Math.min(3,1+Math.floor((rankOf(xp).lvl-w.lvl)/3));
 function newWear(){const fresh=wearOpen().filter(w=>!wearSt.seen.includes(w.id));
   fresh.forEach(w=>{wearSt.seen.push(w.id);const sl=slotOf(w.id);if(!wearSt.on[sl])wearSt.on[sl]=w.id});if(fresh.length)saveWear();return fresh.length>0}
 const PKEY='schitalochka_pet';let petSt={g:''};try{Object.assign(petSt,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
-function applyGender(){const g=petSt.g==='girl'?'girl':'boy';Object.assign(RU,RU_G[g]);Object.assign(KK,KK_G[g]);Object.assign(ENG,EN_G[g]);Object.assign(ZH,ZH_G[g])}
+function applyGender(){const g=petSt.g==='girl'?'girl':'boy';Object.assign(RU,RU_G[g]);Object.assign(KK,KK_G[g]);Object.assign(ENG,EN_G[g]);Object.assign(ZH,ZH_G[g]);matchWear()}
+/* what is put on and what was seen move over to the same items of this cat's wardrobe */
+function matchWear(){const L=wearList(),O=L===WEAR_GIRL?WEAR_BOY:WEAR_GIRL,swap=id=>{const i=O.findIndex(w=>w.id===id);return i>=0?L[i].id:id};
+  const on={};for(const sl in wearSt.on)on[sl]=swap(wearSt.on[sl]);const seen=[...new Set(wearSt.seen.map(swap))];
+  if(JSON.stringify(on)!==JSON.stringify(wearSt.on)||seen.length!==wearSt.seen.length||seen.some((x,i)=>x!==wearSt.seen[i])){wearSt.on=on;wearSt.seen=seen;saveWear()}}
 applyGender();
 function petLook(){
   const wear={};Object.entries(wearSt.on).forEach(([sl,id])=>{const w=wearOpen().find(x=>x.id===id);if(w)wear[sl]={id,tier:tierOf(w)}});
@@ -1272,25 +1377,79 @@ let heroPet=null,talkPet=null;
 /* the cat moves its mouth while the voice speaks */
 function petTalk(on){[talkPet,heroPet,petMini].forEach(v=>v&&v.set({talk:on}))}
 setInterval(()=>{if(heroPet&&$('#start').classList.contains('active')&&Math.random()<.5)heroPet.wave()},4000);
+/* the cat's room: drawn in code, the window shows day or night */
+function petRoom(){
+  const h=new Date().getHours(),night=h>=20||h<7;
+  const sky=night?'<rect width="100" height="100" fill="#2b2f6b"/><circle cx="70" cy="28" r="10" fill="#fff6c8"/><circle cx="64" cy="24" r="9" fill="#2b2f6b"/><g fill="#fff"><circle cx="25" cy="22" r="1.6"/><circle cx="40" cy="45" r="1.2"/><circle cx="20" cy="60" r="1.4"/><circle cx="78" cy="62" r="1.2"/></g>'
+    :'<rect width="100" height="100" fill="#8fd3ff"/><circle cx="72" cy="26" r="11" fill="#ffd84a"/><g fill="#fff"><ellipse cx="32" cy="40" rx="16" ry="7"/><ellipse cx="42" cy="35" rx="10" ry="7"/><ellipse cx="66" cy="66" rx="14" ry="6"/></g><path d="M0 84 Q30 70 55 82 T100 78 V100 H0 Z" fill="#7ccf6a"/>';
+  const L='stroke="#7a4a2a" stroke-width="2.4" stroke-linejoin="round"';
+  return `<div class="pvroom"><div class="paper"></div>
+<svg class="flags" viewBox="0 0 200 18" preserveAspectRatio="none"><path d="M0 2 Q100 14 200 2" stroke="#a8693f" stroke-width="1" fill="none"/>${[...Array(9)].map((_,i)=>{const x=10+i*22,y=2+12*(1-((x-100)/100)**2)*.83;return `<path d="M${x-6} ${y-1} L${x+6} ${y-1} L${x} ${y+9} Z" fill="${['#ff6b6b','#ffd23f','#3fc56b','#3d8bff','#a45cff'][i%5]}"/>`}).join('')}</svg>
+<svg class="win" viewBox="0 0 100 112"><defs><linearGradient id="pvwf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#ecd2b4"/></linearGradient><linearGradient id="pvwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="pvws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dcc0"/><stop offset="1" stop-color="#c99a70"/></linearGradient><linearGradient id="pvwc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7aa0"/><stop offset=".5" stop-color="#ffb3c8"/><stop offset="1" stop-color="#ff7aa0"/></linearGradient></defs>
+<rect x="4" y="4" width="92" height="96" rx="10" fill="url(#pvwf)" ${L}/><svg x="12" y="12" width="76" height="80" viewBox="0 0 100 100" preserveAspectRatio="none">${sky}</svg><rect x="12" y="12" width="76" height="80" fill="url(#pvwg)"/><path d="M12 12 h76 v5 h-71 v75 h-5 Z" fill="#7a4a2a" opacity=".25"/><path d="M50 12 V92 M12 52 H88" stroke="#fff3e2" stroke-width="6"/><path d="M53 12 V92 M12 55 H88" stroke="#7a4a2a" stroke-width="1.5" opacity=".25"/><rect x="12" y="12" width="76" height="80" fill="none" ${L}/><path d="M6 40 Q0 70 10 100 L22 100 Q14 70 20 14 Z M94 40 Q100 70 90 100 L78 100 Q86 70 80 14 Z" fill="url(#pvwc)"/><path d="M0 96 h100 l-4 10 h-92 Z" fill="url(#pvws)" ${L}/><rect x="0" y="92" width="100" height="6" rx="3" fill="#fffaf2" ${L}/></svg>
+<svg class="shelf" viewBox="0 0 120 80"><defs><linearGradient id="pvsb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="pvsg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a800"/></radialGradient></defs>
+<g ${L}>${[[8,22,10,'#ff6b6b'],[18,28,9,'#3d8bff'],[27,18,11,'#3fc56b']].map(([x,y,w,c])=>`<path d="M${x} ${y} l4 -4 h${w} l-4 4 Z M${x+w} ${y} l4 -4 v${60-y} l-4 4 Z" fill="${c}" opacity=".75"/><rect x="${x}" y="${y}" width="${w}" height="${60-y}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${60-y}" fill="url(#pvsb)" stroke="none"/>`).join('')}
+<g transform="rotate(-12 44 60)"><rect x="40" y="30" width="8" height="30" fill="#a45cff"/><rect x="40" y="30" width="8" height="30" fill="url(#pvsb)" stroke="none"/></g>
+<path d="M70 60 V50 h-8 v-4 h20 v4 h-8 V60 Z M64 22 h16 q0 18 -8 22 q-8 -4 -8 -22 Z" fill="url(#pvsg)"/><circle cx="96" cy="48" r="11" fill="#fff"/></g>
+<text x="96" y="53" font-size="14" font-weight="900" text-anchor="middle" fill="#6c63ff" font-family="Arial,sans-serif">1</text><path d="M2 60 h116 l-6 -6 h-104 Z" fill="#c98a5a" ${L}/><rect x="2" y="60" width="116" height="8" rx="2" fill="#a8693f" ${L}/><path d="M14 68 l6 10 M106 68 l-6 10" stroke="#7a4a2a" stroke-width="3"/></svg>
+<div class="board"></div><div class="floor"></div>
+</div>`;
+}
+/* fits the room and the wardrobe to the screen. The camera's view angle is vertical, so on a tall phone the cat
+   would grow wider than the screen: the camera steps back until the cat takes at most CAT_MAX_W of the width.
+   The floor line is where the 3D floor meets the back wall; the planks run toward the cat in perspective.
+   Each wardrobe button stands beside the body area it is worn on (Pet3D's layout() says where those areas are). */
+const CAT_MAX_W=.36,CAT_MAX_H=.36,PET_DIST=5,WEAR_ZONE={head:'top',ears:'face',eyes:'face',neck:'neck',torso:'body',back:'body',wrist:'body',waist:'waist',feet:'feet',
+  bow:'top',hat:'top',scarf:'neck',star:'body'};
+function petRoomFit(pv,view){
+  const c=pv.querySelector('canvas'),wb=pv.querySelector('.pvwear');
+  /* no WebGL: no 3D cat to stand beside, so the buttons simply sit in rows at the bottom */
+  if(!view){wb&&wb.classList.add('flat');return}
+  if(!c||!c.clientWidth)return;
+  const W=c.clientWidth,H=c.clientHeight;
+  view.set({dist:PET_DIST});let L=view.layout();if(!L)return;
+  const k=Math.max(1,L.cw/(CAT_MAX_W*W),(L.feet-L.zones.top)/(CAT_MAX_H*H));view.set({dist:PET_DIST*k});L=view.layout();
+  pv.style.setProperty('--floor',L.floor+'px');
+  const fl=pv.querySelector('.floor'),fh=H-L.floor;
+  if(fl&&fh>0){let lines='';for(let i=-12;i<=12;i++){const x0=L.cx+i*L.cw*.32,x1=L.cx+i*L.cw*1.1;lines+=`<path d="M${x0} 0 L${x1} ${fh}" stroke="#a8693f" stroke-width="2" opacity=".55"/>`}
+    for(let j=1;j<6;j++){const y=fh*Math.pow(j/6,1.7);lines+=`<path d="M0 ${y} H${W}" stroke="#a8693f" stroke-width="1" opacity=".22"/>`}
+    fl.innerHTML=`<svg viewBox="0 0 ${W} ${fh}" preserveAspectRatio="none">${lines}</svg>`}
+  /* wardrobe buttons: each body area gets a group on the left and one on the right, pushed apart if they meet */
+  const bs=[...pv.querySelectorAll('.pvwear button')];if(!bs.length)return;
+  const B=Math.round(Math.min(58,Math.max(36,Math.min(W,H)*.1))),gap=Math.round(B*.16),pad=B*.12;
+  const side=Math.max(1,Math.min(3,Math.floor((W/2-L.cw/2-pad-gap)/(B+gap))));
+  /* a body area takes one or more rows: buttons go left and right of the cat in turn, up to `side` on each side of a row */
+  const zones=['top','face','neck','body','waist','feet'],top0=Math.min(W,H)*.15+B*.2,bottom=H-B*.4,rowsOf=[];
+  let y=top0;
+  zones.forEach(z=>{const mine=bs.filter(b=>b.dataset.z===z);if(!mine.length)return;const n=Math.ceil(mine.length/(2*side));
+    const want=L.zones[z]-(n*(B+gap)-gap)/2;y=Math.max(y,want);rowsOf.push({mine,y,n});y+=n*(B+gap)});
+  const over=y-gap-bottom;if(over>0){const up=Math.min(over,rowsOf.length?rowsOf[0].y-top0:0);rowsOf.forEach(r=>r.y-=up)}
+  const last=rowsOf.length?rowsOf[rowsOf.length-1]:null,end=last?last.y+last.n*(B+gap)-gap:0;
+  const squeeze=end>bottom?Math.max(.6,(bottom-top0)/(end-top0)):1;
+  rowsOf.forEach(({mine,y:ry},ri)=>{const y0=top0+(ry-top0)*squeeze;mine.forEach((b,i)=>{
+    const r=Math.floor(i/(2*side)),right=i%2===1,col=Math.floor(i%(2*side)/2);
+    const x=right?L.cx+L.cw/2+pad+col*(B+gap):L.cx-L.cw/2-pad-B-col*(B+gap),yy=y0+r*(B+gap)*squeeze;
+    Object.assign(b.style,{width:B+'px',height:B+'px',fontSize:B*.56+'px',transform:`translate(${Math.round(x)}px,${Math.round(yy)}px)`})})})}
 function openPet(){
   sfx.pop();const k=rankOf(xp);
-  const pv=el('div','petview',`<div class="pvtop"><div class="pvlv">⬆ ${k.lvl}</div><button class="iconbtn" id="pvClose">✕</button></div><canvas></canvas><div class="charms wardrobe"></div><div class="charms"></div>`);
+  const pv=el('div','petview',petRoom()+`<div class="pvtop"><div class="pvlv">⬆ ${k.lvl}</div><button class="iconbtn" id="pvClose">✕</button></div><canvas></canvas><div class="pvwear"></div>`);
   document.body.append(pv);requestAnimationFrame(()=>pv.classList.add('on'));
-  const view=petView(pv.querySelector('canvas'),{interactive:true,onTap:()=>sfx.ok()});
+  const view=petView(pv.querySelector('canvas'),{interactive:true,yawOnly:true,onTap:()=>sfx.ok()});
   const sleep=livesOn()&&heartsNow()<=0;
-  if(view)view.set({stage:stageOf(k),...petLook(),dist:5,sleep,glow:k.i>=10?.15:0});
-  const box=pv.querySelector('.charms');
-  const draw=()=>{box.innerHTML='';CHARMS.forEach(c=>{const open=k.i>=c.at,on=equipped().includes(c.id);
-    const b=el('button',open?(on?'on':''):'lock',c.e+(open?'':`<b>⬆${c.at+1}</b>`));
-    b.onclick=()=>{if(!open){sfx.no();return}sfx.pop();charmSt.on=on?charmSt.on.filter(x=>x!==c.id):[...charmSt.on,c.id];saveCharms();view&&view.set(petLook());view&&view.burst(.5);draw();renderPet()};
-    box.append(b)})};
-  draw();
-  const wb=pv.querySelector('.wardrobe');
-  const drawW=()=>{wb.innerHTML='';WEAR_OPEN.forEach(w=>{const open=k.lvl>=w.lvl,sl=slotOf(w.id),on=wearSt.on[sl]===w.id;
-    const b=el('button',open?(on?'on':''):'lock',w.e+(open?`<b>${'★'.repeat(tierOf(w))}</b>`:`<b>⬆${w.lvl}</b>`));
-    b.onclick=()=>{if(!open){sfx.no();return}sfx.pop();if(on)delete wearSt.on[sl];else wearSt.on[sl]=w.id;saveWear();view&&view.set(petLook());view&&view.burst(.4);drawW();renderPet()};
-    wb.append(b)})};
-  drawW();
+  if(view)view.set({stage:stageOf(k),...petLook(),room:true,pitch:.12,sleep,glow:k.i>=10?.15:0});
+  const wb=pv.querySelector('.pvwear');
+  /* clothes first, then the charms; the buttons keep their places, only their look changes */
+  const drawW=()=>{wb.innerHTML='';
+    wearList().forEach(w=>{const open=k.lvl>=w.lvl,sl=slotOf(w.id),on=wearSt.on[sl]===w.id;
+      const b=el('button','w '+(open?(on?'on':''):'lock'),w.e+(open?`<b>${'★'.repeat(tierOf(w))}</b>`:`<b>⬆${w.lvl}</b>`));b.dataset.z=WEAR_ZONE[sl]||'body';
+      b.onclick=()=>{if(!open){sfx.no();return}sfx.pop();if(on)delete wearSt.on[sl];else wearSt.on[sl]=w.id;saveWear();view&&view.set(petLook());view&&view.burst(.4);drawW();renderPet()};
+      wb.append(b)});
+    CHARMS.forEach(c=>{const open=k.i>=c.at,on=equipped().includes(c.id);
+      const b=el('button',open?(on?'on':''):'lock',c.e+(open?'':`<b>⬆${c.at+1}</b>`));b.dataset.z=WEAR_ZONE[c.id]||'body';
+      b.onclick=()=>{if(!open){sfx.no();return}sfx.pop();charmSt.on=on?charmSt.on.filter(x=>x!==c.id):[...charmSt.on,c.id];saveCharms();view&&view.set(petLook());view&&view.burst(.5);drawW();renderPet()};
+      wb.append(b)});
+    petRoomFit(pv,view)};
+  drawW();if(window.ResizeObserver)new ResizeObserver(()=>petRoomFit(pv,view)).observe(pv.querySelector('canvas'));
   say(sleep?S.tired:S.charNow(rankName(k))+' '+S.charHelp);
   pv.querySelector('#pvClose').onclick=()=>{sfx.pop();sayId++;player.pause();pv.classList.remove('on');setTimeout(()=>{view&&view.destroy();pv.remove()},350)};
 }
@@ -1408,7 +1567,7 @@ function renderMap(){
   db.onclick=()=>{if(MAPV.moved>10)return;sfx.pop();if(dailyDoneToday()){say(S.dailyDone);return}flyInto(db,'daily')};
   place(db,0,2);
   LEVELS.forEach((Lv,i)=>{
-    const wi=i>=W2?i-W2:i,row=Math.floor(wi/5)+1+(i>=W2?Math.ceil(W2/5)+1:0),c=wi%5,col=row%2?4-c:c;
+    const wi=i>=W2?i-W2:i,row=Math.floor(wi/5)+1+(i>=W2?Math.ceil(W2/5)+1:0),col=wi%5;
     const b=el('button','lvl',`<span class="num">${i+1}</span>${Lv.icon}<span class="st">${[0,1,2].map(k=>k<(stars[i]||0)?'<b>★</b>':'★').join('')}</span>`);
     if(!unlocked(i))b.classList.add('locked');
     else if(!stars[i]&&nextI<0){b.classList.add('next');nextI=MAPV.items.length}
@@ -2106,6 +2265,10 @@ function voicePanel(){
     <div class="vl"><button data-rec="1" class="sel">🎙 Голос ${REC[S.code]} (звучит одинаково на всех устройствах)</button></div>
     ${ctl('recRate_'+S.code,recRate(),'Скорость')}
     <div class="tip">Скорость: 100% — как записано, меньше — медленнее и спокойнее, больше — быстрее (паузы тоже короче). Скорость запоминается отдельно для каждого языка.</div>
+    <h4>🎵 Музыка</h4>
+    <div class="hset"><button data-mu="1" class="${vset.music!==false?'sel':''}">Включена</button><button data-mu="0" class="${vset.music===false?'sel':''}">Выключена</button></div>
+    <div class="ctl"><b>Громкость</b><button data-mv="-0.1">−</button><span>${Math.round((vset.musicVol??.5)*100)}%</span><button data-mv="0.1">+</button></div>
+    <div class="tip">Своя весёлая мелодия игры. Когда котик говорит, музыка становится тише.</div>
     <h4>❤️ Сердечки (жизни)</h4>
     <div class="hset"><button data-hon="1" class="${vset.hearts!==false?'sel':''}">Включены</button><button data-hon="0" class="${vset.hearts===false?'sel':''}">Выключены</button></div>
     <div class="hset">${[5,10,20,30].map(m=>`<button data-hm="${m}" class="${(vset.heartMin||10)===m?'sel':''}">+1 ❤️ за ${m} мин</button>`).join('')}</div>
@@ -2121,12 +2284,15 @@ function voicePanel(){
     ov.querySelectorAll('[data-hon]').forEach(b=>b.onclick=()=>{vset.hearts=b.dataset.hon==='1';saveV();render();renderHearts();renderPet()});
     ov.querySelectorAll('[data-nt]').forEach(b=>b.onclick=async()=>{if(b.dataset.nt==='1'){if(!('Notification' in window)){alert('Этот браузер не умеет показывать уведомления.');return}
       const r=await Notification.requestPermission();vset.notify=r==='granted';}else vset.notify=false;saveV();render();planNote()});
+    ov.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{if((b.dataset.mu==='1')!==(vset.music!==false))MUS.toggle();render()});
+    ov.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{vset.musicVol=Math.min(1,Math.max(.1,+((vset.musicVol??.5)+ +b.dataset.mv).toFixed(1)));saveV();render()});
     ov.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{vset.heartMin=+b.dataset.hm;saveV();render();renderHearts()});
     ov.querySelector('.close').onclick=()=>{ov.classList.remove('on');ov.innerHTML=''};
   };
   render();
 }
 $('#gearBtn').onclick=()=>{sfx.pop();voicePanel()};
+document.querySelectorAll('.musicbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();MUS.toggle();sfx.pop()});musicBtns();
 /* "make a shortcut" button: Chrome/Edge/Android install at once; Safari and others get
    short picture steps for the parent. Hidden when the game already runs as an app. */
 const INST={
