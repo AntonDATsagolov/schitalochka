@@ -389,6 +389,9 @@ body.taleon .screen.active{opacity:0;pointer-events:none;transition:opacity .6s}
 .card.tired .petbox{position:relative;width:46vmin;height:36vmin}
 .card.tired .petbox canvas{width:100%;height:100%}
 .clock{position:relative;width:18vmin;height:18vmin}
+.card .row button.bellask{animation:ring 1.6s ease-in-out infinite;background:#ffe08a}
+.card .row button.bellask.done{animation:none;background:#c8f5d2}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
 .clock svg{width:100%;height:100%;transform:rotate(-90deg)}
 .clock circle{fill:none;stroke-width:9}
 .clock .bg{stroke:#f1eefc}.clock .fg{stroke:#ff5c8a;stroke-linecap:round;stroke-dasharray:276.5;transition:stroke-dashoffset 1s linear}
@@ -816,7 +819,7 @@ Object.assign(RU,{
  rankUp:name=>`Ура! Байт вырос! Теперь он — ${name}!`,rankMore:'Ура! Байт стал ещё сильнее!',
  charHelp:'Это Байт, твой котик. Решай задания, и он будет расти! Его можно покрутить пальцем.',charNow:name=>`Сейчас это — ${name}.`,
  petThanks:['Спасибо! Я стал сильнее!','Ух ты, сколько силы! Спасибо тебе!','Ура! Я чувствую силу знаний! Ты мой лучший друг!'],
- tired:'Байт устал и уснул. Давай отдохнём, пока сердечки восстановятся.',heartsBack:'Сердечко вернулось! Можно играть.',
+ tired:'Байт устал и уснул. Давай отдохнём, пока сердечки восстановятся.',bellAsk:'Хочешь, я позову тебя, когда сердечки вернутся? Нажми на колокольчик!',bellOk:'Хорошо! Я позову тебя.',heartsBack:'Сердечко вернулось! Можно играть.',
  dailyIntro:'Задание дня! Пять разных примеров.',dailyDone:'Задание дня уже выполнено. Приходи завтра!',dailyWin:'Задание дня выполнено! Ты молодец!',
  charmNew:'У Байта новый брелок!'
 });
@@ -825,7 +828,7 @@ Object.assign(KK,{
  rankUp:name=>`Жасасын! Мысығың өсті! Енді ол — ${name}!`,rankMore:'Жасасын! Мысығың одан да күшті болды!',
  charHelp:'Бұл сенің мысығың. Тапсырмаларды шеш, сонда ол өседі! Оны саусақпен айналдыруға болады.',charNow:name=>`Қазір ол — ${name}.`,
  petThanks:['Рақмет! Мен күштірек болдым!','Ойпырмай, қандай күш! Саған рақмет!','Жасасын! Білімнің күшін сеземін! Сен менің ең жақсы досымсың!'],
- tired:'Байт шаршап, ұйықтап қалды. Жүрекшелер қалпына келгенше демалайық.',heartsBack:'Жүрекше қайтып келді! Ойнауға болады.',
+ tired:'Байт шаршап, ұйықтап қалды. Жүрекшелер қалпына келгенше демалайық.',bellAsk:'Жүрекшелер қайтқанда сені шақырайын ба? Қоңыраушаны бас!',bellOk:'Жарайды! Мен сені шақырамын.',heartsBack:'Жүрекше қайтып келді! Ойнауға болады.',
  dailyIntro:'Күн тапсырмасы! Бес түрлі мысал.',dailyDone:'Күн тапсырмасы орындалды. Ертең кел!',dailyWin:'Күн тапсырмасы орындалды! Жарайсың!',
  charmNew:'Мысығыңда жаңа әшекей бар!'
 });
@@ -834,7 +837,7 @@ Object.assign(ENG,{
  rankUp:name=>`Hooray! Your kitty has grown! Now it is ${name}!`,rankMore:'Hooray! Your kitty got even stronger!',
  charHelp:'This is Byte, your kitty. Solve the tasks and he will grow! You can spin him with your finger.',charNow:name=>`Now it is ${name}.`,
  petThanks:['Thank you! I feel stronger!','Wow, so much power! Thank you!','Hooray! I can feel the power of knowledge! You are my best friend!'],
- tired:'Byte is tired and fell asleep. Let\'s rest while the hearts come back.',heartsBack:'A heart is back! You can play.',
+ tired:'Byte is tired and fell asleep. Let\'s rest while the hearts come back.',bellAsk:'Do you want me to call you when the hearts are back? Tap the bell!',bellOk:'Okay! I will call you.',heartsBack:'A heart is back! You can play.',
  dailyIntro:'Task of the day! Five different examples.',dailyDone:'Today\'s task is done. Come back tomorrow!',dailyWin:'Task of the day complete! Well done!',
  charmNew:'Your kitty has a new charm!'
 });
@@ -948,7 +951,7 @@ Object.assign(ZH,{
  rankUp:name=>`太好了！你的小猫长大了！现在它是${name}！`,rankMore:'太好了！你的小猫变得更强了！',
  charHelp:'这是拜特，你的小猫。做题，他就会长大！可以用手指转动他。',charNow:name=>`现在它是${name}。`,
  petThanks:['谢谢你！我变强了！','哇，好大的力量！谢谢你！','太好了！我感受到了知识的力量！你是我最好的朋友！'],
- tired:'拜特累了，睡着了。我们休息一下，等小心心回来。',heartsBack:'一颗小心心回来了！可以玩了。',
+ tired:'拜特累了，睡着了。我们休息一下，等小心心回来。',bellAsk:'小心心回来的时候，要我叫你吗？点一下小铃铛！',bellOk:'好的！我会叫你的。',heartsBack:'一颗小心心回来了！可以玩了。',
  dailyIntro:'今日任务！五道不同的题。',dailyDone:'今日任务已经完成了。明天再来吧！',dailyWin:'今日任务完成了！你真棒！',
  charmNew:'你的小猫有了新挂件！'
 });
@@ -1276,7 +1279,7 @@ function choosePet(done){
    No names or emails: the server gives a random secret token kept here, a nickname
    made of two words, and a 6-digit code. A friendship appears only when both
    children typed each other's code, so a stranger cannot add itself. */
-const API=(()=>{try{const m=/[?&]api=([^&]+)/.exec(location.search);if(m)return decodeURIComponent(m[1])}catch(e){}return ''})(); /* put the Worker address here after `npm run deploy` in server/, e.g. https://schitalochka-api.NAME.workers.dev */
+const API=(()=>{try{const m=/[?&]api=([^&]+)/.exec(location.search);if(m)return decodeURIComponent(m[1])}catch(e){}return 'https://schitalochka-api.schitalochka-api.workers.dev'})(); /* the Worker from server/ (`npm run deploy`); ?api=... overrides it for local tests */
 const PUSH_KEY='BAN0J8ZwjLU26pOByggG_cNhs11zRutdLUf_wg9QkPXtfQaLWz0cBbnzJn5zDYMtPwp50MQCPYPNSFNesTnMNR4';
 const NICKS={
  ru:[['Весёлый','Смелый','Быстрый','Умный','Добрый','Солнечный','Звёздный','Радужный','Ловкий','Храбрый','Тихий','Пушистый','Шустрый','Сонный','Яркий','Лунный','Снежный','Летний','Морской','Лесной','Космический','Волшебный','Мудрый','Весенний'],
@@ -1496,7 +1499,12 @@ function tiredScreen(){
       view&&(view.set({sleep:false,timeScale:1}),view.burst());sfx.ok();say(S.heartsBack);renderPet()}return}
     const left=nextHeartIn();fg.style.strokeDashoffset=276.5*left/heartMs();tl.textContent=mmss(left)};
   const iv=setInterval(tick,1000);tick();
-  say(S.tired);
+  /* offer the reminder right here: one tap on the bell, then the browser asks "Allow?" */
+  const canAsk='Notification' in window&&Notification.permission==='default'&&!vset.notify;
+  if(canAsk){const bell=el('button','bellask','🔔');ov.querySelector('.row').prepend(bell);
+    bell.onclick=async()=>{sfx.pop();bell.disabled=true;let r='denied';try{r=await Notification.requestPermission()}catch(e){}
+      vset.notify=r==='granted';saveV();if(vset.notify){bell.textContent='✅';bell.classList.add('done');sfx.ok();say(S.bellOk);planNote()}else bell.remove()}}
+  say(canAsk?S.tired+' '+S.bellAsk:S.tired);
   ov.querySelector('#tHome').onclick=()=>{sfx.pop();clearInterval(iv);view&&view.destroy();goMap(false)};
   go.onclick=()=>{sfx.pop();clearInterval(iv);view&&view.destroy();startLevel(L&&L.__base?L.__base===DAILY?'daily':li:L===DAILY?'daily':li)};
 }
@@ -2156,7 +2164,7 @@ function allPhrases(){
   for(let a=2;a<=9;a++)for(let b=11-a;b<=9;b++)add(S.eqOk(a,b,true),S.eqAsk(a,b,true));
   for(let a=11;a<=18;a++)for(let b=a-9;b<=9;b++)add(S.eqOk(a,b,false),S.eqAsk(a,b,false));
   S.ranks.forEach(r=>add(S.rankUp(r),S.charNow(r)));
-  add(...S.petThanks,S.tired,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
+  add(...S.petThanks,S.tired,S.bellAsk,S.bellOk,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
   if(window.TALE_ALL&&TALE_ALL[code])add(...TALE_ALL[code]);
   add(S.myCode,S.friendAdd,S.friendOk,S.friendWait,S.friendBad,S.friendNone,S.friendLook,S.friendOff,S.friendAsk);
   ['boy','girl'].forEach(g=>{const G=GENDERED[code][g];add(...[G.greet,G.sample1,G.tired,G.note,G.charHelp].filter(Boolean));if(code==='ru'){add(...G.petThanks,G.charmNew,G.newWear,G.rankMore);G.ranks.forEach(r=>add(G.rankUp(r),S.charNow(r)))}});

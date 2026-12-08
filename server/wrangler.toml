@@ -9,7 +9,7 @@ crons = ["*/5 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "schitalochka"
-database_id = "PUT-DATABASE-ID-HERE"
+database_id = "34c95101-e29e-4c59-865e-82854f34705a"
 
 [vars]
 # who may call the API (the game on GitHub Pages and a local copy)
