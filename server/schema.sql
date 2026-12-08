@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
   token_hash TEXT NOT NULL,
   code TEXT NOT NULL UNIQUE,
   nick TEXT NOT NULL,          -- "adjective.animal.number" indexes; each device shows it in its own language
+  name TEXT NOT NULL DEFAULT '', -- first name typed by the parent; shown only to friends
+  age INTEGER,                 -- 3..14 or NULL; never shown to others
   look TEXT NOT NULL DEFAULT '{}',
   xp INTEGER NOT NULL DEFAULT 0,
   day INTEGER NOT NULL DEFAULT 1,

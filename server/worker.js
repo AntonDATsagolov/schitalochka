@@ -1,6 +1,7 @@
 /* Считалочка API: Cloudflare Worker + D1.
-   - POST /reg                -> a new player: {id, token, code, nick}
-   - POST /me     {look,xp,day,lang}  saves what friends see (auth: Bearer token)
+   - POST /reg    {name,age}  -> a new player: {id, token, code, nick, name, age}
+   - POST /me     {look,xp,day,lang,name?,age?}  saves what friends see (auth: Bearer token)
+   The name is shown only to friends (both typed each other's code); the age is never shown to anyone.
    - GET  /friends            -> {friends:[...], waiting:[codes I typed, not answered yet], asks:[nicks who typed mine]}
    - POST /friend {code}      -> type a friend's code (a friendship appears when both typed each other's code)
    - POST /unfriend {code}
@@ -30,16 +31,20 @@ async function auth(req, env) {
   return u;
 }
 async function body(req) { try { const t = await req.text(); return t.length > 8000 ? {} : JSON.parse(t || '{}'); } catch (e) { return {}; } }
-const card = u => ({ code: u.code, nick: u.nick, look: JSON.parse(u.look || '{}'), xp: u.xp, day: u.day });
+/* a first name typed by the parent: letters, spaces and hyphens, at most 20 characters */
+const cleanName = s => String(s || '').normalize('NFC').replace(/[^\p{L}\p{M} -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const cleanAge = a => { const n = a | 0; return n >= 3 && n <= 14 ? n : null; };
+const card = u => ({ code: u.code, nick: u.nick, name: u.name || '', look: JSON.parse(u.look || '{}'), xp: u.xp, day: u.day });
 
-async function register(env) {
+async function register(env, b) {
+  const name = cleanName(b.name), age = cleanAge(b.age);
   for (let i = 0; i < 8; i++) {
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     if (await env.DB.prepare('SELECT 1 FROM users WHERE code=?').bind(code).first()) continue;
     const id = rndHex(16), token = rndHex(32), r = crypto.getRandomValues(new Uint32Array(3));
     const nick = `${r[0] % NICK_ADJ}.${r[1] % NICK_ANIMAL}.${10 + r[2] % 90}`, now = Date.now();
-    await env.DB.prepare('INSERT INTO users(id,token_hash,code,nick,created,seen) VALUES(?,?,?,?,?,?)').bind(id, await sha(token), code, nick, now, now).run();
-    return { id, token: token + '.' + id, code, nick };
+    await env.DB.prepare('INSERT INTO users(id,token_hash,code,nick,name,age,created,seen) VALUES(?,?,?,?,?,?,?,?)').bind(id, await sha(token), code, nick, name, age, now, now).run();
+    return { id, token: token + '.' + id, code, nick, name, age };
   }
   throw new Error('no free code');
 }
@@ -87,15 +92,17 @@ export default {
     const h = cors(req, env), url = new URL(req.url), p = url.pathname.replace(/\/+$/, '');
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     try {
-      if (p === '/reg' && req.method === 'POST') return json(await register(env), 200, h);
+      if (p === '/reg' && req.method === 'POST') return json(await register(env, await body(req)), 200, h);
       const me = await auth(req, env);
       if (!me) return json({ error: 'auth' }, 401, h);
       await env.DB.prepare('UPDATE users SET seen=? WHERE id=?').bind(Date.now(), me.id).run();
       if (p === '/me' && req.method === 'POST') {
         const b = await body(req), look = JSON.stringify(b.look || {});
         await env.DB.prepare('UPDATE users SET look=?,xp=?,day=?,lang=? WHERE id=?')
-          .bind(look.length < 3000 ? look : '{}', Math.max(0, Math.min(1e7, b.xp | 0)), Math.max(1, Math.min(100, b.day | 0)), ['ru', 'kk', 'en'].includes(b.lang) ? b.lang : 'ru', me.id).run();
-        return json({ ok: true, code: me.code, nick: me.nick }, 200, h);
+          .bind(look.length < 3000 ? look : '{}', Math.max(0, Math.min(1e7, b.xp | 0)), Math.max(1, Math.min(100, b.day | 0)), ['ru', 'kk', 'en', 'zh'].includes(b.lang) ? b.lang : 'ru', me.id).run();
+        if ('name' in b) await env.DB.prepare('UPDATE users SET name=?,age=? WHERE id=?').bind(cleanName(b.name), cleanAge(b.age), me.id).run();
+        const u = 'name' in b ? { name: cleanName(b.name), age: cleanAge(b.age) } : { name: me.name || '', age: me.age };
+        return json({ ok: true, code: me.code, nick: me.nick, ...u }, 200, h);
       }
       if (p === '/friends' && req.method === 'GET') return json(await friends(env, me), 200, h);
       if (p === '/friend' && req.method === 'POST') {

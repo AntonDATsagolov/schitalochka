@@ -167,21 +167,32 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .tree.hid .bird:not(.fly){opacity:0}
 .tree .cover{inset:-6vmin -4vmin 2vmin;font-size:42vmin;z-index:3}
 
-.gear{position:absolute;right:3vmin;top:3vmin;opacity:.7}
+.gear{position:absolute;z-index:3;right:3vmin;top:3vmin;opacity:.7}
 /* music on/off: a note or a crossed speaker, no words */
-.musicbtn{position:absolute;z-index:2}
+.musicbtn{position:absolute;z-index:3}
 #start .musicbtn{left:3vmin;top:3vmin}
 #map .musicbtn{right:16vmin;top:3vmin}
 .musicbtn.off{opacity:.55}
 /* the 100-day story behind the map */
 #storyBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
 body.storyon .grass,body.storyon .cloudbg{display:none}
-.storybtn{position:absolute;right:3vmin;top:16vmin;width:11vmin;height:11vmin;border-radius:3vmin;background:#fff;font-size:5.4vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.storybtn{position:absolute;z-index:3;right:3vmin;top:16vmin;width:11vmin;height:11vmin;border-radius:3vmin;background:#fff;font-size:5.4vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .storybtn b{font-size:3.2vmin;color:#a45cff}
 .storybtn.talk{animation:pulse 1s infinite}
 /* friends: my code, a keypad for a friend's code, friends' cats */
 .friendsbtn{top:29vmin}
 .storybtn[hidden]{display:none}
+.fme[hidden],.flist[hidden],.fpanel.reging .ftip{display:none}
+.fedit{font-size:4vmin;background:none;box-shadow:none;padding:0 1vmin;vertical-align:middle}
+.freg{display:flex;flex-direction:column;align-items:center;gap:2.4vmin;width:100%}
+.freg img{width:28vmin;height:32vmin;object-fit:contain}
+.freg .fname{width:min(80%,90vmin);font:inherit;font-size:7vmin;font-weight:700;text-align:center;padding:1.6vmin 2vmin;border:.6vmin solid #c9c3ff;border-radius:3vmin;color:#3b2f7a;outline:none}
+.freg .fname:focus{border-color:#6c63ff}
+.fages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.4vmin;font-size:6vmin}
+.fages button{min-width:9vmin;height:9vmin;border-radius:2.4vmin;background:#eef;font-size:5vmin;font-weight:700;color:#3b2f7a}
+.fages button.sel{background:#6c63ff;color:#fff}
+.freg .fok{width:24vmin;height:12vmin;border-radius:4vmin;background:radial-gradient(circle at 35% 30%,#7ff08a,#2fb04a);color:#fff;font-size:7vmin;box-shadow:0 1.2vmin 0 #1f8a37}
+.freg .fok:disabled{opacity:.4}
 .fpanel{width:min(92vw,150vmin);max-height:92vh;overflow:auto;background:#fff;border-radius:5vmin;padding:3vmin;display:flex;flex-direction:column;align-items:center;gap:2.4vmin;box-shadow:0 2vmin 0 rgba(0,0,0,.12)}
 .fme{display:flex;align-items:center;gap:3vmin;background:#f3efff;border-radius:4vmin;padding:2vmin 3vmin}
 .fme img{width:16vmin;height:19vmin;object-fit:contain}
@@ -861,9 +872,9 @@ const EN_G={
   tired:'Giga is tired and fell asleep. Let\'s rest while the hearts come back.',charHelp:'This is Giga, your kitty. Solve the tasks and she will grow! You can spin her with your finger.',
   note:'Giga woke up! Hearts are back — time to play 🐱'}};
 const GENDERED={ru:RU_G,kk:KK_G,en:EN_G};
-Object.assign(RU,RU_G.boy,{friendTip:'Друзья: покажи свой код другу, а сам набери его код. Когда вы оба наберёте коды, увидите котиков друг друга. Имена и почта не нужны.',myCode:'Это твой код. Покажи его другу, и пусть друг его наберёт.',friendAdd:'Набери код друга.',friendOk:'Ура! Теперь вы друзья!',friendWait:'Готово! Когда друг наберёт твой код, вы станете друзьями.',friendBad:'Такого кода нет. Проверь цифры.',friendNone:'Пока друзей нет. Нажми плюс и набери код друга.',friendLook:'Это котик твоего друга! Его можно покрутить.',friendOff:'Нет связи с интернетом. Попробуй позже.',friendAsk:'Кто-то набрал твой код! Набери код друга, и вы станете друзьями.',choosePet:'Выбери себе друга! Кошечка Гига или котик Байт?'});
-Object.assign(KK,KK_G.boy,{friendTip:'Достар: өз кодыңды досыңа көрсет, ал өзің оның кодын тер. Екеуің де кодтарды терген соң, бір-біріңнің мысықтарыңды көресіңдер. Аты мен поштасы керек емес.',myCode:'Бұл сенің кодың. Оны досыңа көрсет, ол терсін.',friendAdd:'Досыңның кодын тер.',friendOk:'Жасасын! Енді сендер доссыңдар!',friendWait:'Дайын! Досың сенің кодыңды терген соң, сендер дос боласыңдар.',friendBad:'Мұндай код жоқ. Цифрларды тексер.',friendNone:'Әзірге достар жоқ. Қосу белгісін басып, досыңның кодын тер.',friendLook:'Бұл досыңның мысығы! Оны айналдыруға болады.',friendOff:'Интернет жоқ. Кейінірек көр.',friendAsk:'Біреу сенің кодыңды терді! Досыңның кодын тер, сонда дос боласыңдар.',newWear:'Мысығыңда жаңа киім бар!',choosePet:'Өзіңе дос таңда! Гига мысық па, әлде Байт мысық па?'});
-Object.assign(ENG,EN_G.boy,{friendTip:'Friends: show your code to a friend and type the friend\'s code. When you both have typed the codes, you will see each other\'s cats. No names or emails needed.',myCode:'This is your code. Show it to a friend so the friend can type it.',friendAdd:'Type your friend\'s code.',friendOk:'Hooray! Now you are friends!',friendWait:'Done! When your friend types your code, you will be friends.',friendBad:'There is no such code. Check the digits.',friendNone:'No friends yet. Tap plus and type a friend\'s code.',friendLook:'This is your friend\'s cat! You can spin it.',friendOff:'No internet connection. Try again later.',friendAsk:'Someone typed your code! Type your friend\'s code and you will be friends.',newWear:'Your kitty has new clothes!',choosePet:'Choose your friend! Giga the girl kitty or Byte the boy kitty?'});
+Object.assign(RU,RU_G.boy,{friendTip:'Друзья: покажи свой код другу, а сам набери его код. Когда вы оба наберёте коды, увидите котиков друг друга. Имя видят только друзья, почта не нужна.',regAsk:'Давай познакомимся! Попроси взрослого написать твоё имя.',regOk:'Приятно познакомиться! Это твой номер. Покажи его другу.',namePh:'Имя',myCode:'Это твой код. Покажи его другу, и пусть друг его наберёт.',friendAdd:'Набери код друга.',friendOk:'Ура! Теперь вы друзья!',friendWait:'Готово! Когда друг наберёт твой код, вы станете друзьями.',friendBad:'Такого кода нет. Проверь цифры.',friendNone:'Пока друзей нет. Нажми плюс и набери код друга.',friendLook:'Это котик твоего друга! Его можно покрутить.',friendOff:'Нет связи с интернетом. Попробуй позже.',friendAsk:'Кто-то набрал твой код! Набери код друга, и вы станете друзьями.',choosePet:'Выбери себе друга! Кошечка Гига или котик Байт?'});
+Object.assign(KK,KK_G.boy,{friendTip:'Достар: өз кодыңды досыңа көрсет, ал өзің оның кодын тер. Екеуің де кодтарды терген соң, бір-біріңнің мысықтарыңды көресіңдер. Атыңды тек достарың көреді, пошта керек емес.',regAsk:'Танысайық! Үлкендерден атыңды жазып беруін сұра.',regOk:'Танысқаныма қуаныштымын! Бұл сенің нөмірің. Оны досыңа көрсет.',namePh:'Аты',myCode:'Бұл сенің кодың. Оны досыңа көрсет, ол терсін.',friendAdd:'Досыңның кодын тер.',friendOk:'Жасасын! Енді сендер доссыңдар!',friendWait:'Дайын! Досың сенің кодыңды терген соң, сендер дос боласыңдар.',friendBad:'Мұндай код жоқ. Цифрларды тексер.',friendNone:'Әзірге достар жоқ. Қосу белгісін басып, досыңның кодын тер.',friendLook:'Бұл досыңның мысығы! Оны айналдыруға болады.',friendOff:'Интернет жоқ. Кейінірек көр.',friendAsk:'Біреу сенің кодыңды терді! Досыңның кодын тер, сонда дос боласыңдар.',newWear:'Мысығыңда жаңа киім бар!',choosePet:'Өзіңе дос таңда! Гига мысық па, әлде Байт мысық па?'});
+Object.assign(ENG,EN_G.boy,{friendTip:'Friends: show your code to a friend and type the friend\'s code. When you both have typed the codes, you will see each other\'s cats. Only friends see your name, no email needed.',regAsk:'Let\'s get to know each other! Ask a grown-up to write your name.',regOk:'Nice to meet you! This is your number. Show it to a friend.',namePh:'Name',myCode:'This is your code. Show it to a friend so the friend can type it.',friendAdd:'Type your friend\'s code.',friendOk:'Hooray! Now you are friends!',friendWait:'Done! When your friend types your code, you will be friends.',friendBad:'There is no such code. Check the digits.',friendNone:'No friends yet. Tap plus and type a friend\'s code.',friendLook:'This is your friend\'s cat! You can spin it.',friendOff:'No internet connection. Try again later.',friendAsk:'Someone typed your code! Type your friend\'s code and you will be friends.',newWear:'Your kitty has new clothes!',choosePet:'Choose your friend! Giga the girl kitty or Byte the boy kitty?'});
 /* Chinese (Mandarin, simplified). Numbers are said with a measure word when they
    count things: 三只鸟, 五个苹果; two is 两 before a measure word, 二 when just counting. */
 const ZN=['零','一','二','三','四','五','六','七','八','九','十'];
@@ -960,7 +971,7 @@ const ZH_G={
  girl:{greet:'你好！我是小猫吉加。我们一起玩数字吧！点一点发光的圆圈。',sample1:'你好！我是小猫吉加。我们来数数：一，二，三！',
   tired:'吉加累了，睡着了。我们休息一下，等小心心回来。',charHelp:'这是吉加，你的小猫。做题，她就会长大！可以用手指转动她。',
   note:'吉加醒了！小心心回来了，快来玩吧 🐱'}};
-Object.assign(ZH,ZH_G.boy,{friendTip:'好朋友：把你的号码给朋友看，再输入朋友的号码。你们都输入号码以后，就能看到对方的小猫。不需要名字和邮箱。',
+Object.assign(ZH,ZH_G.boy,{friendTip:'好朋友：把你的号码给朋友看，再输入朋友的号码。你们都输入号码以后，就能看到对方的小猫。只有好朋友能看到你的名字，不需要邮箱。',regAsk:'我们来认识一下吧！请大人帮你写上名字。',regOk:'很高兴认识你！这是你的号码。把它给朋友看看吧。',namePh:'名字',
  myCode:'这是你的号码。给朋友看，让朋友输入它。',friendAdd:'输入朋友的号码。',friendOk:'太好了！现在你们是好朋友了！',
  friendWait:'好了！等朋友输入你的号码，你们就是好朋友了。',friendBad:'没有这个号码。检查一下数字。',
  friendNone:'还没有朋友。点加号，输入朋友的号码。',friendLook:'这是你朋友的小猫！可以转动它。',
@@ -1310,15 +1321,34 @@ function openFriends(){
   const panel=ov.querySelector('.fpanel'),list=ov.querySelector('.flist');
   ov.querySelector('.fme img').src=shotOf(myLook());
   ov.querySelector('.close').onclick=()=>{sfx.pop();sayId++;player.pause();ov.classList.remove('on');ov.innerHTML=''};
-  ov.querySelector('.fme').onclick=()=>say(S.myCode);
-  const draw=d=>{list.innerHTML='';
-    d.friends.forEach(f=>{const c=el('button','fcard',`<img alt=""><span>${nickName(f.nick)}</span><span>⬆${rankOf(f.xp||0).lvl}</span>`);c.querySelector('img').src=shotOf(f.look||{});c.onclick=()=>friendView(f);list.append(c)});
+  ov.querySelector('.fme').onclick=e=>{if(e.target.closest('.fedit'))return;say(S.myCode)};
+  const draw=(d,quiet)=>{list.innerHTML='';
+    d.friends.forEach(f=>{const c=el('button','fcard',`<img alt=""><span>${esc(f.name||nickName(f.nick))}</span><span>⬆${rankOf(f.xp||0).lvl}</span>`);c.querySelector('img').src=shotOf(f.look||{});c.onclick=()=>friendView(f);list.append(c)});
     d.waiting.forEach(code=>{const c=el('div','fcard wait',`<span style="font-size:8vmin">⏳</span><span>${code}</span>`);list.append(c)});
     const add=el('button','fcard add','➕');add.onclick=()=>friendPad(panel,load);list.append(add);
-    if(d.asks.length)say(S.friendAsk);else if(!d.friends.length)say(S.friendNone);};
-  const load=()=>ensureMe().then(m=>{ov.querySelector('.fcode').textContent=m.code;ov.querySelector('.fnick').textContent=nickName(m.nick);syncMe(true);return api('/friends')}).then(draw)
+    if(quiet)return;if(d.asks.length)say(S.friendAsk);else if(!d.friends.length)say(S.friendNone);};
+  const load=quiet=>ensureMe().then(m=>{ov.querySelector('.fcode').textContent=m.code;ov.querySelector('.fnick').innerHTML=esc(m.name||nickName(m.nick))+' <button class="fedit">✏️</button>';
+      ov.querySelector('.fedit').onclick=()=>regForm(panel,()=>{sfx.ok();say(S.myCode);load(true)});syncMe(true);return api('/friends')}).then(d=>draw(d,quiet))
     .catch(()=>{list.innerHTML='';say(S.friendOff)});
-  if(!me)say(S.myCode);load();
+  if(!me||!me.name)regForm(panel,()=>{sfx.ok();say(S.regOk);load(true)});else load();
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* the small registration: a first name (typed by a grown-up) and, if they like, the age.
+   The name is shown only to friends; the age only helps us and is never shown to anyone. */
+function regForm(panel,done){
+  const box=el('div','freg'),ages=[3,4,5,6,7,8,9,10,11,12];let age=me&&me.age||null;
+  box.innerHTML=`<img alt="" src="${shotOf(myLook())}"><input class="fname" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="${S.namePh}" value="${esc(me&&me.name||'')}">
+    <div class="fages"><span>🎂</span>${ages.map(a=>`<button data-a="${a}" class="${a===age?'sel':''}">${a}</button>`).join('')}</div><button class="fok">✓</button>`;
+  const inp=box.querySelector('input'),ok=box.querySelector('.fok'),list=panel.querySelector('.flist');
+  const clean=t=>t.normalize('NFC').replace(/[^\p{L}\p{M} -]/gu,'').replace(/\s+/g,' ').trim().slice(0,20);
+  const check=()=>ok.disabled=!clean(inp.value);check();inp.oninput=check;
+  box.querySelectorAll('.fages button').forEach(b=>b.onclick=()=>{sfx.pop();const a=+b.dataset.a;age=age===a?null:a;box.querySelectorAll('.fages button').forEach(x=>x.classList.toggle('sel',+x.dataset.a===age));say(NUM[a])});
+  const send=async()=>{const name=clean(inp.value);if(!name)return;ok.disabled=true;
+    try{if(!me){me=await api('/reg',{name,age})}else{const r=await api('/me',{look:myLook(),xp,day:window.Story?Story.day():1,lang:S.code,name,age});me.name=r.name;me.age=r.age}
+      try{localStorage.setItem(FKEY,JSON.stringify(me))}catch(e){}box.remove();list.hidden=false;panel.querySelector('.fme').hidden=false;panel.classList.remove('reging');panel.querySelector('.close').textContent='✓';done()}
+    catch(e){ok.disabled=false;sfx.no();say(S.friendOff)}};
+  ok.onclick=()=>{sfx.pop();send()};inp.onkeydown=e=>{if(e.key==='Enter'){inp.blur();send()}};
+  list.hidden=true;panel.querySelector('.fme').hidden=true;panel.classList.add('reging');panel.querySelector('.close').textContent='✕';list.after(box);say(S.regAsk);setTimeout(()=>inp.focus(),300);
 }
 function friendPad(panel,reload){
   const box=el('div','fpad'),disp=el('div','paddisp empty','······'),keys=el('div','padkeys'),row=el('div','frow');let val='';
@@ -1339,8 +1369,8 @@ function friendView(f){
 }
 /* push reminder through the server: works even when the game is closed */
 async function planPush(){
-  if(!API||!me||!vset.notify||!('PushManager' in window)||!navigator.serviceWorker)return false;
-  try{const reg=await navigator.serviceWorker.ready;
+  if(!API||!vset.notify||!('PushManager' in window)||!navigator.serviceWorker)return false;
+  try{await ensureMe();const reg=await navigator.serviceWorker.ready;
     if(!livesOn()||heartsNow()>0){await api('/push',{at:null});return true}
     let sub=await reg.pushManager.getSubscription();
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PUSH_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
@@ -2164,7 +2194,7 @@ function allPhrases(){
   for(let a=2;a<=9;a++)for(let b=11-a;b<=9;b++)add(S.eqOk(a,b,true),S.eqAsk(a,b,true));
   for(let a=11;a<=18;a++)for(let b=a-9;b<=9;b++)add(S.eqOk(a,b,false),S.eqAsk(a,b,false));
   S.ranks.forEach(r=>add(S.rankUp(r),S.charNow(r)));
-  add(...S.petThanks,S.tired,S.bellAsk,S.bellOk,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
+  add(S.regAsk,S.regOk,...S.petThanks,S.tired,S.bellAsk,S.bellOk,S.heartsBack,S.dailyIntro,S.dailyDone,S.dailyWin,S.charmNew,S.newWear,S.choosePet);
   if(window.TALE_ALL&&TALE_ALL[code])add(...TALE_ALL[code]);
   add(S.myCode,S.friendAdd,S.friendOk,S.friendWait,S.friendBad,S.friendNone,S.friendLook,S.friendOff,S.friendAsk);
   ['boy','girl'].forEach(g=>{const G=GENDERED[code][g];add(...[G.greet,G.sample1,G.tired,G.note,G.charHelp].filter(Boolean));if(code==='ru'){add(...G.petThanks,G.charmNew,G.newWear,G.rankMore);G.ranks.forEach(r=>add(G.rankUp(r),S.charNow(r)))}});
